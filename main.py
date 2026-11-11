@@ -7,7 +7,6 @@ import asyncio
 import subprocess
 import textwrap
 import urllib.parse
-from datetime import datetime, timezone, timedelta
 import feedparser
 import requests
 import edge_tts
@@ -60,15 +59,43 @@ def apply_fb_safe_filter(text):
         text = re.sub(word, safe_word, text)
     return text
 
-# বাংলাদেশে যেসব শব্দ ও টপিক সবচেয়ে বেশি ভাইরাল হয় তার স্কোরিং তালিকা
+# ডুপ্লিকেট ধরার জন্য সাধারণ অব্যয়/সর্বনাম বাদ দেওয়ার তালিকা
+BN_STOPWORDS = {
+    "ও", "এবং", "বা", "কিন্তু", "থেকে", "করে", "করা", "করার", "হয়", "হয়েছে",
+    "হবে", "না", "নিয়ে", "নিয়ে", "জন্য", "সাথে", "সঙ্গে", "বলেছেন", "বললেন",
+    "জানালেন", "দিলেন", "হলো", "এই", "সেই", "কোনো", "এক", "একটি", "মধ্যে", "ওপর", "পর"
+}
+
+def extract_significant_words(text):
+    if not text:
+        return set()
+    clean = text.replace("/", "")
+    words = re.findall(r'[\u0980-\u09FF]+', clean)
+    return {w for w in words if len(w) > 2 and w not in BN_STOPWORDS}
+
+def is_similar_topic(new_text, existing_texts, threshold=0.40):
+    """নতুন খবরের ৪০% মূল শব্দও যদি আগের কোনো পোস্টের সাথে মিলে যায়, তবে ডুপ্লিকেট হিসেবে বাদ দেবে"""
+    new_words = extract_significant_words(new_text)
+    if not new_words:
+        return False
+    for old_text in existing_texts:
+        old_words = extract_significant_words(old_text)
+        if not old_words:
+            continue
+        overlap = len(new_words & old_words)
+        similarity = overlap / float(min(len(new_words), len(old_words)))
+        if similarity >= threshold or overlap >= 4:
+            return True
+    return False
+
+# বাংলাদেশে সবচেয়ে বেশি পঠিত ও ভাইরাল টপিকের স্কোরিং
 VIRAL_KEYWORDS_WEIGHTS = {
-    "শফিকুর রহমান": 25, "জামায়াত": 22, "জামায়াত": 22, "শিবির": 18,
-    "হাসনাত": 25, "সারজিস": 25, "নাহিদ ইসলাম": 25, "এনসিপি": 24, "নাগরিক পার্টি": 22,
-    "আসিফ নজরুল": 22, "পিনাকী": 25, "মাহফুজ আলম": 20, "তাসনিম জারা": 20,
-    "আহমাদুল্লাহ": 24, "আজহারী": 24, "ফাহাম": 20, "ওসমান হাদি": 28, "ওসমান হাদী": 28, "ইনকিলাব মঞ্চ": 25,
-    "ইরান": 25, "হুতি": 25, "ইয়েমেন": 22, "ইসরায়েল": 22, "খামেনি": 24, "লোহিত সাগর": 20,
-    "ফেসবুক পোস্টে": 20, "স্ট্যাটাসে": 18, "কড়া বার্তা": 18, "হুঁশিয়ারি": 18, "বিস্ফোরক": 18,
-    "ভারত": 16, "নির্বাচন": 15, "সংস্কার": 15, "প্রধান উপদেষ্টা": 16
+    "শফিকুর রহমান": 28, "জামায়াত": 24, "জামায়াত": 24, "শিবির": 20,
+    "হাসনাত": 28, "সারজিস": 28, "নাহিদ ইসলাম": 28, "এনসিপি": 25, "নাগরিক পার্টি": 24,
+    "আসিফ নজরুল": 25, "পিনাকী": 28, "মাহফুজ আলম": 22, "তাসনিম জারা": 22,
+    "আহমাদুল্লাহ": 26, "আজহারী": 26, "ফাহাম": 22, "ওসমান হাদি": 30, "ওসমান হাদী": 30, "ইনকিলাব মঞ্চ": 26,
+    "ইরান": 26, "হুতি": 26, "ইয়েমেন": 24, "ইসরায়েল": 24, "খামেনি": 26, "লোহিত সাগর": 22,
+    "ফেসবুক পোস্টে": 22, "স্ট্যাটাসে": 20, "কড়া বার্তা": 20, "হুঁশিয়ারি": 20, "গোপন": 18, "গোয়েন্দা": 18
 }
 
 # ফটোকার্ডের জন্য ৮টি স্ট্যান্ডার্ড ডার্ক গ্র্যাডিয়েন্ট ও উজ্জ্বল লেখার থিম
@@ -83,78 +110,37 @@ COLOR_THEMES = [
     {"bg_top": (42, 12, 12), "bg_bottom": (72, 12, 12), "card": (56, 16, 16), "text": (255, 235, 59), "accent": (255, 255, 255)}
 ]
 
-# ১. শহী/দ শরীফ ওসমান হাদীর কালজয়ী বক্তব্যের প্রামাণ্য ভাণ্ডার
+# শহী/দ শরীফ ওসমান হাদীর প্রামাণ্য বক্তব্যের ভাণ্ডার
 OSMAN_HADI_BANK = [
     {
         "id": "hadi_1",
         "headline": "“জীবন যাবে তবু দেশপ্রেমের প্রশ্নে আপস করব না, পুরো দুনিয়া লিখে দিলেও দেশের জমিনের সাথে গাদ্দারি করব না।” — শহী/দ শরীফ ওসমান হাদী",
-        "caption": "দেশের সার্বভৌমত্ব ও ইনসাফ প্রতিষ্ঠার লড়াইয়ে তরুণ প্রজন্মের কাছে এক আপসহীন অনুপ্রেরণার নাম শহী/দ শরীফ ওসমান হাদী। রাজপথে তাঁর রেখে যাওয়া প্রতিটি বক্তব্য আজও লক্ষ মানুষের হৃদয়ে দেশপ্রেমের আগুন জ্বালিয়ে রাখে।"
+        "caption": "মাটি ও মানুষের প্রতি কতটা গভীর ভালোবাসা থাকলে একজন তরুণ এভাবে নিজের জীবনের মায়া তুচ্ছ করতে পারেন, শহী/দ শরীফ ওসমান হাদী তার সবচেয়ে বড় উদাহরণ। রাজপথে তাঁর রেখে যাওয়া এই আপসহীন উচ্চারণ আজও বাংলাদেশের তরুণদের আধিপত্যবাদের বিরুদ্ধে মাথা উঁচু করে দাঁড়াতে শেখায়।"
     },
     {
         "id": "hadi_2",
         "headline": "“মৃ/ত্যুর ফায়সালা জমীনে না, আসমানে হয়। আমি একটি ইনসাফের হাসি নিয়ে আল্লাহর কাছে পৌঁছাতে চাই।” — শহী/দ শরীফ ওসমান হাদী",
-        "caption": "ভয়হীন চিত্তে অন্যায়ের বিরুদ্ধে কীভাবে বুক চিতিয়ে দাঁড়াতে হয়, ইনকিলাব মঞ্চের মুখপাত্র শহী/দ শরীফ ওসমান হাদী তা নিজের জীবন দিয়ে প্রমাণ করে গেছেন। তাঁর এই ঈমানদীপ্ত উক্তি বাংলাদেশের মানুষের কাছে চিরস্মরণীয় হয়ে থাকবে।"
+        "caption": "চারপাশে যখন ভয়ের সংস্কৃতি ছিল, তখনো বুক চিতিয়ে ইনসাফের কথা বলে গেছেন ইনকিলাব মঞ্চের মুখপাত্র শহী/দ শরীফ ওসমান হাদী। তাঁর এই ঈমানদীপ্ত কথাগুলো আজ বাংলাদেশের প্রতিটি মুক্তিকামী মানুষের প্রেরণার উৎস হয়ে আছে।"
     },
     {
         "id": "hadi_3",
         "headline": "“যে রাজনীতি মানুষের দোরগোড়ায় পৌঁছায় না, যে রাজনীতি গরিবের ঘামের দাম বোঝে না, সে রাজনীতি আমাদের রাজনীতি নয়।” — শহী/দ শরীফ ওসমান হাদী",
-        "caption": "গতানুগতিক ক্ষমতার রাজনীতির বাইরে এসে সাধারণ মানুষের অধিকার ও ইনসাফের কথা বলতেন শহী/দ শরীফ ওসমান হাদী। তরুণ সমাজকে সাথে নিয়ে নতুন ধারার বাংলাদেশ গড়ার স্বপ্নই ছিল তাঁর মূল শক্তি।"
+        "caption": "চিরচেনা ক্ষমতার রাজনীতির বাইরে এসে খেটে খাওয়া সাধারণ মানুষের অধিকারের কথা বলতেন শহী/দ শরীফ ওসমান হাদী। রাজনীতির সংজ্ঞা বদলে দেওয়ার যে স্বপ্ন তিনি দেখেছিলেন, তা আজ তরুণ প্রজন্মের হাত ধরে নতুন পথের সন্ধান পাচ্ছে।"
     },
     {
         "id": "hadi_4",
         "headline": "“আমরা কেবল ক্ষমতা বদলের রাজনীতি করতে আসিনি, রাজনীতির পুরো গতিপথ পরিবর্তনের জন্য এসেছি।” — শহী/দ শরীফ ওসমান হাদী",
-        "caption": "বাংলাদেশের রাজনীতিতে ফ্যাসিবাদ ও আধিপত্যবাদের বিরুদ্ধে সবচেয়ে স্পষ্ট উচ্চারণ ছিল শহী/দ শরীফ ওসমান হাদীর কণ্ঠে। তাঁর দেখানো ইনসাফের পথ ধরেই এগিয়ে যাবে আগামীর বাংলাদেশ।"
+        "caption": "এক দলের বদলে আরেক দলের ক্ষমতায় যাওয়া নয়, বরং রাষ্ট্রের মূল কাঠামোতে ইনসাফ ও জবাবদিহিতা প্রতিষ্ঠার লড়াই শুরু করেছিলেন শহী/দ শরীফ ওসমান হাদী।"
     },
     {
         "id": "hadi_5",
         "headline": "“যতক্ষণ পর্যন্ত বুকে বা মাথায় গু/লি না লাগবে ততক্ষণ আমরা অতিরিক্ত নিরাপত্তা নেব না, তবে বিচার যেন নিশ্চিত করা হয়।” — শহী/দ শরীফ ওসমান হাদী",
-        "caption": "শাহাদাতের কিছুদিন আগে দেওয়া শহী/দ শরীফ ওসমান হাদীর এই বক্তব্যটি আজও দেশের মানুষকে আবেগাপ্লুত করে। নিজের জীবনের মায়া ত্যাগ করে তিনি দেশের মানুষের মুক্তির কথাই ভেবে গেছেন শেষ মুহূর্ত পর্যন্ত।"
+        "caption": "শাহাদাতের মাত্র কিছুদিন আগে দেওয়া শহী/দ শরীফ ওসমান হাদীর এই বক্তব্যটি আজও যেকোনো মানুষের চোখ ভিজিয়ে দেয়। নিজের নিরাপত্তার চেয়েও দেশের মানুষের মুক্তি ও ন্যায়বিচারকে তিনি সবার ওপরে স্থান দিয়েছিলেন।"
     },
     {
         "id": "hadi_6",
         "headline": "“আপনারা প্রতীক দেখে নয়, যোগ্য ও সৎ মানুষ দেখে নেতা নির্বাচন করবেন। একজন ভালো মানুষ নির্বাচিত হলে পুরো সমাজ নিরাপদ থাকে।” — শহী/দ শরীফ ওসমান হাদী",
-        "caption": "অন্ধ দলবাজির বাইরে এসে সৎ ও দেশপ্রেমিক নেতৃত্ব বেছে নেওয়ার জন্য সাধারণ মানুষকে সবসময় সচেতন করতেন শহী/দ শরীফ ওসমান হাদী।"
-    }
-]
-
-# ২. মধ্যপ্রাচ্য সংঘাতে ই/রান ও হু/তিদের প্রতিরোধ নিয়ে স্ট্যান্ডার্ড বিশ্লেষণের ব্যাকআপ ভাণ্ডার
-MIDDLE_EAST_BANK = [
-    {
-        "id": "me_1",
-        "headline": "লোহিত সাগর থেকে তেল আবিব: মার্কিন ও পশ্চিমা আধিপত্যকে যেভাবে চ্যালেঞ্জ জানাচ্ছে ই/রান ও ইয়েমেনের হু/তি যোদ্ধারা",
-        "caption": "আন্তর্জাতিক সামরিক বিশ্লেষকদের মতে, শত নিষেধাজ্ঞা ও ক্রমাগত বিমান হা/মলার মুখেও ই/রান এবং ইয়েমেনের হু/তিদের কৌশলগত প্রতিরোধ মধ্যপ্রাচ্যের শক্তির ভারসাম্য বদলে দিয়েছে। নিজস্ব প্রযুক্তির ড্রোন ও ক্ষেপণা/স্ত্র সক্ষমতা দিয়ে তারা যুক্তরাষ্ট্র ও ই/সরায়েলি বাহিনীকে এক নজিরবিহীন চাপে রেখেছে।"
-    },
-    {
-        "id": "me_2",
-        "headline": "“মধ্যপ্রাচ্যে ই/রান ও প্রতিরোধ অক্ষকে দমিয়ে রাখার মার্কিন ও ই/সরায়েলি কৌশল পুরোপুরি ব্যর্থ হয়েছে” — আন্তর্জাতিক বিশ্লেষকদের অভিমত",
-        "caption": "দীর্ঘদিন ধরে অবরোধ ও সামরিক ভীতি দেখিয়ে ই/রান এবং হু/তিদের থামানোর চেষ্টা করলেও বাস্তবে তার উল্টো ফল হয়েছে। ভূ-রাজনৈতিক বিশ্লেষকরা বলছেন, ফিলিস্তিনের পক্ষে ইয়েমেনের হু/তিদের অবিচল অবস্থান এবং ই/রানের সামরিক সক্ষমতা গোটা অঞ্চলে পশ্চিমা একচেটিয়া প্রভাবের অবসান ঘটিয়েছে।"
-    },
-    {
-        "id": "me_3",
-        "headline": "সৌদি আরব ও উপসাগরীয় অঞ্চলে মার্কিন ঘাঁটিগুলোর নিরাপত্তা নিয়ে কেন এতটা শঙ্কিত ওয়াশিংটন ও তেল আবিব",
-        "caption": "চলমান সংঘাতে ই/রান ও হু/তিদের পাল্টা আঘাতের সক্ষমতা দেখে নতুন করে হিসাব কষতে বাধ্য হচ্ছে মার্কিন প্রতিরক্ষা দপ্তর। আন্তর্জাতিক পর্যবেক্ষকদের মতে, নিখুঁত মিসা/ইল প্রযুক্তির কারণে মধ্যপ্রাচ্যের কোনো মার্কিন বা ই/সরায়েলি স্থাপনাই এখন আর শতভাগ নিরাপদ নয়।"
-    }
-]
-
-# ৩. টেক ও এআই (Tech & AI) রিলসের জন্য স্ট্যান্ডার্ড বাংলা স্ক্রিপ্ট ভাণ্ডার
-TECH_AI_REEL_BANK = [
-    {
-        "id": "tech_1",
-        "headline": "কৃত্রিম বুদ্ধিমত্তা বা এআই ব্যবহার করে এখন যেভাবে মাত্র কয়েক মিনিটে মাসের কাজ শেষ করছে মানুষ",
-        "caption": "চ্যাটজিপিটি, জেমিনি এবং ডিপসিকের মতো নতুন এআই টুলগুলো আমাদের প্রতিদিনের কাজের ধরন পুরোপুরি বদলে দিচ্ছে। সঠিকভাবে এআই ব্যবহার করতে জানলে আপনার কাজের গতি বাড়বে কয়েক গুণ।",
-        "reel_script": "আসসালামু আলাইকুম। আপনি কি জানেন, বর্তমানে কৃত্রিম বুদ্ধিমত্তা বা এআই টুল ব্যবহার করে এক ঘণ্টার কাজ মাত্র পাঁচ মিনিটে শেষ করা সম্ভব হচ্ছে। চ্যাটজিপিটি, গুগল জেমিনি এবং ডিপসিকের নতুন আপডেটগুলো এখন নিজে থেকেই কোডিং, ভিডিও স্ক্রিপ্ট, ডেটা অ্যানালাইসিস এবং অফিসের জটিল কাজগুলো নিখুঁতভাবে করে দিচ্ছে। যারা সময়ের সাথে তাল মিলিয়ে এই এআই টুলগুলোর সঠিক ব্যবহার শিখছে, তারা চাকরি ও ফ্রিল্যান্সিং বাজারে অন্যদের চেয়ে অনেক এগিয়ে থাকছে। প্রযুক্তির এমন সব দারুণ আপডেট পেতে আমাদের পেইজটি ফলো করে রাখুন।"
-    },
-    {
-        "id": "tech_2",
-        "headline": "স্মার্টফোনের বাজারে আসছে নতুন বিপ্লব, এআই চিপসেট যেভাবে বদলে দিচ্ছে ফোনের পারফরম্যান্স",
-        "caption": "নতুন প্রজন্মের স্মার্টফোনগুলোতে যুক্ত হচ্ছে অন-ডিভাইস এআই প্রসেসর। ইন্টারনেট ছাড়াই ফোনের ভেতরে সরাসরি ভয়েস ট্রান্সলেশন, ফটো এডিটিং ও ব্যাটারি অপটিমাইজেশনের কাজ করছে এই প্রযুক্তি।",
-        "reel_script": "আসসালামু আলাইকুম। স্মার্টফোনের দুনিয়ায় এখন সবচেয়ে বড় পরিবর্তন আনছে অন-ডিভাইস এআই চিপসেট। আগে যেসব এআই ফিচার ব্যবহারের জন্য ক্লাউড বা হাই-স্পিড ইন্টারনেটের প্রয়োজন হতো, নতুন প্রজন্মের প্রসেসরগুলো তা সরাসরি ফোনের ভেতরেই প্রসেস করতে পারছে। এর ফলে রিয়েল-টাইম ভাষা অনুবাদ, প্রফেশনাল ছবি ও ভিডিও এডিটিং এবং ফোনের ব্যাটারি ব্যাকআপ আগের চেয়ে অনেক বেশি উন্নত হয়েছে। প্রযুক্তি বিশ্বের সর্বশেষ খবরাখবর জানতে পেইজটিতে যুক্ত থাকুন।"
-    },
-    {
-        "id": "tech_3",
-        "headline": "ডিপফেক ভিডিও ও এআই ভয়েস ক্লোনিং থেকে নিজের ব্যক্তিগত তথ্য ও সোশ্যাল মিডিয়া নিরাপদ রাখবেন যেভাবে",
-        "caption": "প্রযুক্তির উন্নতির সাথে সাথে বাড়ছে এআই দিয়ে নকল কণ্ঠ ও ভিডিও তৈরির ঝুঁকি। অনলাইনে নিরাপদ থাকতে সাইবার সিকিউরিটি বিশেষজ্ঞদের জরুরি পরামর্শ।",
-        "reel_script": "আসসালামু আলাইকুম। বর্তমানে এআই ভয়েস ক্লোনিং এবং ডিপফেক প্রযুক্তি এতটাই নিখুঁত হয়ে উঠেছে যে, মাত্র কয়েক সেকেন্ডের অডিও শুনে যে কারো কণ্ঠ হুবহু নকল করা যাচ্ছে। সাইবার নিরাপত্তা বিশেষজ্ঞরা বলছেন, অপরিচিত নম্বর থেকে আসা সন্দেহজনক কল বা ভিডিও দেখে তাড়াহুড়ো করে কোনো আর্থিক লেনদেন করা থেকে বিরত থাকতে হবে। পাশাপাশি আপনার ফেসবুক ও গুগল অ্যাকাউন্টে অবশ্যই টু-ফ্যাক্টর অথেনটিকেশন চালু রাখুন। সবাইকে সচেতন করতে ভিডিওটি শেয়ার করে দিন।"
+        "caption": "অন্ধ দলীয় আনুগত্যের বাইরে এসে সৎ ও দেশপ্রেমিক নেতৃত্ব বেছে নেওয়ার জন্য সাধারণ মানুষকে সবসময় এভাবেই সচেতন করতেন শহী/দ শরীফ ওসমান হাদী।"
     }
 ]
 
@@ -162,7 +148,6 @@ def build_google_news_rss(query):
     encoded = urllib.parse.quote(query)
     return f"https://news.google.com/rss/search?q={encoded}&hl=bn&gl=BD&ceid=BD:bn"
 
-# শুধুমাত্র বাংলা নিউজ সার্চ ফিড (যাতে কোনো ইংরেজি/রোবটিক অনুবাদ না আসে)
 SEARCH_FEEDS = {
     "jamaat_ncp": [
         build_google_news_rss('("ডা. শফিকুর রহমান" OR "জামায়াতে ইসলামী" OR "জামায়াত আমির") বক্তব্য when:2d'),
@@ -186,11 +171,10 @@ SEARCH_FEEDS = {
 def ensure_bangla_font():
     if os.path.exists(FONT_FILE) and os.path.getsize(FONT_FILE) > 40000:
         return FONT_FILE
-    font_urls = [
+    for url in [
         "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/hindsiliguri/HindSiliguri-Bold.ttf",
         "https://raw.githubusercontent.com/google/fonts/main/ofl/hindsiliguri/HindSiliguri-Bold.ttf"
-    ]
-    for url in font_urls:
+    ]:
         try:
             r = requests.get(url, timeout=25)
             if r.status_code == 200 and len(r.content) > 40000:
@@ -233,43 +217,66 @@ def get_valid_page_credentials(page_id, token):
         print("পেইজ টোকেন যাচাইয়ে সমস্যা:", e)
     return page_id, token
 
-def load_posted_set():
+def fetch_recent_fb_page_posts(page_id, token):
+    """ফেইসবুক পেইজের সর্বশেষ ২৫টি পোস্ট সরাসরি চেক করে ডুপ্লিকেট শতভাগ প্রতিরোধ করা"""
+    recent_texts = []
+    try:
+        url = f"https://graph.facebook.com/v19.0/{page_id}/published_posts"
+        r = requests.get(url, params={"fields": "message", "limit": 25, "access_token": token}, timeout=20).json()
+        for item in r.get("data", []):
+            if "message" in item:
+                recent_texts.append(item["message"])
+    except Exception as e:
+        print("পেইজের পূর্ববর্তী পোস্ট চেক করতে সমস্যা:", e)
+    return recent_texts
+
+def load_posted_history():
+    lines = []
     if os.path.exists(POSTED_FILE):
         with open(POSTED_FILE, "r", encoding="utf-8") as f:
-            return set(line.strip() for line in f if line.strip())
-    return set()
+            lines = [line.strip() for line in f if line.strip()]
+    return set(lines), lines
 
-def save_posted_keys(keys):
+def save_posted_record(link_key, title_key, headline_text):
+    clean_hl = re.sub(r'\s+', ' ', headline_text).strip()
     with open(POSTED_FILE, "a", encoding="utf-8") as f:
-        for k in keys:
-            if k:
-                f.write(f"{k}\n")
+        if link_key:
+            f.write(f"{link_key}\n")
+        if title_key:
+            f.write(f"{title_key}\n")
+        if clean_hl:
+            f.write(f"hl_text:{clean_hl}\n")
 
 def clean_news_title(raw_title):
-    # পত্রিকার নাম (যেমন: - কালবেলা, | যুগান্তর) পরিষ্কার করা
-    title = re.sub(r'\s*[-|]\s*[^-|]+$', '', raw_title or "").strip()
-    return title
+    return re.sub(r'\s*[-|]\s*[^-|]+$', '', raw_title or "").strip()
 
-def make_entry_keys(entry):
-    link = getattr(entry, "link", "").strip()
-    clean_t = clean_news_title(getattr(entry, "title", ""))
-    norm_t = re.sub(r'\W+', '', clean_t.lower())
-    t_hash = hashlib.md5(norm_t.encode("utf-8")).hexdigest()
-    return link, f"title:{t_hash}", clean_t
+def extract_sub_headlines_from_summary(raw_html):
+    """গুগল নিউজের ভেতরে থাকা অন্যান্য পত্রিকার সংশ্লিষ্ট শিরোনামগুলো বের করা"""
+    if not raw_html:
+        return []
+    matches = re.findall(r'<a[^>]*>(.*?)</a>', raw_html)
+    results = []
+    for m in matches:
+        t = clean_news_title(re.sub(r'<[^>]+>', '', m))
+        if len(t) > 15 and re.search(r'[\u0980-\u09FF]', t):
+            results.append(t)
+    return results
 
 def calculate_viral_score(title):
     score = 10
     for kw, weight in VIRAL_KEYWORDS_WEIGHTS.items():
         if kw in title:
             score += weight
-    # কোটেশন বা প্রত্যক্ষ বক্তব্য থাকলে বাড়তি গুরুত্ব
-    if "‘" in title or "’" in title or "'" in title or ":" in title:
-        score += 12
+    if any(ch in title for ch in ("‘", "’", "'", ":")):
+        score += 14
     return score
 
-def fetch_most_viral_bangla_news(category_key):
-    """গুগল নিউজ থেকে সবচেয়ে ভাইরাল ও মানসম্মত বাংলা খবরটি বাছাই করা"""
-    posted = load_posted_set()
+def fetch_most_viral_bangla_news(category_key, existing_texts):
+    posted_set, posted_lines = load_posted_history()
+    all_past_headlines = [
+        line.replace("hl_text:", "") for line in posted_lines if line.startswith("hl_text:")
+    ] + existing_texts
+
     urls = SEARCH_FEEDS.get(category_key, [])
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
     candidates = []
@@ -278,130 +285,176 @@ def fetch_most_viral_bangla_news(category_key):
         try:
             resp = requests.get(url, headers=headers, timeout=20)
             feed = feedparser.parse(resp.content)
-            for entry in feed.entries[:20]:
-                link_k, title_k, clean_t = make_entry_keys(entry)
-                # অবশ্যই বাংলা অক্ষর থাকতে হবে এবং আগে পোস্ট হওয়া যাবে না
-                if not re.search(r'[\u0980-\u09FF]', clean_t):
+            for entry in feed.entries[:25]:
+                link_k = getattr(entry, "link", "").strip()
+                clean_t = clean_news_title(getattr(entry, "title", ""))
+                if not re.search(r'[\u0980-\u09FF]', clean_t) or len(clean_t) < 18:
                     continue
-                if link_k in posted or title_k in posted or len(clean_t) < 18:
+
+                norm_t = re.sub(r'\W+', '', clean_t.lower())
+                title_k = f"title:{hashlib.md5(norm_t.encode('utf-8')).hexdigest()}"
+
+                if link_k in posted_set or title_k in posted_set:
                     continue
+
+                # ফাজি সিমিলারিটি চেক: আগের কোনো পোস্টের সাথে ৪০% শব্দ মিললেও বাদ দেবে
+                if is_similar_topic(clean_t, all_past_headlines, threshold=0.40):
+                    print("একই বিষয়ের খবর ইতিমধ্যে পোস্ট হয়েছে, স্কিপ করা হচ্ছে:", clean_t)
+                    continue
+
+                # এই ব্যাচের ভেতরেও যেন একই খবর দুইবার না ঢোকে
+                if is_similar_topic(clean_t, [c[1] for c in candidates], threshold=0.45):
+                    continue
+
+                sub_angles = extract_sub_headlines_from_summary(getattr(entry, "summary", ""))
                 v_score = calculate_viral_score(clean_t)
-                candidates.append((v_score, clean_t, link_k, title_k))
+                candidates.append((v_score, clean_t, sub_angles, link_k, title_k))
         except Exception as e:
             print(f"{category_key} সার্চে সমস্যা:", e)
 
     if not candidates:
         return None
 
-    # সর্বোচ্চ ভাইরাল স্কোর অনুযায়ী সাজানো
     candidates.sort(key=lambda x: x[0], reverse=True)
-    best_score, best_title, best_link_k, best_title_k = candidates[0]
-
-    # একই বিষয়ে অন্যান্য পত্রিকার শিরোনামগুলো একত্র করে প্রেক্ষাপট তৈরি করা
-    related_context = [c[1] for c in candidates[1:5]]
+    best = candidates[0]
     return {
-        "title": best_title,
-        "related": related_context,
-        "keys": [best_link_k, best_title_k]
+        "title": best[1],
+        "sub_angles": best[2],
+        "link_key": best[3],
+        "title_key": best[4]
     }
 
-def parse_json_safely(text):
-    text = text.strip()
-    match = re.search(r'\{.*\}', text, re.DOTALL)
-    if match:
-        return json.loads(match.group(0))
-    return json.loads(text)
+def build_topic_specific_natural_post(title, sub_angles, category):
+    """এআই সার্ভার ব্যস্ত থাকলেও খবরের নিজস্ব তথ্য ও বক্তার নাম দিয়ে ইউনিক ও ন্যাচারাল হুক তৈরি"""
+    extra_point = ""
+    for angle in sub_angles:
+        if angle != title and len(angle) > 20:
+            extra_point = angle
+            break
 
-def build_human_fallback_post(title, category):
-    """এআই সার্ভার ব্যস্ত থাকলেও যেন ১০০% মানুষের ভাষায় মানসম্মত পোস্ট তৈরি হয় এবং এক লাইন দুইবার না আসে"""
-    if category == "jamaat_ncp":
-        caption = (
-            "দেশের সমসাময়িক রাজনীতি ও রাষ্ট্র সংস্কার নিয়ে শীর্ষ নেতৃত্বের এই বক্তব্য রাজনৈতিক অঙ্গনে নতুন আলোচনার জন্ম দিয়েছে। "
-            "জুলাই বিপ্লব পরবর্তী বাংলাদেশে ইনসাফ ও জনগণের অধিকার প্রতিষ্ঠায় এমন স্পষ্ট অবস্থান সাধারণ মানুষের মাঝেও ব্যাপক সাড়া ফেলেছে।\n\n"
-            "বিষয়টি নিয়ে আপনার মতামত কী? কমেন্টে জানান।"
-        )
-    elif category == "analyst_celeb_fb":
-        caption = (
-            "সামাজিক যোগাযোগমাধ্যম ফেসবুকে দেওয়া এই স্ট্যাটাসটি ইতিমধ্যে নেটিজেনদের মাঝে ব্যাপক আলোচনার জন্ম দিয়েছে। "
-            "দেশের চলমান পরিস্থিতি ও জনগুরুত্বপূর্ণ ইস্যুতে বিশ্লেষকদের এমন খোলামেলা বক্তব্য মানুষের চিন্তার খোরাক জোগাচ্ছে।\n\n"
-            "আপনি কি এই বক্তব্যের সাথে একমত? কমেন্টে আপনার অভিমত শেয়ার করুন।"
-        )
-    elif category == "middle_east_war":
-        caption = (
-            "মধ্যপ্রাচ্যের চলমান সংঘাতে ই/রান এবং ইয়েমেনের হু/তিদের কৌশলগত অবস্থান বিশ্ব রাজনীতিতে বড় ধরনের প্রভাব ফেলছে। "
-            "আন্তর্জাতিক বিশ্লেষকদের মতে, মার্কিন ও ই/সরায়েলি চাপের মুখেও প্রতিরোধ অক্ষের এই অনড় অবস্থান পুরো অঞ্চলের শক্তির ভারসাম্য বদলে দিচ্ছে।\n\n"
-            "সমসাময়িক বিশ্ব রাজনীতির নিয়মিত বিশ্লেষণ পেতে পেইজটি ফলো করে সাথেই থাকুন।"
-        )
-    elif category == "tech_ai":
-        caption = (
-            "প্রযুক্তি বিশ্ব ও কৃত্রিম বুদ্ধিমত্তার (AI) এই নতুন অগ্রগতি আমাদের দৈনন্দিন কাজ ও ভবিষ্যৎ প্রযুক্তিকে আরও এক ধাপ এগিয়ে নিচ্ছে।\n\n"
-            "প্রযুক্তি ও এআই দুনিয়ার নিয়মিত আপডেট পেতে পেইজটি ফলো করে রাখুন।"
-        )
+    # শিরোনাম থেকে বক্তা ও মূল প্রসঙ্গ আলাদা করা
+    speaker = ""
+    statement = title
+    if ":" in title:
+        parts = title.split(":", 1)
+        left, right = parts[0].strip(), parts[1].strip()
+        if len(right) < 35:
+            statement, speaker = left, right
+        else:
+            speaker, statement = left, right
+    elif "—" in title or "-" in title:
+        parts = re.split(r'[—\-]', title, maxsplit=1)
+        statement, speaker = parts[0].strip(), parts[1].strip()
+
+    statement_clean = statement.strip("‘’'\" ")
+
+    if speaker:
+        hook_variations = [
+            f"সাম্প্রতিক রাজনৈতিক ও জাতীয় প্রেক্ষাপটে ‘{statement_clean}’ বলে নিজের স্পষ্ট অবস্থান তুলে ধরেছেন {speaker}।",
+            f"‘{statement_clean}’—{speaker}-এর এমন সরাসরি ও স্পষ্ট বক্তব্য ঘিরে নতুন করে আলোচনা শুরু হয়েছে।",
+            f"চলমান পরিস্থিতির মধ্যে {speaker} সাফ জানিয়ে দিয়েছেন, {statement_clean}।"
+        ]
+        hook = random.choice(hook_variations)
     else:
-        caption = (
-            "সমসাময়িক রাজনীতি ও জাতীয় ইস্যুতে এই বক্তব্যটি বর্তমানে ব্যাপকভাবে আলোচিত হচ্ছে।\n\n"
-            "নিয়মিত নির্ভরযোগ্য আপডেট ও বিশ্লেষণ পেতে পেইজটিতে যুক্ত থাকুন।"
-        )
+        hook = f"{statement_clean}—সাম্প্রতিক এই ঘটনাটি ঘিরে ইতিমধ্যে দেশজুড়ে তীব্র কৌতূহল ও আলোচনার সৃষ্টি হয়েছে।"
+
+    body = f"সংশ্লিষ্ট সূত্রে আরও জানা যায়, {extra_point}।" if extra_point else ""
+
+    if category == "middle_east_war":
+        closing = "মধ্যপ্রাচ্যের এই কৌশলগত সমীকরণ কোন দিকে মোড় নেয়, সেদিকেই এখন নজর গোটা বিশ্বের।"
+    elif category == "tech_ai":
+        closing = "প্রযুক্তির এই নতুন পরিবর্তন আমাদের দৈনন্দিন ডিজিটাল অভিজ্ঞতাকে আরও এক ধাপ এগিয়ে নেবে বলে মনে করছেন বিশেষজ্ঞরা।"
+    else:
+        closing_options = [
+            "সমসাময়িক এই ইস্যুতে দেওয়া এমন বক্তব্যটি নিয়ে সামাজিক যোগাযোগমাধ্যমেও চলছে নানা বিশ্লেষণ।",
+            "দেশের বর্তমান প্রেক্ষাপটে এই অবস্থান কতটা তাৎপর্যপূর্ণ, তা নিয়ে আপনার অভিমত কমেন্টে জানাতে পারেন।",
+            "ঘটনাপ্রবাহের এই নতুন মোড় নিয়ে রাজনৈতিক পর্যবেক্ষক মহলেও তৈরি হয়েছে বিশেষ আগ্রহ।"
+        ]
+        closing = random.choice(closing_options)
+
+    caption_parts = [p for p in (hook, body, closing) if p]
+    caption = "\n\n".join(caption_parts)
 
     reel_script = (
-        f"আসসালামু আলাইকুম। প্রযুক্তি ও সমসাময়িক বিশ্বের একটি গুরুত্বপূর্ণ আপডেট হলো, {title}। "
-        "বর্তমানে এই বিষয়টি নিয়ে বিশ্বজুড়ে ব্যাপক আলোচনা চলছে। প্রতিদিন এমন সব নির্ভরযোগ্য তথ্য ও বিশ্লেষণ পেতে আমাদের পেইজটি ফলো করে সাথেই থাকুন।"
+        f"আসসালামু আলাইকুম। আজকের সবচেয়ে আলোচিত একটি খবর হলো, {title}। "
+        f"{extra_point if extra_point else ''} "
+        "সমসাময়িক প্রযুক্তি ও বিশ্ব রাজনীতির এমন সব নির্ভরযোগ্য আপডেট পেতে আমাদের পেইজটি ফলো করে সাথেই থাকুন।"
     )
     return {"headline": title, "caption": caption, "reel_script": reel_script}
 
-def generate_human_bangla_content(title, related_list, category):
-    related_str = "\n".join(related_list[:3])
+def generate_human_bangla_content(title, sub_angles, category):
+    angles_text = "\n".join(sub_angles[:4])
     prompt = f"""
-    মূল সংবাদ শিরোনাম: {title}
-    সংশ্লিষ্ট অন্যান্য শিরোনাম: {related_str}
-    ক্যাটাগরি: {category}
+মূল সংবাদ: {title}
+একই ঘটনার অন্যান্য রিপোর্ট:
+{angles_text}
 
-    তুমি বাংলাদেশের একজন জনপ্রিয় কলামিস্ট ও সোশ্যাল মিডিয়া বিশ্লেষক। উপরের সংবাদের মূল বক্তব্য ঠিক রেখে নিচের ৩টি অংশ একদম মানুষের স্বাভাবিক, প্রফেশনাল ও আকর্ষণীয় বাংলায় লেখো:
+উপরের সংবাদের ওপর ভিত্তি করে বাংলাদেশের একজন জনপ্রিয় কলামিস্ট ও ফেসবুক কন্টেন্ট রাইটারের মতো নিচের ৩টি অংশ লেখো।
 
-    কঠোর নিয়মাবলী:
-    1. "headline": ফটোকার্ডের ওপর বসানোর জন্য ১০ থেকে ১৬ শব্দের একটি সম্পূর্ণ, অর্থবহ ও আকর্ষণীয় বাংলা হেডলাইন বা কোটেশন। (কে বলেছেন এবং কী বলেছেন তা যেন স্পষ্ট বোঝা যায়)।
-    2. "caption": ফেসবুক পোস্টের ক্যাপশনের জন্য ৩ থেকে ৪ বাক্যের একটি চমৎকার মানবিক বিশ্লেষণ। খবরদার, ফটোকার্ডের "headline" লাইনটি ক্যাপশনের ভেতর দ্বিতীয়বার লিখবে না!
-    3. "reel_script": ৩৫ সেকেন্ডের রিলস ভয়েসওভারের জন্য ৭০ থেকে ৮৫ শব্দের একটি স্বাভাবিক কথোপকথনমূলক বাংলা স্ক্রিপ্ট ('আসসালামু আলাইকুম' দিয়ে শুরু করবে)।
-    4. "এটা কি শুধুই..., নাকি...?" এই ধরনের বাক্য বা কোনো ড্যাশ (—) ব্যবহার করবে না। কোনো রোবটিক অনুবাদ করবে না।
+কঠোর নির্দেশনা:
+1. HEADLINE: ফটোকার্ডে দেওয়ার জন্য ১০ থেকে ১৫ শব্দের একটি স্পষ্ট ও আকর্ষণীয় বাংলা হেডলাইন বা উক্তি।
+2. CAPTION: ফেসবুক পোস্টের জন্য ৩ থেকে ৪ বাক্যের একটি সম্পূর্ণ প্রাকৃতিক বাংলা ক্যাপশন।
+   - প্রথম বাক্যেই ওই সংবাদের মূল ঘটনা বা বক্তার কথা নিয়ে একটি দারুণ 'টপিক রিলেটেড ন্যাচারাল হুক' থাকতে হবে।
+   - খবরদার! "দেশের সমসাময়িক রাজনীতি ও রাষ্ট্র সংস্কার নিয়ে..." বা "নতুন আলোচনার জন্ম দিয়েছে" জাতীয় কোনো মুখস্থ গৎবাঁধা বাক্য ব্যবহার করবে না।
+   - ফটোকার্ডের HEADLINE লাইনটি ক্যাপশনে হুবহু রিপিট করবে না।
+3. SCRIPT: ৩৫ সেকেন্ডের রিলস ভিডিওর ভয়েসওভারের জন্য ৭০ থেকে ৮৫ শব্দের প্রমিত বাংলা স্ক্রিপ্ট ('আসসালামু আলাইকুম' দিয়ে শুরু করবে)।
 
-    শুধুমাত্র নিচের JSON ফরম্যাটে উত্তর দাও:
-    {{"headline": "...", "caption": "...", "reel_script": "..."}}
-    """
+উত্তর দেওয়ার ফরম্যাট (ঠিক এই ৩টি ট্যাগ ব্যবহার করবে):
+[HEADLINE]
+এখানে হেডলাইন লিখবে
+[CAPTION]
+এখানে ক্যাপশন লিখবে
+[SCRIPT]
+এখানে রিলস স্ক্রিপ্ট লিখবে
+"""
 
-    for endpoint in ["https://text.pollinations.ai/openai", "https://text.pollinations.ai/"]:
+    for url in ["https://text.pollinations.ai/openai", "https://text.pollinations.ai/"]:
         try:
-            r = requests.post(
-                endpoint,
-                json={
-                    "model": "openai",
-                    "messages": [
-                        {"role": "system", "content": "You are an expert Bangladeshi Facebook page editor. Write 100% natural, standard Bangladeshi Bengali. Never repeat the headline inside the caption. Output ONLY valid JSON."},
-                        {"role": "user", "content": prompt}
-                    ],
-                    "response_format": {"type": "json_object"}
-                },
-                timeout=35
-            )
-            if r.status_code == 200:
-                resp_json = r.json() if "openai" in endpoint else parse_json_safely(r.text)
-                if isinstance(resp_json, dict) and "choices" in resp_json:
-                    content_text = resp_json["choices"][0]["message"]["content"]
-                    data = parse_json_safely(content_text)
-                else:
-                    data = resp_json
+            if "openai" in url:
+                r = requests.post(
+                    url,
+                    json={
+                        "model": "openai",
+                        "messages": [
+                            {"role": "system", "content": "You are an authentic Bangladeshi political and tech writer. Write specific, hook-driven Bengali posts tailored to the exact news topic. Never use generic templates."},
+                            {"role": "user", "content": prompt}
+                        ]
+                    },
+                    timeout=35
+                )
+                raw_out = r.json()["choices"][0]["message"]["content"] if r.status_code == 200 else ""
+            else:
+                r = requests.post(
+                    url,
+                    json={
+                        "messages": [
+                            {"role": "system", "content": "You are an authentic Bangladeshi writer."},
+                            {"role": "user", "content": prompt}
+                        ]
+                    },
+                    timeout=35
+                )
+                raw_out = r.text if r.status_code == 200 else ""
 
-                if isinstance(data, dict) and all(k in data for k in ("headline", "caption", "reel_script")):
-                    # ক্যাপশন থেকে যদি ভুলবশত হেডলাইন রিপিট হয়ে থাকে তা সরিয়ে ফেলা
-                    hl = data["headline"].strip()
-                    cap = data["caption"].strip()
+            if "[HEADLINE]" in raw_out and "[CAPTION]" in raw_out:
+                hl_match = re.search(r'\[HEADLINE\]\s*(.*?)\s*\[CAPTION\]', raw_out, re.DOTALL)
+                cap_match = re.search(r'\[CAPTION\]\s*(.*?)\s*(?:\[SCRIPT\]|$)', raw_out, re.DOTALL)
+                scr_match = re.search(r'\[SCRIPT\]\s*(.*)', raw_out, re.DOTALL)
+
+                hl = hl_match.group(1).strip().strip('"') if hl_match else title
+                cap = cap_match.group(1).strip() if cap_match else ""
+                scr = scr_match.group(1).strip() if scr_match else ""
+
+                if hl and len(cap) > 40 and "নতুন আলোচনার জন্ম দিয়েছে" not in cap:
                     if cap.startswith(hl):
-                        cap = cap[len(hl):].lstrip("।., \n")
-                    data["caption"] = cap
-                    return data
+                        cap = cap[len(hl):].lstrip("।., -—\n")
+                    if not scr:
+                        scr = f"আসসালামু আলাইকুম। {hl}। {cap}"
+                    return {"headline": hl, "caption": cap, "reel_script": scr}
         except Exception as e:
-            print("এআই রিরাইট চেষ্টা ব্যর্থ:", e)
+            print("এআই জেনারেশন চেষ্টা ব্যর্থ:", e)
 
-    return build_human_fallback_post(title, category)
+    return build_topic_specific_natural_post(title, sub_angles, category)
 
 def create_gradient_canvas(width, height, theme):
     img = Image.new("RGB", (width, height), theme["bg_top"])
@@ -413,7 +466,6 @@ def create_gradient_canvas(width, height, theme):
         b = int(theme["bg_top"][2] * (1 - ratio) + theme["bg_bottom"][2] * ratio)
         draw.line([(0, y), (width, y)], fill=(r, g, b))
 
-    # চারপাশের আউটলাইন বর্ডার
     draw.rectangle([24, 24, width - 24, height - 24], outline=theme["accent"], width=2)
     return img
 
@@ -458,12 +510,10 @@ def create_photo_card(headline, badge_text="বিশেষ আপডেট", ou
     img = create_gradient_canvas(width, height, theme)
     draw = ImageDraw.Draw(img)
 
-    # মাঝখানে প্রফেশনাল কোটেশন বক্স (যাতে লেখা পুরো কার্ড জুড়ে চওড়া ও আকর্ষণীয় দেখায়)
     box_top = 340 if is_vertical else 165
     box_bottom = height - (260 if is_vertical else 170)
     draw.rounded_rectangle([65, box_top, width - 65, box_bottom], radius=24, fill=theme["card"], outline=theme["accent"], width=2)
 
-    # উপরের ক্যাটাগরি ব্যাজ
     badge_font = load_font(28)
     b_box = draw.textbbox((0, 0), safe_badge, font=badge_font)
     b_w = max(360, (b_box[2] - b_box[0]) + 80)
@@ -471,7 +521,6 @@ def create_photo_card(headline, badge_text="বিশেষ আপডেট", ou
     draw.rounded_rectangle([width // 2 - b_w // 2, badge_y, width // 2 + b_w // 2, badge_y + 56], radius=28, fill=theme["accent"])
     draw.text(((width - (b_box[2] - b_box[0])) / 2, badge_y + 9), safe_badge, font=badge_font, fill=(8, 12, 22))
 
-    # চওড়া ও সুষম লাইন র‍্যাপিং (যাতে মাঝখানে চিকন না হয়ে পুরো বক্স জুড়ে থাকে)
     font_size = 54 if len(safe_headline) > 75 else 60
     title_font = load_font(font_size)
     wrap_width = 28 if font_size == 54 else 25
@@ -534,7 +583,6 @@ def post_video_to_fb(page_id, token, video_path, description):
         return "id" in res
 
 def pick_next_category():
-    """সকাল ৭টা থেকে রাত ১০টা পর্যন্ত ৭টি স্লটে পর্যায়ক্রমে সব ক্যাটাগরি ও দিনে ২টি টেক রিলস রোটেশন"""
     rotation = [
         "jamaat_ncp",
         "analyst_celeb_fb",
@@ -559,79 +607,52 @@ def pick_next_category():
 
 async def main():
     page_id, token = get_valid_page_credentials(FB_PAGE_ID, FB_ACCESS_TOKEN)
-    posted = load_posted_set()
+    posted_set, _ = load_posted_history()
+    live_fb_texts = fetch_recent_fb_page_posts(page_id, token)
+
     category = pick_next_category()
     print("নির্বাচিত ক্যাটাগরি:", category)
 
     # ১. টেক ও এআই রিলস ভিডিও (দিনে ২ বার)
     if category == "tech_ai_reel":
-        viral_item = fetch_most_viral_bangla_news("tech_ai")
+        viral_item = fetch_most_viral_bangla_news("tech_ai", live_fb_texts)
         if viral_item:
-            content = generate_human_bangla_content(viral_item["title"], viral_item["related"], "tech_ai")
-            keys_to_save = viral_item["keys"]
-        else:
-            bank_item = next((b for b in TECH_AI_REEL_BANK if b["id"] not in posted), random.choice(TECH_AI_REEL_BANK))
-            content = bank_item
-            keys_to_save = [bank_item["id"]]
-
-        create_photo_card(content["headline"], badge_text="প্রযুক্তি ও এআই আপডেট", output_path="reel_bg.jpg", is_vertical=True)
-        await create_voiceover(content["reel_script"], "voice.mp3")
-        create_reel_video("reel_bg.jpg", "voice.mp3", "reel.mp4")
-        # এখানে ক্যাপশনে হেডলাইন দুইবার না দিয়ে শুধুমাত্র ক্যাপশন দেওয়া হচ্ছে
-        if post_video_to_fb(page_id, token, "reel.mp4", content["caption"]):
-            save_posted_keys(keys_to_save)
+            content = generate_human_bangla_content(viral_item["title"], viral_item["sub_angles"], "tech_ai")
+            create_photo_card(content["headline"], badge_text="প্রযুক্তি ও এআই আপডেট", output_path="reel_bg.jpg", is_vertical=True)
+            await create_voiceover(content["reel_script"], "voice.mp3")
+            create_reel_video("reel_bg.jpg", "voice.mp3", "reel.mp4")
+            if post_video_to_fb(page_id, token, "reel.mp4", content["caption"]):
+                save_posted_record(viral_item["link_key"], viral_item["title_key"], content["headline"])
             return
 
     # ২. শহী/দ শরীফ ওসমান হাদীর বক্তব্য (ফটোকার্ড)
     if category == "osman_hadi":
-        bank_item = next((b for b in OSMAN_HADI_BANK if b["id"] not in posted), None)
+        bank_item = next(
+            (b for b in OSMAN_HADI_BANK if b["id"] not in posted_set and not is_similar_topic(b["headline"], live_fb_texts)),
+            None
+        )
         if bank_item:
-            headline, caption, keys_to_save = bank_item["headline"], bank_item["caption"], [bank_item["id"]]
-        else:
-            viral_item = fetch_most_viral_bangla_news("osman_hadi")
-            if viral_item:
-                c = generate_human_bangla_content(viral_item["title"], viral_item["related"], "osman_hadi")
-                headline, caption, keys_to_save = c["headline"], c["caption"], viral_item["keys"]
-            else:
-                b = random.choice(OSMAN_HADI_BANK)
-                headline, caption, keys_to_save = b["headline"], b["caption"], []
-
-        create_photo_card(headline, badge_text="শহী/দ শরীফ ওসমান হাদীর বক্তব্য", output_path="card.jpg")
-        if post_photo_to_fb(page_id, token, "card.jpg", caption):
-            save_posted_keys(keys_to_save)
+            create_photo_card(bank_item["headline"], badge_text="শহী/দ শরীফ ওসমান হাদীর বক্তব্য", output_path="card.jpg")
+            if post_photo_to_fb(page_id, token, "card.jpg", bank_item["caption"]):
+                save_posted_record(bank_item["id"], "", bank_item["headline"])
             return
 
-    # ৩. মধ্যপ্রাচ্য সংঘাত: ই/রান ও হু/তিদের প্রতিরোধ বিশ্লেষণ (ফটোকার্ড)
-    if category == "middle_east_war":
-        viral_item = fetch_most_viral_bangla_news("middle_east_war")
-        if viral_item:
-            c = generate_human_bangla_content(viral_item["title"], viral_item["related"], "middle_east_war")
-            headline, caption, keys_to_save = c["headline"], c["caption"], viral_item["keys"]
-        else:
-            bank_item = next((b for b in MIDDLE_EAST_BANK if b["id"] not in posted), random.choice(MIDDLE_EAST_BANK))
-            headline, caption, keys_to_save = bank_item["headline"], bank_item["caption"], [bank_item["id"]]
-
-        create_photo_card(headline, badge_text="আন্তর্জাতিক ও মধ্যপ্রাচ্য বিশ্লেষণ", output_path="card.jpg")
-        if post_photo_to_fb(page_id, token, "card.jpg", caption):
-            save_posted_keys(keys_to_save)
-            return
-
-    # ৪. জামায়াতে ইসলামী ও এনসিপি বক্তব্য অথবা বিশ্লেষকদের ফেসবুক পোস্ট (ফটোকার্ড)
+    # ৩. সব ক্যাটাগরির জন্য গুগল নিউজ থেকে সবচেয়ে ভাইরাল অপ্রকাশিত খবরটি খুঁজে বের করা
+    search_order = [category, "analyst_celeb_fb", "jamaat_ncp", "middle_east_war"]
     badge_map = {
         "jamaat_ncp": "জাতীয় রাজনীতি ও শীর্ষ নেতৃত্বের বক্তব্য",
-        "analyst_celeb_fb": "বিশ্লেষক ও ফেসবুক প্রতিক্রিয়া"
+        "analyst_celeb_fb": "বিশ্লেষক ও ফেসবুক প্রতিক্রিয়া",
+        "middle_east_war": "আন্তর্জাতিক ও মধ্যপ্রাচ্য বিশ্লেষণ",
+        "osman_hadi": "শহী/দ শরীফ ওসমান হাদীর বক্তব্য"
     }
-    viral_item = fetch_most_viral_bangla_news(category)
-    if not viral_item:
-        # যদি ওই মুহূর্তে নির্দিষ্ট ক্যাটাগরিতে নতুন খবর না থাকে, তবে অন্য পলিটিক্যাল ক্যাটাগরি থেকে ভাইরাল খবর নেওয়া হবে
-        alt_cat = "analyst_celeb_fb" if category == "jamaat_ncp" else "jamaat_ncp"
-        viral_item = fetch_most_viral_bangla_news(alt_cat)
 
-    if viral_item:
-        c = generate_human_bangla_content(viral_item["title"], viral_item["related"], category)
-        create_photo_card(c["headline"], badge_text=badge_map.get(category, "সমসাময়িক রাজনীতি"), output_path="card.jpg")
-        if post_photo_to_fb(page_id, token, "card.jpg", c["caption"]):
-            save_posted_keys(viral_item["keys"])
+    for cat in search_order:
+        viral_item = fetch_most_viral_bangla_news(cat, live_fb_texts)
+        if viral_item:
+            c = generate_human_bangla_content(viral_item["title"], viral_item["sub_angles"], cat)
+            create_photo_card(c["headline"], badge_text=badge_map.get(cat, "বিশেষ আপডেট"), output_path="card.jpg")
+            if post_photo_to_fb(page_id, token, "card.jpg", c["caption"]):
+                save_posted_record(viral_item["link_key"], viral_item["title_key"], c["headline"])
             return
 
 if __name__ == "__main__":
