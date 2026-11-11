@@ -9,10 +9,7 @@ import requests
 import edge_tts
 from PIL import Image, ImageDraw, ImageFont
 
-GEMINI_API_KEY = os.environ.get(
-    "GEMINI_API_KEY", 
-    "AQ.Ab8RN6IxDUI2CkFqYD2kLLYmGd6Nvq33xh_q5zxI8vJRAOKzMg"
-)
+# আগে GitHub Secrets থেকে খুঁজবে, না পেলে ডিফল্ট ভ্যালু ব্যবহার করবে
 FB_PAGE_ID = os.environ.get(
     "FB_PAGE_ID", 
     "2347428775505624"
@@ -66,7 +63,6 @@ def generate_bangla_content(title, summary):
     {{"headline": "...", "caption": "...", "reel_script": "..."}}
     """
 
-    # ১ম চেষ্টা: সরাসরি ফ্রি এআই সার্ভার
     try:
         r = requests.post(
             "https://text.pollinations.ai/",
@@ -84,7 +80,6 @@ def generate_bangla_content(title, summary):
     except Exception as e:
         print("প্রাথমিক এআই সার্ভারে সমস্যা, বিকল্প পদ্ধতি ব্যবহার হচ্ছে:", e)
 
-    # ২য় চেষ্টা: গুগল ট্রান্সলেট ফলব্যাক (যাতে স্ক্রিপ্ট কখনোই ফেইল না করে)
     tr_url = "https://translate.googleapis.com/translate_a/single"
     params = {"client": "gtx", "sl": "en", "tl": "bn", "dt": "t", "q": title}
     bn_title = "".join([item[0] for item in requests.get(tr_url, params=params).json()[0]])
@@ -167,11 +162,9 @@ async def main():
     print("নিউজ পাওয়া গেছে:", article.title)
     content = generate_bangla_content(article.title, article.get("summary", ""))
     
-    # ১. ফটো কার্ড তৈরি ও পোস্ট
     create_photo_card(content["headline"], "card.jpg", is_vertical=False)
     post_photo_to_fb("card.jpg", f"{content['caption']}\n\nনিয়মিত আপডেট পেতে আমাদের পেইজে যুক্ত থাকুন।")
 
-    # ২. রিলস ভিডিও তৈরি ও পোস্ট
     create_photo_card(content["headline"], "reel_bg.jpg", is_vertical=True)
     await create_voiceover(content["reel_script"], "voice.mp3")
     create_reel_video("reel_bg.jpg", "voice.mp3", "reel.mp4")
