@@ -20,8 +20,9 @@ jobs:
       - name: Install FFmpeg & Bangla Fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libraqm0 libraqm-dev fonts-beng fonts-noto-core
-          wget -q -O HindSiliguri-Bold.ttf https://github.com/google/fonts/raw/main/ofl/hindsiliguri/HindSiliguri-Bold.ttf || true
+          sudo apt-get install -y ffmpeg fontconfig libraqm0 libraqm-dev fonts-beng fonts-lohit-beng-bengali fonts-noto-core
+          curl -L -s -o HindSiliguri-Bold.ttf https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/hindsiliguri/HindSiliguri-Bold.ttf || true
+          fc-cache -fv
 
       - name: Set up Python
         uses: actions/setup-python@v5
