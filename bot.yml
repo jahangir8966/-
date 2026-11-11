@@ -2,8 +2,9 @@ name: Auto Facebook Poster
 
 on:
   schedule:
-    - cron: '0 3,9,15 * * *' # বাংলাদেশ সময় সকাল ৯টা, বিকাল ৩টা এবং রাত ৯টায় রান হবে
-  workflow_dispatch: # ম্যানুয়ালি টেস্ট করার বাটন
+    # বাংলাদেশ সময় (UTC+6): সকাল ৭টা, ১০টা, দুপুর ১২টা, বিকাল ৩টা, ৫টা, রাত ৮টা এবং রাত ১০টা
+    - cron: '0 1,4,6,9,11,14,16 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -16,10 +17,11 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Install System Dependencies (FFmpeg & Bangla Font Engine)
+      - name: Install FFmpeg & Bangla Fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libraqm-dev libfreetype6-dev libharfbuzz-dev libfribidi-dev
+          sudo apt-get install -y ffmpeg libraqm0 libraqm-dev fonts-beng fonts-noto-core
+          wget -q -O HindSiliguri-Bold.ttf https://github.com/google/fonts/raw/main/ofl/hindsiliguri/HindSiliguri-Bold.ttf || true
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -29,20 +31,17 @@ jobs:
       - name: Install Python Packages
         run: |
           pip install --upgrade pip
-          pip install --no-binary :all: Pillow || pip install Pillow
           pip install -r requirements.txt
 
       - name: Run Automation Script
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
         run: python main.py
 
-      - name: Save Posted Links
+      - name: Save Posted Links (Prevent Duplicates)
         run: |
           git config --global user.name "AutoBot"
           git config --global user.email "bot@github.com"
           git add posted.txt
-          git diff --quiet && git diff --staged --quiet || git commit -m "Update posted news list"
-          git push
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update posted news list" && git pull --rebase && git push)
