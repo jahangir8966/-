@@ -9,15 +9,9 @@ import requests
 import edge_tts
 from PIL import Image, ImageDraw, ImageFont
 
-# আগে GitHub Secrets থেকে খুঁজবে, না পেলে ডিফল্ট ভ্যালু ব্যবহার করবে
-FB_PAGE_ID = os.environ.get(
-    "FB_PAGE_ID", 
-    "2347428775505624"
-)
-FB_ACCESS_TOKEN = os.environ.get(
-    "FB_ACCESS_TOKEN", 
-    "EAAZATYGUvd8YBSx7KPBRGbk4lfJKykXN4KNSWI3uaN6yIXQQGS4ZCEs0QjmZBdWSf9gA9CmMmp9vYMuG0pOZA4NJGZAtSq7csZCJXyB1e1uEdtiKkSzdCZCJJ5eZCntEZAjWy0oW20X4LzJQVKtt9j9UXPiYyDAH9cudMZBhAuCe6ynYamHS4s6O2CO2p9VvLxQlq9efAcaQZDZD"
-)
+# GitHub Secrets থেকে নিরাপদভাবে তথ্য লোড করা
+FB_PAGE_ID = os.environ.get("FB_PAGE_ID", "").strip()
+FB_ACCESS_TOKEN = os.environ.get("FB_ACCESS_TOKEN", "").strip()
 
 RSS_FEEDS = [
     "https://feeds.bbci.co.uk/news/technology/rss.xml",
@@ -27,6 +21,26 @@ RSS_FEEDS = [
 ]
 
 POSTED_FILE = "posted.txt"
+
+def get_valid_page_credentials(page_id, token):
+    """User Token দেওয়া থাকলেও স্বয়ংক্রিয়ভাবে সঠিক Page ID ও Page Token বের করে নেবে"""
+    try:
+        r = requests.get(
+            "https://graph.facebook.com/v19.0/me/accounts",
+            params={"access_token": token}
+        ).json()
+        if "data" in r and len(r["data"]) > 0:
+            for page in r["data"]:
+                if page["id"] == page_id:
+                    print(f"পেইজ শনাক্ত হয়েছে: {page.get('name')}")
+                    return page["id"], page["access_token"]
+            first_page = r["data"][0]
+            print(f"স্বয়ংক্রিয়ভাবে পেইজ নির্বাচন করা হয়েছে: {first_page.get('name')}")
+            return first_page["id"], first_page["access_token"]
+    except Exception as e:
+        print("পেইজ টোকেন যাচাইয়ে সমস্যা:", e)
+
+    return page_id, token
 
 def get_new_article():
     if os.path.exists(POSTED_FILE):
@@ -137,21 +151,25 @@ def create_reel_video(image_path="reel_bg.jpg", audio_path="voice.mp3", output_v
     ]
     subprocess.run(cmd, check=True)
 
-def post_photo_to_fb(image_path, caption):
-    url = f"https://graph.facebook.com/{FB_PAGE_ID}/photos"
+def post_photo_to_fb(page_id, token, image_path, caption):
+    url = f"https://graph.facebook.com/v19.0/{page_id}/photos"
     with open(image_path, "rb") as img:
-        payload = {"caption": caption, "access_token": FB_ACCESS_TOKEN}
+        payload = {"caption": caption, "access_token": token, "published": "true"}
         files = {"source": img}
         r = requests.post(url, data=payload, files=files)
-        print("Photo Post Response:", r.json())
+        res = r.json()
+        print("Photo Post Response:", res)
+        return "id" in res
 
-def post_video_to_fb(video_path, description):
-    url = f"https://graph.facebook.com/{FB_PAGE_ID}/videos"
+def post_video_to_fb(page_id, token, video_path, description):
+    url = f"https://graph.facebook.com/v19.0/{page_id}/videos"
     with open(video_path, "rb") as vid:
-        payload = {"description": description, "access_token": FB_ACCESS_TOKEN}
+        payload = {"description": description, "access_token": token, "published": "true"}
         files = {"source": vid}
         r = requests.post(url, data=payload, files=files)
-        print("Video Post Response:", r.json())
+        res = r.json()
+        print("Video Post Response:", res)
+        return "id" in res
 
 async def main():
     article = get_new_article()
@@ -159,19 +177,25 @@ async def main():
         print("নতুন কোনো নিউজ পাওয়া যায়নি।")
         return
 
+    page_id, token = get_valid_page_credentials(FB_PAGE_ID, FB_ACCESS_TOKEN)
+
     print("নিউজ পাওয়া গেছে:", article.title)
     content = generate_bangla_content(article.title, article.get("summary", ""))
     
     create_photo_card(content["headline"], "card.jpg", is_vertical=False)
-    post_photo_to_fb("card.jpg", f"{content['caption']}\n\nনিয়মিত আপডেট পেতে আমাদের পেইজে যুক্ত থাকুন।")
+    photo_ok = post_photo_to_fb(page_id, token, "card.jpg", f"{content['caption']}\n\nনিয়মিত আপডেট পেতে আমাদের পেইজে যুক্ত থাকুন।")
 
     create_photo_card(content["headline"], "reel_bg.jpg", is_vertical=True)
     await create_voiceover(content["reel_script"], "voice.mp3")
     create_reel_video("reel_bg.jpg", "voice.mp3", "reel.mp4")
-    post_video_to_fb("reel.mp4", f"{content['headline']}\n\n{content['caption']}")
+    video_ok = post_video_to_fb(page_id, token, "reel.mp4", f"{content['headline']}\n\n{content['caption']}")
 
-    with open(POSTED_FILE, "a", encoding="utf-8") as f:
-        f.write(article.link + "\n")
+    # শুধুমাত্র সফলভাবে পোস্ট হলেই লিংক সেভ করবে
+    if photo_ok or video_ok:
+        with open(POSTED_FILE, "a", encoding="utf-8") as f:
+            f.write(article.link + "\n")
+    else:
+        raise RuntimeError("ফেইসবুকে পোস্ট করা যায়নি! FB_PAGE_ID এবং FB_ACCESS_TOKEN আবার চেক করুন।")
 
 if __name__ == "__main__":
     asyncio.run(main())
