@@ -7,10 +7,8 @@ import textwrap
 import feedparser
 import requests
 import edge_tts
-import google.generativeai as genai
 from PIL import Image, ImageDraw, ImageFont
 
-# আপনার দেওয়া API Keys এবং Tokens সরাসরি যুক্ত করা হয়েছে
 GEMINI_API_KEY = os.environ.get(
     "GEMINI_API_KEY", 
     "AQ.Ab8RN6IxDUI2CkFqYD2kLLYmGd6Nvq33xh_q5zxI8vJRAOKzMg"
@@ -24,7 +22,6 @@ FB_ACCESS_TOKEN = os.environ.get(
     "EAAZATYGUvd8YBSx7KPBRGbk4lfJKykXN4KNSWI3uaN6yIXQQGS4ZCEs0QjmZBdWSf9gA9CmMmp9vYMuG0pOZA4NJGZAtSq7csZCJXyB1e1uEdtiKkSzdCZCJJ5eZCntEZAjWy0oW20X4LzJQVKtt9j9UXPiYyDAH9cudMZBhAuCe6ynYamHS4s6O2CO2p9VvLxQlq9efAcaQZDZD"
 )
 
-# আরএসএস ফিডের তালিকা
 RSS_FEEDS = [
     "https://feeds.bbci.co.uk/news/technology/rss.xml",
     "https://techcrunch.com/feed/",
@@ -69,21 +66,7 @@ def generate_bangla_content(title, summary):
     {{"headline": "...", "caption": "...", "reel_script": "..."}}
     """
 
-    # ১ম চেষ্টা: Google Gemini API (লেটেস্ট মডেল)
-    try:
-        genai.configure(api_key=GEMINI_API_KEY)
-        available_models = [
-            m.name for m in genai.list_models()
-            if "generateContent" in m.supported_generation_methods and "flash" in m.name.lower()
-        ]
-        model_name = "models/gemini-2.5-flash" if "models/gemini-2.5-flash" in available_models else available_models[0]
-        model = genai.GenerativeModel(model_name)
-        response = model.generate_content(prompt)
-        return parse_json_safely(response.text)
-    except Exception as e:
-        print("Gemini API তে সমস্যা হয়েছে, ব্যাকআপ এআই ব্যবহার করা হচ্ছে:", e)
-
-    # ২য় চেষ্টা (অটোমেটিক ফ্রি ব্যাকআপ এআই): কোনো API Key ছাড়াই কাজ করবে
+    # ১ম চেষ্টা: সরাসরি ফ্রি এআই সার্ভার
     try:
         r = requests.post(
             "https://text.pollinations.ai/",
@@ -96,18 +79,20 @@ def generate_bangla_content(title, summary):
             },
             timeout=45
         )
-        return parse_json_safely(r.text)
-    except Exception as e2:
-        print("ব্যাকআপ এআই তে সমস্যা হয়েছে, সরাসরি অনুবাদ ব্যবহার করা হচ্ছে:", e2)
-        # ৩য় চেষ্টা: গুগল ট্রান্সলেট ফলব্যাক
-        tr_url = "https://translate.googleapis.com/translate_a/single"
-        params = {"client": "gtx", "sl": "en", "tl": "bn", "dt": "t", "q": title}
-        bn_title = "".join([item[0] for item in requests.get(tr_url, params=params).json()[0]])
-        return {
-            "headline": bn_title,
-            "caption": f"{bn_title}\n\nপ্রযুক্তি ও বিশ্বসংবাদের নিয়মিত আপডেট পেতে পেইজটি ফলো করে সাথেই থাকুন।",
-            "reel_script": f"আসসালামু আলাইকুম। আন্তর্জাতিক ও প্রযুক্তি দুনিয়ার একটি গুরুত্বপূর্ণ খবর হলো, {bn_title}। এ বিষয়ে বিস্তারিত জানতে এবং প্রতিদিন নতুন আপডেট পেতে আমাদের পেইজটি ফলো করে রাখুন।"
-        }
+        if r.status_code == 200:
+            return parse_json_safely(r.text)
+    except Exception as e:
+        print("প্রাথমিক এআই সার্ভারে সমস্যা, বিকল্প পদ্ধতি ব্যবহার হচ্ছে:", e)
+
+    # ২য় চেষ্টা: গুগল ট্রান্সলেট ফলব্যাক (যাতে স্ক্রিপ্ট কখনোই ফেইল না করে)
+    tr_url = "https://translate.googleapis.com/translate_a/single"
+    params = {"client": "gtx", "sl": "en", "tl": "bn", "dt": "t", "q": title}
+    bn_title = "".join([item[0] for item in requests.get(tr_url, params=params).json()[0]])
+    return {
+        "headline": bn_title,
+        "caption": f"{bn_title}\n\nপ্রযুক্তি ও বিশ্বসংবাদের নিয়মিত আপডেট পেতে পেইজটি ফলো করে সাথেই থাকুন।",
+        "reel_script": f"আসসালামু আলাইকুম। আন্তর্জাতিক ও প্রযুক্তি দুনিয়ার একটি গুরুত্বপূর্ণ খবর হলো, {bn_title}। এ বিষয়ে বিস্তারিত জানতে এবং প্রতিদিন নতুন আপডেট পেতে আমাদের পেইজটি ফলো করে রাখুন।"
+    }
 
 def create_photo_card(headline, output_path="card.jpg", is_vertical=False):
     if is_vertical:
@@ -136,7 +121,6 @@ def create_photo_card(headline, output_path="card.jpg", is_vertical=False):
         bbox = draw.textbbox((0, 0), line, font=font)
         text_width = bbox[2] - bbox[0]
         x_text = (1080 - text_width) / 2
-        # লেখার নিচে হালকা কালো শ্যাডো যাতে স্পষ্ট পড়া যায়
         draw.text((x_text + 3, y_text + 3), line, font=font, fill=(0, 0, 0))
         draw.text((x_text, y_text), line, font=font, fill=(255, 255, 255))
         y_text += 85
@@ -185,7 +169,7 @@ async def main():
     
     # ১. ফটো কার্ড তৈরি ও পোস্ট
     create_photo_card(content["headline"], "card.jpg", is_vertical=False)
-    post_photo_to_fb("card.jpg", f"{content['caption']}\n\nমূল সূত্র কমেন্টে অথবা আমাদের পেইজে দেখুন।")
+    post_photo_to_fb("card.jpg", f"{content['caption']}\n\nনিয়মিত আপডেট পেতে আমাদের পেইজে যুক্ত থাকুন।")
 
     # ২. রিলস ভিডিও তৈরি ও পোস্ট
     create_photo_card(content["headline"], "reel_bg.jpg", is_vertical=True)
@@ -193,7 +177,6 @@ async def main():
     create_reel_video("reel_bg.jpg", "voice.mp3", "reel.mp4")
     post_video_to_fb("reel.mp4", f"{content['headline']}\n\n{content['caption']}")
 
-    # পোস্ট হওয়া লিংক সেভ করে রাখা
     with open(POSTED_FILE, "a", encoding="utf-8") as f:
         f.write(article.link + "\n")
 
