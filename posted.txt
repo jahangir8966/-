@@ -56,3 +56,9 @@ speaker:টেক_রিলস
 state:pool_idx=2
 state:layout_idx=2
 state:palette_idx=2
+hadi_q1
+hl_text:জীবন যাবে তবু দেশপ্রেমের প্রশ্নে আপস করব না, পুরো দুনিয়া লিখে দিলেও দেশের জমিনের সাথে গাদ্দারি করব না।: শহী/দ শরীফ ওসমান হাদী
+speaker:ওসমান হাদী
+state:pool_idx=3
+state:layout_idx=3
+state:palette_idx=3
