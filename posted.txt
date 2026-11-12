@@ -42,3 +42,10 @@ speaker:নাহিদ ইসলাম
 state:pool_idx=0
 state:layout_idx=0
 state:palette_idx=0
+https://news.google.com/rss/articles/CBMiTEFVX3lxTE1Dem9UaHBHc04xb25hb2FBeFRRVzJ6U3pBX2h2bXMxNTNqMHltUEpMeUhsQU9PLTcyREJrX2hpOHQtWV81c2U3dzhIMW8?oc=5
+title:2efbc251cf772812daa0b92c559e5024
+hl_text:আ.লীগের আমলেও কোটি টাকার ব্যবসা থাকলে স্বামী-স্ত্রীর চাকরি পছন্দ করি না বলা সহজ: ফাহাম আব্দুস সালাম
+speaker:ফাহাম আব্দুস সালাম
+state:pool_idx=1
+state:layout_idx=1
+state:palette_idx=1
