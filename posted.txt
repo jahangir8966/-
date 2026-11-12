@@ -49,3 +49,10 @@ speaker:ফাহাম আব্দুস সালাম
 state:pool_idx=1
 state:layout_idx=1
 state:palette_idx=1
+https://news.google.com/rss/articles/CBMibEFVX3lxTE55bmFtYUlIVFZoREtxOE5uRlVBNmYxUm1oSkpiTnRfRFA1YTlJUlV6SlMtRUhwUWk4X1BOVGhkbjRiX3N4elliQXhMNXBIdnBWMVlpNk8ycmRHWUc1U1dWcWRKb0tFV3gteDJySw?oc=5
+title:931d0145268754fb8697ed09a6e85f21
+hl_text:‘বাংলা এআই’ তৈরিতে এডিবির কাছে ২৫০ মিলিয়ন ডলার চেয়েছে বাংলাদেশ
+speaker:টেক_রিলস
+state:pool_idx=2
+state:layout_idx=2
+state:palette_idx=2
