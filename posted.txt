@@ -69,3 +69,10 @@ speaker:ইরান
 state:pool_idx=4
 state:layout_idx=4
 state:palette_idx=4
+https://news.google.com/rss/articles/CBMiXEFVX3lxTE9ZX0JGVFZ4MVRzSzM2Nlc1SGw3amk4LWtlTkZmZkJDLWF5ZjBkUzNRYzV1ajZBOVdFZ2tCeV9hREhidmJhYzNnQTJ0Sld6bE1FSnFqUEJhcGdUMWhJ?oc=5
+title:dca440130b12bc6b46b7f9b69f01ecce
+hl_text:ইইউ শীর্ষ নেতারা এআই নিয়ে ইতিহাস রচনা: প্রথমবারের মতো আলোচনার মঞ্চ
+speaker:টেক_রিলস
+state:pool_idx=5
+state:layout_idx=5
+state:palette_idx=5
