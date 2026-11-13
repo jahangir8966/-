@@ -62,3 +62,10 @@ speaker:ওসমান হাদী
 state:pool_idx=3
 state:layout_idx=3
 state:palette_idx=3
+https://news.google.com/rss/articles/CBMiX0FVX3lxTE83ZHVfa1B5MjhuWWRweWpQLXRYR3VtQnNxdzJmYkgyMVkxZEZTeVhUOHJyem1PcEVPT2NPWUQzWlR6c2RhU0FxUHRZMERjZjN3MXRuOExEMUFxaGg5SWhn?oc=5
+title:3676d177c6ba18280e8f03f260bd845e
+hl_text:ইসরায়েল-মার্কিন অভিযানে সহায়তা করলে কঠোর ব্যবস্থা: ইরান
+speaker:ইরান
+state:pool_idx=4
+state:layout_idx=4
+state:palette_idx=4
