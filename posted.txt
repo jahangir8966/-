@@ -82,3 +82,9 @@ hl_text:‘ফালতু লোক’ মন্তব্যের প্রত
 state:pool_idx=6
 state:layout_idx=0
 state:palette_idx=6
+https://news.google.com/rss/articles/CBMiVEFVX3lxTE5nWGZsQ19wLU5qY2cwQkYteVJtRklORjFFY00zQnZGTVlqaF8wN2w4d05NVGpCbHFZbTQ3UExWSl9lTzVGcXJaMFhfbmlIQ29CZDZjSw?oc=5
+title:6a7bf81015d3fecb5ed45e8737a50fd6
+hl_text:আওয়ামী লীগ অগ্নিসন্ত্রাস চালাচ্ছে, জামায়াত-এনসিপি তাতে ঘি ঢালছে: রাশেদ খাঁন
+state:pool_idx=0
+state:layout_idx=1
+state:palette_idx=7
