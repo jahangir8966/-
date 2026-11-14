@@ -88,3 +88,9 @@ hl_text:আওয়ামী লীগ অগ্নিসন্ত্রাস 
 state:pool_idx=0
 state:layout_idx=1
 state:palette_idx=7
+https://news.google.com/rss/articles/CBMiTEFVX3lxTFAtR18tZWh1OW5EXzRGUldpeUcwcE5ZUTNVOGJsaDdTQUJ4bE1sMkktbHlyRUUyMElCZzZrWnlHc1h6OGQwV29wTTZQUTY?oc=5
+title:864462859504b23b5cc1ba07e9c55a9b
+hl_text:‘এক হাজারের বেশি খুন করা জিয়াউল আহসানের সাথে সরকার মানবতা চর্চা করছে’
+state:pool_idx=1
+state:layout_idx=2
+state:palette_idx=0
