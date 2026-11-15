@@ -94,3 +94,10 @@ hl_text:‘এক হাজারের বেশি খুন করা জি�
 state:pool_idx=1
 state:layout_idx=2
 state:palette_idx=0
+https://news.google.com/rss/articles/CBMidEFVX3lxTFBmQmZYT2psTDNfUEFBN2hvZ3c0NlRXRF9uTTZENldRc3Z6MEg1VGVuSTZyWXMyQUF4b2ZvUGhuWngzVVl3aGpzMVZISVJBaXRqSmI0WWJFeW1vY3VNR1dPU1Q1c3RXWEFMd2RadEwxM3ZJOFli?oc=5
+title:1447d348ea946e541887125049a8c221
+hl_text:সভ্য সমাজের সচেতন মানুষ জামায়াত-শিবিরের সঙ্গে মেশে না : রাশেদ খান
+state:pool_idx=2
+state:layout_idx=3
+state:palette_idx=1
+state:scene_idx=0
