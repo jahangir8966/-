@@ -115,3 +115,11 @@ state:pool_idx=4
 state:layout_idx=5
 state:palette_idx=3
 state:scene_idx=2
+https://news.google.com/rss/articles/CBMiW0FVX3lxTE5Cb0d2dWlmb0tRSHlIeVZhcWVCQW1TSnROblI3Snlab2JDOVRVVlFRSHpPYTJhcVFRZ2RmQ3p0bHhuWnpWX0w2OG0xWUUySnRJeFphUWIzTDRPUFnSAWhBVV95cUxOZGxQc1NZTmNfSjRzU1FrSk95MUR3aTByNC1MU0Z1RFp0QmNacy1oaE1yQlZRX2FWUmdFTktfd3pSejdvNjZWd2lPR0xuMXFTNmtQUGFNS2NKTlV3Zi16YmEtWW9FVDZTaw?oc=5
+title:3743d5f9684665054efd4cf6044a1b2c
+hl_text:সৌদি আরব ‘ভেঙে পড়ছে’: ডোনাল্ড ট্রাম্প
+speaker:ট্রাম্প
+state:pool_idx=5
+state:layout_idx=0
+state:palette_idx=4
+state:scene_idx=3
