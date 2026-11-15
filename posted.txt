@@ -101,3 +101,10 @@ state:pool_idx=2
 state:layout_idx=3
 state:palette_idx=1
 state:scene_idx=0
+life_2
+hl_text:পরিবারের বড় সন্তান হওয়া মানে নিজের হাজারো শখ হাসিমুখে মাটিচাপা দিয়ে সবার মুখে হাসি ফোটানো।
+speaker:জীবনবোধ_রিলস
+state:pool_idx=3
+state:layout_idx=4
+state:palette_idx=2
+state:scene_idx=1
