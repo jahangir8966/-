@@ -108,3 +108,10 @@ state:pool_idx=3
 state:layout_idx=4
 state:palette_idx=2
 state:scene_idx=1
+hadi_q2
+hl_text:মৃ/ত্যুর ফায়সালা জমীনে না, আসমানে হয়। আমি একটি ইনসাফের হাসি নিয়ে আল্লাহর কাছে পৌঁছাতে চাই।: শহী/দ শরীফ ওসমান হাদী
+speaker:ওসমান হাদী
+state:pool_idx=4
+state:layout_idx=5
+state:palette_idx=3
+state:scene_idx=2
