@@ -40,7 +40,6 @@ def apply_fb_safe_filter(text):
         text = re.sub(word, safe_word, text)
     return text
 
-# জামায়াত বা এনসিপির বিরুদ্ধে নেতিবাচক শিরোনাম ব্লক করার তালিকা
 NEGATIVE_BLOCKLIST = [
     "ঘি ঢালছে", "জামায়াতের ষড়যন্ত্র", "জামায়াতের ষড়যন্ত্র", "এনসিপির চাঁদাবাজি",
     "জামায়াতকে বয়কট", "জামায়াতের ভণ্ডামি", "এনসিপির ভণ্ডামি", "মৌলবাদী জামায়াত"
@@ -50,19 +49,26 @@ def is_stance_acceptable(text):
     clean = (text or "").replace("/", "")
     return not any(bad in clean for bad in NEGATIVE_BLOCKLIST)
 
-# বাস্তব চলমান (Moving HD MP4) উল্লম্ব ভিডিও ক্লিপের তালিকা (হাঁটা, বসে থাকা, প্রকৃতি ও কাজ)
-REAL_MOVING_WOMAN_VIDEOS = [
-    "https://videos.pexels.com/video-files/4434242/4434242-uhd_1440_2560_24fps.mp4",
-    "https://videos.pexels.com/video-files/5386411/5386411-uhd_1440_2560_25fps.mp4",
-    "https://videos.pexels.com/video-files/4153867/4153867-uhd_1440_2560_25fps.mp4",
-    "https://videos.pexels.com/video-files/6003997/6003997-uhd_1440_2560_24fps.mp4",
-    "https://videos.pexels.com/video-files/4873122/4873122-uhd_1440_2560_25fps.mp4",
-    "https://videos.pexels.com/video-files/5977122/5977122-uhd_1440_2560_25fps.mp4",
-    "https://videos.pexels.com/video-files/7683857/7683857-uhd_1440_2560_25fps.mp4",
-    "https://videos.pexels.com/video-files/6981411/6981411-uhd_1440_2560_25fps.mp4"
+# গিটহাব সার্ভার থেকে ব্লক হয় না এমন ওপেন-অ্যাক্সেস HD চলমান ভিডিও লিংক
+OPEN_MOVING_VIDEO_URLS = [
+    "https://assets.mixkit.co/videos/preview/mixkit-woman-walking-in-a-park-in-autumn-42492-large.mp4",
+    "https://assets.mixkit.co/videos/preview/mixkit-young-woman-drinking-coffee-by-the-window-41492-large.mp4",
+    "https://assets.mixkit.co/videos/preview/mixkit-girl-walking-on-a-country-road-4129-large.mp4",
+    "https://assets.mixkit.co/videos/preview/mixkit-woman-reading-a-book-in-a-park-42510-large.mp4",
+    "https://assets.mixkit.co/videos/preview/mixkit-woman-walking-through-a-field-of-tall-grass-40649-large.mp4",
+    "https://assets.mixkit.co/videos/preview/mixkit-pensive-woman-looking-out-the-window-on-a-rainy-day-43475-large.mp4"
 ]
 
-# পারিবারিক ইস্যু, সফলতা ও আত্মউন্নয়ন নিয়ে স্ট্যান্ডার্ড মানবিক স্ক্রিপ্ট ও ক্যাপশন
+# মাল্টি-সিন রিলসের জন্য বাংলাদেশের লোকেশনে ২১ বছরের তরুণীর ভিন্ন ভিন্ন কাজের এআই দৃশ্য প্রম্পট
+BD_WOMAN_MULTI_SCENES = [
+    "Photorealistic vertical 9:16 shot of a graceful 21 year old Bangladeshi woman in modest salwar kameez walking along a green tree-lined lakeside walkway in Dhaka at golden hour, candid natural motion, 85mm DSLR",
+    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman sitting by a rain-soaked window in a Dhaka cafe holding a clay cup of tea, gentle natural expression, warm cinematic lighting, 8k DSLR",
+    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman in pastel cotton saree standing on a tranquil riverbank in Bangladesh at sunset, breeze moving her dupatta, candid DSLR shot",
+    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman walking through a lush green tea garden in Sylhet in morning mist, modest kurti, natural lifestyle photography",
+    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman sitting on a rooftop garden in Dhaka at dusk with fairy lights, writing in a diary, candid DSLR portrait",
+    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman walking along a university corridor in Bangladesh holding books, soft morning sunlight, 8k photorealistic"
+]
+
 LIFE_QUOTES_BANK = [
     {
         "id": "life_v1",
@@ -333,8 +339,7 @@ def extract_clean_article_snippet(entry):
         pts = [clean_news_title(re.sub(r'<[^>]+>', '', l)) for l in links]
         pts = [t for t in pts if len(t) > 18 and re.search(r'[\u0980-\u09FF]', t)]
         return "। ".join(pts[:3])
-    clean_p = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', raw_sum)).strip()
-    return clean_p
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', raw_sum)).strip()
 
 def fetch_fresh_diverse_news(queries, posted_set, all_past_texts, blocked_speakers):
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
@@ -377,16 +382,14 @@ def generate_authentic_human_post(title, snippet, pool_code):
 সংবাদের বিস্তারিত তথ্য: {snippet}
 বিভাগ: {pool_code}
 
-তুমি বাংলাদেশের একজন জনপ্রিয় কলামিস্ট ও রাজনৈতিক বিশ্লেষক। উপরের সংবাদের মূল ঘটনা ও প্রেক্ষাপট তুলে ধরে নিচের ২টি অংশ একদম মানুষের স্বাভাবিক, ঝরঝরে বাংলায় লেখো:
-
-কঠোর নিয়মাবলী:
+উপরের সংবাদের মূল ঘটনা ও প্রেক্ষাপট তুলে ধরে নিচের ২টি অংশ একদম মানুষের স্বাভাবিক, ঝরঝরে বাংলায় লেখো:
 1. [HEADLINE]: ফটোকার্ডে বসানোর জন্য ৮ থেকে ১৪ শব্দের একটি স্পষ্ট ও শক্তিশালী বাংলা হেডলাইন বা উক্তি।
 2. [CAPTION]: ফেসবুক পোস্টের জন্য ৩ থেকে ৪ বাক্যের একটি সম্পূর্ণ ইউনিক ও তথ্যবহুল ক্যাপশন।
-   - প্রথম বাক্যেই সরাসরি ওই সংবাদের মূল ঘটনা (কেন বললেন, কোথায় বললেন, কী ঘটল) দিয়ে একটি প্রাকৃতিক হুক লিখবে।
-   - কখনোই "চলমান পরিস্থিতির প্রেক্ষাপটে", "সামাজিক যোগাযোগমাধ্যমে নানা বিশ্লেষণ চলছে", কিংবা "আজকের অন্যতম আলোচিত এই বিষয়টি" জাতীয় কোনো মুখস্থ বাক্য ব্যবহার করবে না!
+   - প্রথম বাক্যেই সরাসরি ওই সংবাদের মূল ঘটনা দিয়ে একটি প্রাকৃতিক হুক লিখবে।
+   - কখনোই "চলমান পরিস্থিতির প্রেক্ষাপটে", "সামাজিক যোগাযোগমাধ্যমে নানা বিশ্লেষণ চলছে", কিংবা "আজকের অন্যতম আলোচিত এই বিষয়টি" জাতীয় মুখস্থ বাক্য ব্যবহার করবে না!
    - ফটোকার্ডের HEADLINE লাইনটি ক্যাপশনে হুবহু রিপিট করবে না।
 
-উত্তর দেওয়ার ফরম্যাট:
+ ফরম্যাট:
 [HEADLINE]
 এখানে হেডলাইন
 [CAPTION]
@@ -580,25 +583,71 @@ def create_transparent_quote_overlay(quote_text, topic_badge, overlay_path="over
     draw_compact_footer(overlay, draw, 1080, 1920, COLOR_PALETTES[0])
     overlay.save(overlay_path)
 
-def download_real_moving_video_clips(scene_idx, count=3):
-    downloaded = []
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+def get_or_generate_moving_clips(scene_idx, count=3):
+    """১. লোকাল ক্লিপ বা ওপেন ভিডিও সার্ভার থেকে ডাউনলোড, ২. ব্যর্থ হলে ৩টি ভিন্ন লোকেশনের এআই দৃশ্যে ৩ রকম মোশন দিয়ে চলমান ক্লিপ তৈরি"""
+    clips = []
     local_clips = sorted(glob.glob("clips/*.mp4"))
     if local_clips:
-        return [local_clips[scene_idx % len(local_clips)]]
+        return [local_clips[(scene_idx + i) % len(local_clips)] for i in range(min(count, len(local_clips)))]
 
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
+        "Referer": "https://mixkit.co/"
+    }
+
+    # ১ম চেষ্টা: ওপেন-অ্যাক্সেস HD ভিডিও সার্ভার
     for i in range(count):
-        url = REAL_MOVING_WOMAN_VIDEOS[(scene_idx + i) % len(REAL_MOVING_WOMAN_VIDEOS)]
-        v_path = f"moving_clip_{i}.mp4"
+        url = OPEN_MOVING_VIDEO_URLS[(scene_idx + i) % len(OPEN_MOVING_VIDEO_URLS)]
+        v_path = f"raw_clip_{i}.mp4"
         try:
-            r = requests.get(url, headers=headers, timeout=45)
-            if r.status_code == 200 and len(r.content) > 100000:
+            r = requests.get(url, headers=headers, timeout=30)
+            if r.status_code == 200 and len(r.content) > 80000:
                 with open(v_path, "wb") as f:
                     f.write(r.content)
-                downloaded.append(v_path)
+                clips.append(v_path)
         except Exception:
             pass
-    return downloaded
+
+    if len(clips) >= 2:
+        return clips
+
+    # ২য় চেষ্টা (১০০% গ্যারান্টিড মাল্টি-সিন ভিডিও জেনারেটর): ৩টি ভিন্ন লোকেশনের দৃশ্য তৈরি করে ৩টি ভিন্ন ক্যামেরা মোশন দেওয়া
+    motion_filters = [
+        "scale=1280:2275,crop=1080:1920:'(in_w-out_w)*(t/9)':'(in_h-out_h)/2',fps=25",
+        "scale=1280:2275,crop=1080:1920:'(in_w-out_w)*(1-t/9)':'(in_h-out_h)*(t/9)',fps=25",
+        "scale=1080:1920,zoompan=z='min(zoom+0.0007,1.18)':d=225:x='iw/2-(iw/zoom/2)':y='ih/3-(ih/zoom/3)':s=1080x1920:fps=25"
+    ]
+
+    for i in range(3):
+        prompt = BD_WOMAN_MULTI_SCENES[(scene_idx + i) % len(BD_WOMAN_MULTI_SCENES)]
+        seed = random.randint(1000, 999999)
+        img_url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt)}?width=1080&height=1920&seed={seed}&nologo=true&model=flux"
+        img_path = f"scene_img_{i}.jpg"
+        clip_out = f"gen_clip_{i}.mp4"
+
+        img_ok = False
+        try:
+            r = requests.get(img_url, timeout=40)
+            if r.status_code == 200 and len(r.content) > 25000:
+                with open(img_path, "wb") as f:
+                    f.write(r.content)
+                img_ok = True
+        except Exception:
+            pass
+
+        if not img_ok:
+            pal = COLOR_PALETTES[(scene_idx + i) % len(COLOR_PALETTES)]
+            fallback_img = Image.new("RGB", (1080, 1920), pal["bg1"])
+            fallback_img.save(img_path)
+
+        subprocess.run([
+            "ffmpeg", "-y", "-loop", "1", "-i", img_path, "-t", "9",
+            "-vf", motion_filters[i % len(motion_filters)],
+            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", clip_out
+        ], check=True)
+        clips.append(clip_out)
+
+    return clips
 
 async def create_female_voiceover(script_text, audio_path="voice.mp3"):
     clean_speech = script_text.replace("/", "")
@@ -607,32 +656,30 @@ async def create_female_voiceover(script_text, audio_path="voice.mp3"):
 
 def build_multi_scene_moving_reel(quote_text, topic_badge, scene_idx, audio_path="voice.mp3", output_video="reel.mp4"):
     create_transparent_quote_overlay(quote_text, topic_badge, "overlay.png")
-    clips = download_real_moving_video_clips(scene_idx, count=3)
-    if clips:
-        norm_clips = []
-        for idx, c_path in enumerate(clips):
-            out_c = f"norm_{idx}.mp4"
-            subprocess.run([
-                "ffmpeg", "-y", "-stream_loop", "-1", "-i", c_path, "-t", "9",
-                "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25",
-                "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", out_c
-            ], check=True)
-            norm_clips.append(out_c)
+    clips = get_or_generate_moving_clips(scene_idx, count=3)
 
-        with open("concat_list.txt", "w", encoding="utf-8") as f:
-            for _ in range(2):
-                for nc in norm_clips:
-                    f.write(f"file '{nc}'\n")
-
-        subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat_list.txt", "-c", "copy", "merged_moving.mp4"], check=True)
+    norm_clips = []
+    for idx, c_path in enumerate(clips):
+        out_c = f"norm_{idx}.mp4"
         subprocess.run([
-            "ffmpeg", "-y", "-i", "merged_moving.mp4", "-i", "overlay.png", "-i", audio_path,
-            "-filter_complex", "[0:v][1:v]overlay=0:0[outv]",
-            "-map", "[outv]", "-map", "2:a:0",
-            "-c:v", "libx264", "-c:a", "aac", "-b:a", "192k", "-pix_fmt", "yuv420p", "-shortest", output_video
+            "ffmpeg", "-y", "-stream_loop", "-1", "-i", c_path, "-t", "9",
+            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25",
+            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", out_c
         ], check=True)
-        return
-    raise RuntimeError("চলমান ভিডিও ক্লিপ ডাউনলোড করা যায়নি!")
+        norm_clips.append(out_c)
+
+    with open("concat_list.txt", "w", encoding="utf-8") as f:
+        for _ in range(2):
+            for nc in norm_clips:
+                f.write(f"file '{nc}'\n")
+
+    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat_list.txt", "-c", "copy", "merged_moving.mp4"], check=True)
+    subprocess.run([
+        "ffmpeg", "-y", "-i", "merged_moving.mp4", "-i", "overlay.png", "-i", audio_path,
+        "-filter_complex", "[0:v][1:v]overlay=0:0[outv]",
+        "-map", "[outv]", "-map", "2:a:0",
+        "-c:v", "libx264", "-c:a", "aac", "-b:a", "192k", "-pix_fmt", "yuv420p", "-shortest", output_video
+    ], check=True)
 
 def post_photo_to_fb(page_id, token, image_path, caption):
     url = f"https://graph.facebook.com/v19.0/{page_id}/photos"
@@ -662,7 +709,7 @@ async def main():
     next_pool_idx = (state["pool_idx"] + 1) % len(TOPIC_POOLS)
     next_layout_idx = (state["layout_idx"] + 1) % 6
     next_palette_idx = (state["palette_idx"] + 1) % len(COLOR_PALETTES)
-    next_scene_idx = (state.get("scene_idx", -1) + 1) % len(REAL_MOVING_WOMAN_VIDEOS)
+    next_scene_idx = (state.get("scene_idx", -1) + 1) % len(OPEN_MOVING_VIDEO_URLS)
 
     selected_pool = TOPIC_POOLS[next_pool_idx]
 
