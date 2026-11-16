@@ -1,6 +1,5 @@
 import os
 import re
-import json
 import glob
 import random
 import hashlib
@@ -12,9 +11,11 @@ import requests
 import edge_tts
 from PIL import Image, ImageDraw, ImageFont
 
-# GitHub Secrets থেকে পেইজ আইডি ও টোকেন লোড করা
+# GitHub Secrets থেকে কী লোড করা
 FB_PAGE_ID = os.environ.get("FB_PAGE_ID", "").strip()
 FB_ACCESS_TOKEN = os.environ.get("FB_ACCESS_TOKEN", "").strip()
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+PEXELS_API_KEY = os.environ.get("PEXELS_API_KEY", "").strip()
 
 POSTED_FILE = "posted.txt"
 FONT_FILE = "HindSiliguri-Bold.ttf"
@@ -23,15 +24,13 @@ FONT_FILE = "HindSiliguri-Bold.ttf"
 FB_SENSITIVE_WORDS = {
     "যুদ্ধ": "যু/দ্ধ", "যুদ্ধে": "যু/দ্ধে", "যুদ্ধের": "যু/দ্ধের",
     "ইসরায়েল": "ই/সরায়েল", "ইসরাইল": "ই/সরাইল", "ইসরায়েল": "ই/সরায়েল",
-    "হামলা": "হা/মলা", "হামলায়": "হা/মলায়",
-    "শহীদ": "শহী/দ", "শহিদ": "শহি/দ",
+    "হামলা": "হা/মলা", "হামলায়": "হা/মলায়", "শহীদ": "শহী/দ", "শহিদ": "শহি/দ",
     "হত্যা": "হ/ত্যা", "হত্যাকাণ্ড": "হ/ত্যাকাণ্ড", "গণহত্যা": "গণহ/ত্যা",
     "গুলি": "গু/লি", "গুলিবিদ্ধ": "গু/লিবিদ্ধ", "বোমা": "বো/মা",
-    "ক্ষেপণাস্ত্র": "ক্ষেপণা/স্ত্র", "মিসাইল": "মিসা/ইল",
-    "সন্ত্রাসী": "স/ন্ত্রাসী", "ফিলিস্তিন": "ফি/লিস্তিন", "গাজা": "গা/জা",
-    "হিজবুল্লাহ": "হি/জবুল্লাহ", "হুতি": "হু/তি",
-    "ইরান": "ই/রান", "ইরানের": "ই/রানের", "ইরানকে": "ই/রানকে",
-    "মৃত্যু": "মৃ/ত্যু", "খুন": "খু/ন"
+    "ক্ষেপণাস্ত্র": "ক্ষেপণা/স্ত্র", "মিসাইল": "মিসা/ইল", "সন্ত্রাসী": "স/ন্ত্রাসী",
+    "ফিলিস্তিন": "ফি/লিস্তিন", "গাজা": "গা/জা", "হিজবুল্লাহ": "হি/জবুল্লাহ",
+    "হুতি": "হু/তি", "ইরান": "ই/রান", "ইরানের": "ই/রানের", "ইরানকে": "ই/রানকে",
+    "মৃত্যু": "মৃ/ত্যু", "খুন": "খু/ন", "অগ্নিসন্ত্রাস": "অগ্নিস/ন্ত্রাস"
 }
 
 def apply_fb_safe_filter(text):
@@ -41,141 +40,72 @@ def apply_fb_safe_filter(text):
         text = re.sub(word, safe_word, text)
     return text
 
-# বাংলাদেশে বিভিন্ন লোকেশনে ২১ বছরের তরুণীর ন্যাচারাল কাজের দৃশ্য তৈরির এআই প্রম্পট
-BD_WOMAN_SCENE_PROMPTS = [
-    "Photorealistic vertical shot of a graceful 21 year old Bangladeshi woman in modest traditional salwar kameez walking naturally along a green tree-lined lakeside path in Dhaka during golden hour, soft natural smile, cinematic depth of field, 85mm DSLR photography, ultra realistic",
-    "Photorealistic vertical shot of a beautiful 21 year old Bangladeshi woman sitting by a rain-soaked window in a cozy Dhaka cafe holding a clay cup of tea, thoughtful peaceful expression, warm indoor lighting, natural skin texture, 8k DSLR",
-    "Photorealistic vertical shot of a 21 year old Bangladeshi woman in a pastel cotton saree standing on a serene riverbank in rural Bangladesh at sunset, gentle breeze moving her dupatta, natural candid posture, cinematic lighting, 85mm lens",
-    "Photorealistic vertical shot of a young 21 year old Bangladeshi woman walking through a lush green tea garden in Sylhet Bangladesh in morning mist, wearing modest elegant kurti, calm inspiring look, ultra realistic photography",
-    "Photorealistic vertical shot of a 21 year old Bangladeshi woman sitting on a rooftop garden in Dhaka at dusk with warm fairy lights in background, writing in a notebook, natural serene expression, DSLR portrait",
-    "Photorealistic vertical shot of a 21 year old Bangladeshi woman walking down a quiet university campus corridor in Bangladesh holding books, soft morning sunlight filtering through trees, natural candid motion, 8k photorealistic"
+# জামায়াত বা এনসিপির বিরুদ্ধে নেতিবাচক শিরোনাম ব্লক করার তালিকা
+NEGATIVE_BLOCKLIST = [
+    "ঘি ঢালছে", "জামায়াতের ষড়যন্ত্র", "জামায়াতের ষড়যন্ত্র", "এনসিপির চাঁদাবাজি",
+    "জামায়াতকে বয়কট", "জামায়াতের ভণ্ডামি", "এনসিপির ভণ্ডামি", "মৌলবাদী জামায়াত"
 ]
 
-# পারিবারিক ইস্যু, সফলতা ও আত্মউন্নয়ন নিয়ে মানুষের স্বাভাবিক টোনের উক্তি ও ভয়েস স্ক্রিপ্ট ভাণ্ডার
+def is_stance_acceptable(text):
+    clean = (text or "").replace("/", "")
+    return not any(bad in clean for bad in NEGATIVE_BLOCKLIST)
+
+# বাস্তব চলমান (Moving HD MP4) উল্লম্ব ভিডিও ক্লিপের তালিকা (হাঁটা, বসে থাকা, প্রকৃতি ও কাজ)
+REAL_MOVING_WOMAN_VIDEOS = [
+    "https://videos.pexels.com/video-files/4434242/4434242-uhd_1440_2560_24fps.mp4",
+    "https://videos.pexels.com/video-files/5386411/5386411-uhd_1440_2560_25fps.mp4",
+    "https://videos.pexels.com/video-files/4153867/4153867-uhd_1440_2560_25fps.mp4",
+    "https://videos.pexels.com/video-files/6003997/6003997-uhd_1440_2560_24fps.mp4",
+    "https://videos.pexels.com/video-files/4873122/4873122-uhd_1440_2560_25fps.mp4",
+    "https://videos.pexels.com/video-files/5977122/5977122-uhd_1440_2560_25fps.mp4",
+    "https://videos.pexels.com/video-files/7683857/7683857-uhd_1440_2560_25fps.mp4",
+    "https://videos.pexels.com/video-files/6981411/6981411-uhd_1440_2560_25fps.mp4"
+]
+
+# পারিবারিক ইস্যু, সফলতা ও আত্মউন্নয়ন নিয়ে স্ট্যান্ডার্ড মানবিক স্ক্রিপ্ট ও ক্যাপশন
 LIFE_QUOTES_BANK = [
     {
-        "id": "life_1",
+        "id": "life_v1",
         "topic": "পারিবারিক বাস্তবতা",
         "quote": "পকেট ভর্তি টাকা থাকলে পুরো দুনিয়া চেনে, আর পকেট খালি হলে নিজের মানুষগুলোও অচেনা হয়ে যায়।",
-        "voice_script": "আসসালামু আলাইকুম। জীবনের খুব কঠিন কিন্তু সত্যি একটি বাস্তবতা হলো, আপনার পকেট যখন ভর্তি থাকবে তখন চারপাশে আপন মানুষের অভাব হবে না। কিন্তু খারাপ সময়ে যখন সত্যিকারের পাশে থাকার মানুষ খুঁজবেন, তখন দেখবেন সবচেয়ে কাছের মানুষগুলোও কেমন যেন অচেনা হয়ে গেছে। তাই অন্যের ওপর ভরসা না করে নিজের পায়ে দাঁড়াতে শিখুন। আপনার পরিশ্রম আর যোগ্যতাই আপনার সবচেয়ে বড় আপনজন।",
-        "caption": "সময় খারাপ গেলে মানুষ চেনা সহজ হয়ে যায়। পারিবারিক কিংবা সামাজিক জীবনে নিজের অবস্থান শক্ত না হলে কেউ মূল্যায়ন করে না। তাই অভিমান না করে নীরবে নিজের লক্ষ্যের দিকে এগিয়ে যান।"
+        "voice_script": "আসসালামু আলাইকুম। জীবনের খুব কঠিন কিন্তু সত্যি একটি বাস্তবতা হলো, আপনার সুসময়ে চারপাশে মানুষের অভাব হবে না। কিন্তু পকেট যখন খালি থাকবে, তখন দেখবেন সবচেয়ে কাছের মানুষগুলোও কেমন যেন দূরত্ব বজায় রাখছে। তাই অন্যের করুণার ওপর ভরসা না করে নিজের পায়ে দাঁড়াতে শিখুন। আপনার পরিশ্রম আর যোগ্যতাই আপনার সবচেয়ে বড় আপনজন।",
+        "caption": "বাস্তবতা বড়ই অদ্ভুত। সুসময়ে যারা ছায়ার মতো পাশে থাকে, একটু দুঃসময় এলেই তাদের খুঁজে পাওয়া কঠিন হয়ে পড়ে। তাই কারো ওপর অভিমান না করে নীরবে নিজের ক্যারিয়ার ও অবস্থান তৈরি করুন।"
     },
     {
-        "id": "life_2",
-        "topic": "পারিবারিক দায়িত্ব ও মধ্যবিত্ত",
-        "quote": "পরিবারের বড় সন্তান হওয়া মানে নিজের হাজারো শখ হাসিমুখে মাটিচাপা দিয়ে সবার মুখে হাসি ফোটানো।",
-        "voice_script": "আসসালামু আলাইকুম। মধ্যবিত্ত পরিবারের দায়িত্বশীল মানুষগুলোর গল্পটা সবসময় অদেখাই থেকে যায়। নিজের শখ, নিজের ক্লান্তি কিংবা নিজের না পাওয়াগুলোকে বুকের ভেতর লুকিয়ে রেখে এরা সারাদিন লড়ে যায় শুধু মা-বাবা আর পরিবারের মুখে একটু হাসি ফোটানোর জন্য। দিনশেষে কেউ খোঁজ না নিলেও, পরিবারের মানুষগুলোর ভালো থাকাই এদের সবচেয়ে বড় প্রশান্তি।",
-        "caption": "পরিবারের দায়িত্ব কাঁধে তুলে নেওয়া মানুষগুলো কখনো নিজের কষ্টের কথা কাউকে বলে না। পৃথিবীর সকল দায়িত্বশীল মানুষের ত্যাগ ও পরিশ্রম সার্থক হোক।"
+        "id": "life_v2",
+        "topic": "দায়িত্ব ও মধ্যবিত্ত জীবন",
+        "quote": "পরিবারের দায়িত্ব কাঁধে তুলে নেওয়া মানুষগুলো নিজের হাজারো শখ হাসিমুখে মাটিচাপা দিয়ে দেয়।",
+        "voice_script": "আসসালামু আলাইকুম। আমাদের চারপাশে এমন অনেক মানুষ আছে, যারা পরিবারের সবার মুখে হাসি ফোটাতে গিয়ে নিজের শখ আর স্বপ্নগুলোকে নীরবে বিসর্জন দেয়। মাস শেষে সবার সব আবদার পূরণ করার পর নিজের জন্য আর কিছুই অবশিষ্ট থাকে না। তবুও মা-বাবা আর প্রিয়জনদের মুখের তৃপ্তির হাসিটাই তাদের বেঁচে থাকার সবচেয়ে বড় শক্তি।",
+        "caption": "নিজের শখ বিসর্জন দিয়ে যারা দিনরাত পরিবারের জন্য লড়ে যান, তারা কখনো নিজেদের ক্লান্তির গল্প কাউকে বলেন না। প্রতিটি পরিবারের এমন নীরব যোদ্ধাদের প্রতি রইল গভীর শ্রদ্ধা।"
     },
     {
-        "id": "life_3",
+        "id": "life_v3",
         "topic": "আত্মসম্মান ও ব্যক্তিত্ব",
         "quote": "যেখানে আপনার উপস্থিতির কোনো মূল্য নেই, সেখানে জোর করে থেকে নিজের আত্মসম্মান নষ্ট করবেন না।",
-        "voice_script": "আসসালামু আলাইকুম। একটা কথা সবসময় মনে রাখবেন, কোনো সম্পর্ক বা কোনো জায়গায় যদি আপনার কথার কিংবা আপনার উপস্থিতির কোনো মূল্য না থাকে, তবে সেখান থেকে নীরবে সরে আসাই বুদ্ধিমানের কাজ। জোর করে হয়তো কোনো মানুষের কাছে থাকা যায়, কিন্তু কখনোই সম্মান বা ভালোবাসা পাওয়া যায় না। নিজের আত্মসম্মান সবসময় সবার ওপরে রাখুন।",
-        "caption": "জীবনে সুখী হতে চাইলে কোথায় থামতে হবে আর কোথা থেকে নীরবে সরে আসতে হবে তা জানা খুব জরুরি। আত্মসম্মান বিসর্জন দিয়ে কখনো ভালো থাকা যায় না।"
+        "voice_script": "আসসালামু আলাইকুম। কোনো সম্পর্ক বা কোনো আড্ডায় যদি বুঝতে পারেন আপনার কথার কিংবা আপনার উপস্থিতির কোনো গুরুত্ব নেই, তবে সেখান থেকে নীরবে সরে আসাই সবচেয়ে বুদ্ধিমানের কাজ। জোর করে হয়তো কারো সাথে যোগাযোগ রাখা যায়, কিন্তু কখনোই সম্মান পাওয়া যায় না। নিজের ব্যক্তিত্ব ও আত্মসম্মান সবসময় সবার ওপরে রাখুন।",
+        "caption": "জোর করে কখনো কারো প্রিয় হওয়া যায় না। জীবনে মানসিক প্রশান্তি ধরে রাখতে চাইলে কোথায় কথা বলতে হবে আর কোথা থেকে নীরবে সরে আসতে হবে, তা বুঝতে শেখাটা জরুরি।"
     },
     {
-        "id": "life_4",
+        "id": "life_v4",
         "topic": "সফলতা ও ধৈর্য",
-        "quote": "মানুষ আপনার সংগ্রামের দিনগুলো দেখবে না, তারা শুধু আপনার সফলতার হিসাব নেবে।",
-        "voice_script": "আসসালামু আলাইকুম। আজ আপনি কত রাত না ঘুমিয়ে পরিশ্রম করছেন, কতবার হেরে গিয়ে আবার নতুন করে শুরু করছেন, তা কিন্তু কেউ মনে রাখবে না। পৃথিবী শুধু আপনার শেষ ফলাফলটাই দেখবে। তাই মানুষ কী বলল সেদিকে কান না দিয়ে নিজের কাজের ওপর বিশ্বাস রাখুন। ধৈর্য ধরে লেগে থাকলে সফলতা একদিন আপনার কাছে ধরা দেবেই।",
-        "caption": "নীরবে পরিশ্রম করে যান। আজ যারা আপনার সামর্থ্য নিয়ে কথা শোনাচ্ছে, কাল আপনার সফলতাই তাদের সব কথার জবাব দেবে।"
+        "quote": "মানুষ আপনার সংগ্রামের দিনগুলো মনে রাখবে না, তারা শুধু আপনার সফলতার ফলাফলটুকুই দেখবে।",
+        "voice_script": "আসসালামু আলাইকুম। আজ আপনি কত রাত না ঘুমিয়ে পরিশ্রম করছেন, কতবার ব্যর্থ হয়ে আবার নতুন করে ঘুরে দাঁড়ানোর চেষ্টা করছেন, তার খবর কেউ রাখবে না। সমাজ শুধু আপনার শেষ সফলতাটুকুই বিচার করবে। তাই কে কী সমালোচনা করল সেদিকে কান না দিয়ে নিজের লক্ষ্যে অবিচল থাকুন। ধৈর্য আর পরিশ্রম কখনো বৃথা যায় না।",
+        "caption": "আজ যারা আপনার ব্যর্থতা দেখে বাঁকা হাসি হাসছে, আগামীকাল আপনার সফলতাই তাদের সব কথার জবাব দেবে। মানুষের কথায় মনোবল না হারিয়ে নিজের কাজে ডুবে থাকুন।"
     },
     {
-        "id": "life_5",
-        "topic": "পারিবারিক শান্তি ও ক্ষমা",
+        "id": "life_v5",
+        "topic": "পারিবারিক বন্ধন",
         "quote": "রক্তের সম্পর্কগুলো কখনো ইগো বা জেদের কাছে হেরে যেতে দেবেন না, কারণ দিনশেষে পরিবারই আমাদের শেষ আশ্রয়।",
-        "voice_script": "আসসালামু আলাইকুম। সামান্য অভিমান বা জেদের বশে আমরা অনেক সময় নিজের পরিবারের মানুষগুলোর সাথেই কথা বলা বন্ধ করে দিই। অথচ জীবনের যেকোনো ঝড়ঝাপটায় বাইরের সবাই যখন মুখ ফিরিয়ে নেয়, তখন এই পরিবারের মানুষগুলোই সবার আগে বুক পেতে দেয়। তাই ছোটখাটো ভুলগুলো ক্ষমা করে পারিবারিক বন্ধনগুলো যত্নে রাখুন।",
-        "caption": "ইগো বা রাগের চেয়ে সম্পর্কের মূল্য অনেক বেশি। পরিবারের মানুষগুলোর সাথে দূরত্ব না বাড়িয়ে ভালোবাসা ও শ্রদ্ধার জায়গাটা অটুট রাখুন।"
+        "voice_script": "আসসালামু আলাইকুম। সামান্য অভিমান বা ক্ষণিকের রাগের মাথায় আমরা অনেক সময় নিজের ভাইবোন বা পরিবারের মানুষগুলোর সাথে কথা বলা বন্ধ করে দিই। অথচ জীবনের বড় কোনো বিপদে বাইরের সবাই যখন সরে দাঁড়ায়, তখন এই রক্তের সম্পর্কের মানুষগুলোই সবার আগে পাশে এসে দাঁড়ায়। তাই ইগো ভেঙে সম্পর্কের যত্ন নিন।",
+        "caption": "জেদ আর অহংকার মানুষের সম্পর্কগুলোকে ভেতর থেকে নষ্ট করে দেয়। বাইরের হাজারটা চাকচিক্যের ভিড়েও দিনশেষে নিজের পরিবারই মানুষের সবচেয়ে নিরাপদ আশ্রয়স্থল।"
     },
     {
-        "id": "life_6",
-        "topic": "আত্মউন্নয়ন ও মানসিক শান্তি",
-        "quote": "সব কথার জবাব দিতে নেই, কিছু মানুষের ভুল ভাঙানোর চেয়ে নীরব থেকে মানসিক শান্তি বাঁচানো অনেক ভালো।",
-        "voice_script": "আসসালামু আলাইকুম। বয়স ও অভিজ্ঞতা বাড়ার সাথে সাথে আপনি বুঝতে পারবেন, পৃথিবীর সব তর্কে জেতার প্রয়োজন নেই। যারা আপনাকে ভুল বোঝার জন্য আগে থেকেই মনস্থির করে রেখেছে, তাদের হাজারটা যুক্তি দিয়েও আপনি বোঝাতে পারবেন না। তার চেয়ে মৃদু হেসে নীরব থাকুন এবং নিজের মানসিক শান্তিকে সবার আগে গুরুত্ব দিন।",
-        "caption": "নীরবতা সবসময় দুর্বলতা নয়, অনেক সময় এটি সবচেয়ে বড় পরিণতবোধের পরিচয়। নিজের মানসিক শান্তি নষ্ট করে অযথা তর্কে জড়াবেন না।"
-    },
-    {
-        "id": "life_7",
-        "topic": "মা-বাবার দোয়া ও সফলতা",
-        "quote": "পৃথিবীতে সবকিছু আবার নতুন করে পাওয়া গেলেও মা-বাবার ছায়া একবার হারালে আর কখনো ফিরে পাওয়া যায় না।",
-        "voice_script": "আসসালামু আলাইকুম। আমরা ব্যস্ততার অজুহাতে প্রায়ই ভুলে যাই যে আমাদের সফলতার পেছনে সবচেয়ে বড় অবদান আমাদের মা-বাবার। আমরা যতই বড় হই না কেন, আমাদের বয়স বাড়ার সাথে সাথে তাঁদের বয়সও কিন্তু ফুরিয়ে আসছে। তাই শত ব্যস্ততার মাঝেও মা-বাবাকে সময় দিন, তাঁদের খোঁজ নিন। মা-বাবার মুখের হাসি আর দোয়াই জীবনের সবচেয়ে বড় সম্পদ।",
-        "caption": "জীবনের প্রতিটি সফলতার পেছনে থাকে মা-বাবার নীরব ত্যাগ ও জায়নামাজের দোয়া। আল্লাহ আমাদের সবার মা-বাবাকে সুস্থ ও নেক হায়াত দান করুন।"
-    },
-    {
-        "id": "life_8",
-        "topic": "নিজের পরিবর্তন ও লক্ষ্য",
-        "quote": "অন্যের সাথে নিজের তুলনা করা বন্ধ করুন, আপনার প্রতিযোগিতা হোক গতকালের আপনার সাথে।",
-        "voice_script": "আসসালামু আলাইকুম। সোশ্যাল মিডিয়ায় অন্যের সাজানো জীবন দেখে নিজের জীবনকে কখনো ছোট মনে করবেন না। প্রতিটি মানুষের জীবনযাত্রা ও সময়ের ঘড়ি আলাদা। অন্যের সাথে পাল্লা না দিয়ে প্রতিদিন নিজেকে গতকালের চেয়ে একটু হলেও উন্নত করার চেষ্টা করুন। দেখবেন খুব অল্প সময়েই আপনার জীবনে বড় পরিবর্তন চলে এসেছে।",
-        "caption": "প্রতিদিন একটু একটু করে নিজেকে গড়ে তুলুন। অন্যের সাথে তুলনা কেবল হতাশা বাড়ায়, আর নিজের ওপর মনোযোগ দিলে আসে সফলতা।"
+        "id": "life_v6",
+        "topic": "মা-বাবার দোয়া",
+        "quote": "পৃথিবীতে সবকিছু আবার নতুন করে অর্জন করা গেলেও মা-বাবার ছায়া একবার হারালে আর কখনো ফিরে পাওয়া যায় না।",
+        "voice_script": "আসসালামু আলাইকুম। জীবন ও জীবিকার ব্যস্ততায় আমরা প্রায়ই ভুলে যাই যে আমাদের আজকের অবস্থানের পেছনে সবচেয়ে বড় অবদান আমাদের মা-বাবার। আমাদের বয়স বাড়ার সাথে সাথে তাঁদের বয়সও কিন্তু ফুরিয়ে আসছে। তাই শত ব্যস্ততার মাঝেও প্রতিদিন অন্তত কিছুক্ষণ মা-বাবার সাথে কথা বলুন, তাঁদের সেবা করুন।",
+        "caption": "পৃথিবীর সবচেয়ে নিঃস্বার্থ ভালোবাসার নাম মা-বাবা। তাঁরা বেঁচে থাকতেই তাঁদের কদর করুন, কারণ মা-বাবার সন্তুষ্টি ও দোয়াই জীবনের সবচেয়ে বড় বরকত।"
     }
-]
-
-KNOWN_SPEAKERS = [
-    "শফিকুর রহমান", "নাহিদ ইসলাম", "হাসনাত আব্দুল্লাহ", "হাসনাত", "সারজিস আলম", "সারজিস",
-    "নাসীরুদ্দীন পাটওয়ারী", "পাটওয়ারী", "আসিফ নজরুল", "পিনাকী ভট্টাচার্য", "পিনাকী",
-    "আহমাদুল্লাহ", "আজহারী", "তাসনিম জারা", "মাহফুজ আলম", "ফাহাম আব্দুস সালাম",
-    "ওসমান হাদী", "ওসমান হাদি", "গোলাম পরওয়ার", "সৈয়দ আবদুল্লাহ মোহাম্মদ তাহের",
-    "মামুনুল হক", "খামেনি", "ইরান", "হুতি", "ট্রাম্প", "ইউনূস", "তারেক রহমান", "ফখরুল"
-]
-
-def detect_speaker_entity(text):
-    clean = (text or "").replace("/", "")
-    for sp in KNOWN_SPEAKERS:
-        if sp in clean:
-            if sp in ("হাসনাত", "হাসনাত আব্দুল্লাহ"):
-                return "হাসনাত আব্দুল্লাহ"
-            if sp in ("সারজিস", "সারজিস আলম"):
-                return "সারজিস আলম"
-            if sp in ("পিনাকী", "পিনাকী ভট্টাচার্য"):
-                return "পিনাকী ভট্টাচার্য"
-            if sp in ("ওসমান হাদী", "ওসমান হাদি"):
-                return "ওসমান হাদী"
-            return sp
-    return ""
-
-BN_STOPWORDS = {
-    "ও", "এবং", "বা", "কিন্তু", "থেকে", "করে", "করা", "করার", "হয়", "হয়েছে", "হয়েছে",
-    "হবে", "না", "নিয়ে", "নিয়ে", "জন্য", "সাথে", "সঙ্গে", "বলেছেন", "বললেন", "কোনো",
-    "জানালেন", "দিলেন", "হলো", "এই", "সেই", "এক", "একটি", "মধ্যে", "ওপর", "পর", "বসার"
-}
-
-def normalize_bn_word(w):
-    for suffix in ("গুলোর", "গুলো", "দের", "তে", "কে", "র", "ের", "য়", "য়"):
-        if len(w) > len(suffix) + 2 and w.endswith(suffix):
-            return w[:-len(suffix)]
-    return w
-
-def extract_significant_words(text):
-    if not text:
-        return set()
-    clean = text.replace("/", "")
-    words = re.findall(r'[\u0980-\u09FF]+', clean)
-    return {normalize_bn_word(w) for w in words if len(w) > 2 and w not in BN_STOPWORDS}
-
-def is_duplicate_topic(new_text, existing_texts):
-    new_words = extract_significant_words(new_text)
-    if not new_words:
-        return False
-    for old_text in existing_texts:
-        old_words = extract_significant_words(old_text)
-        if not old_words:
-            continue
-        overlap = len(new_words & old_words)
-        similarity = overlap / float(min(len(new_words), len(old_words)))
-        if overlap >= 3 or similarity >= 0.32:
-            return True
-    return False
-
-COLOR_PALETTES = [
-    {"name": "crimson", "bg1": (75, 6, 18), "bg2": (28, 2, 8), "box": (98, 10, 26), "hl": (255, 224, 51), "text": (255, 255, 255), "accent": (255, 195, 0), "badge_text": (20, 5, 5)},
-    {"name": "navy_orange", "bg1": (10, 20, 48), "bg2": (4, 8, 22), "box": (18, 34, 72), "hl": (255, 183, 3), "text": (255, 255, 255), "accent": (251, 133, 0), "badge_text": (255, 255, 255)},
-    {"name": "purple_gold", "bg1": (42, 8, 78), "bg2": (16, 2, 34), "box": (60, 14, 108), "hl": (253, 240, 105), "text": (255, 255, 255), "accent": (0, 245, 212), "badge_text": (10, 10, 20)},
-    {"name": "charcoal", "bg1": (24, 26, 32), "bg2": (10, 11, 14), "box": (38, 41, 50), "hl": (250, 204, 21), "text": (255, 255, 255), "accent": (163, 230, 53), "badge_text": (10, 12, 15)},
-    {"name": "bronze", "bg1": (58, 26, 6), "bg2": (24, 10, 2), "box": (82, 38, 10), "hl": (254, 215, 102), "text": (255, 255, 255), "accent": (245, 158, 11), "badge_text": (15, 8, 2)},
-    {"name": "ocean_coral", "bg1": (6, 38, 62), "bg2": (2, 16, 28), "box": (12, 56, 88), "hl": (76, 201, 240), "text": (255, 255, 255), "accent": (255, 77, 109), "badge_text": (255, 255, 255)},
-    {"name": "burgundy", "bg1": (64, 8, 36), "bg2": (26, 2, 14), "box": (88, 14, 50), "hl": (255, 209, 102), "text": (255, 255, 255), "accent": (6, 214, 160), "badge_text": (10, 15, 12)},
-    {"name": "indigo", "bg1": (22, 18, 68), "bg2": (8, 6, 30), "box": (34, 28, 96), "hl": (255, 230, 109), "text": (255, 255, 255), "accent": (247, 37, 133), "badge_text": (255, 255, 255)}
 ]
 
 OSMAN_HADI_BANK = [
@@ -202,72 +132,90 @@ OSMAN_HADI_BANK = [
         "quote": "আমরা কেবল ক্ষমতা বদলের রাজনীতি করতে আসিনি, রাজনীতির পুরো গতিপথ পরিবর্তনের জন্য এসেছি।",
         "speaker": "শহী/দ শরীফ ওসমান হাদী",
         "caption": "এক দলের বদলে আরেক দলের ক্ষমতায় যাওয়া নয়, বরং রাষ্ট্রের মূল কাঠামোতে ইনসাফ ও জবাবদিহিতা প্রতিষ্ঠার লড়াই শুরু করেছিলেন শহী/দ শরীফ ওসমান হাদী।"
-    },
-    {
-        "id": "hadi_q5",
-        "quote": "যতক্ষণ পর্যন্ত বুকে বা মাথায় গু/লি না লাগবে ততক্ষণ আমরা অতিরিক্ত নিরাপত্তা নেব না, তবে বিচার যেন নিশ্চিত করা হয়।",
-        "speaker": "শহী/দ শরীফ ওসমান হাদী",
-        "caption": "শাহাদাতের মাত্র কিছুদিন আগে দেওয়া শহী/দ শরীফ ওসমান হাদীর এই বক্তব্যটি আজও যেকোনো মানুষের চোখ ভিজিয়ে দেয়। নিজের নিরাপত্তার চেয়েও দেশের মানুষের মুক্তি ও ন্যায়বিচারকে তিনি সবার ওপরে স্থান দিয়েছিলেন।"
-    },
-    {
-        "id": "hadi_q6",
-        "quote": "প্রতীক দেখে নয়, যোগ্য ও সৎ মানুষ দেখে নেতা নির্বাচন করবেন। একজন ভালো মানুষ নির্বাচিত হলে পুরো সমাজ নিরাপদ থাকে।",
-        "speaker": "শহী/দ শরীফ ওসমান হাদী",
-        "caption": "অন্ধ দলীয় আনুগত্যের বাইরে এসে সৎ ও দেশপ্রেমিক নেতৃত্ব বেছে নেওয়ার জন্য সাধারণ মানুষকে সবসময় এভাবেই সচেতন করতেন শহী/দ শরীফ ওসমান হাদী।"
     }
 ]
 
-def build_google_news_rss(query):
-    encoded = urllib.parse.quote(query)
-    return f"https://news.google.com/rss/search?q={encoded}&hl=bn&gl=BD&ceid=BD:bn"
+KNOWN_SPEAKERS = [
+    "শফিকুর রহমান", "নাহিদ ইসলাম", "হাসনাত আব্দুল্লাহ", "হাসনাত", "সারজিস আলম", "সারজিস",
+    "নাসীরুদ্দীন পাটওয়ারী", "পাটওয়ারী", "আসিফ নজরুল", "পিনাকী ভট্টাচার্য", "পিনাকী",
+    "আহমাদুল্লাহ", "আজহারী", "তাসনিম জারা", "মাহফুজ আলম", "ফাহাম আব্দুস সালাম",
+    "ওসমান হাদী", "ওসমান হাদি", "গোলাম পরওয়ার", "সৈয়দ আবদুল্লাহ মোহাম্মদ তাহের",
+    "মামুনুল হক", "খামেনি", "ইরান", "হুতি", "ট্রাম্প", "ইউনূস", "রাশেদ খাঁন"
+]
+
+def detect_speaker_entity(text):
+    clean = (text or "").replace("/", "")
+    for sp in KNOWN_SPEAKERS:
+        if sp in clean:
+            if sp in ("হাসনাত", "হাসনাত আব্দুল্লাহ"):
+                return "হাসনাত আব্দুল্লাহ"
+            if sp in ("সারজিস", "সারজিস আলম"):
+                return "সারজিস আলম"
+            if sp in ("পিনাকী", "পিনাকী ভট্টাচার্য"):
+                return "পিনাকী ভট্টাচার্য"
+            if sp in ("ওসমান হাদী", "ওসমান হাদি"):
+                return "ওসমান হাদী"
+            return sp
+    return ""
+
+BN_STOPWORDS = {
+    "ও", "এবং", "বা", "কিন্তু", "থেকে", "করে", "করা", "করার", "হয়", "হয়েছে", "হয়েছে",
+    "হবে", "না", "নিয়ে", "নিয়ে", "জন্য", "সাথে", "সঙ্গে", "বলেছেন", "বললেন", "কোনো",
+    "জানালেন", "দিলেন", "হলো", "এই", "সেই", "এক", "একটি", "মধ্যে", "ওপর", "পর"
+}
+
+def normalize_bn_word(w):
+    for sfx in ("গুলোর", "গুলো", "দের", "তে", "কে", "র", "ের", "য়", "য়"):
+        if len(w) > len(sfx) + 2 and w.endswith(sfx):
+            return w[:-len(sfx)]
+    return w
+
+def extract_significant_words(text):
+    if not text:
+        return set()
+    words = re.findall(r'[\u0980-\u09FF]+', text.replace("/", ""))
+    return {normalize_bn_word(w) for w in words if len(w) > 2 and w not in BN_STOPWORDS}
+
+def is_duplicate_topic(new_text, existing_texts):
+    new_words = extract_significant_words(new_text)
+    if not new_words:
+        return False
+    for old_text in existing_texts:
+        old_words = extract_significant_words(old_text)
+        if not old_words:
+            continue
+        overlap = len(new_words & old_words)
+        sim = overlap / float(min(len(new_words), len(old_words)))
+        if overlap >= 3 or sim >= 0.32:
+            return True
+    return False
+
+COLOR_PALETTES = [
+    {"bg1": (75, 6, 18), "bg2": (28, 2, 8), "box": (98, 10, 26), "hl": (255, 224, 51), "text": (255, 255, 255), "accent": (255, 195, 0), "badge_text": (20, 5, 5)},
+    {"bg1": (10, 20, 48), "bg2": (4, 8, 22), "box": (18, 34, 72), "hl": (255, 183, 3), "text": (255, 255, 255), "accent": (251, 133, 0), "badge_text": (255, 255, 255)},
+    {"bg1": (42, 8, 78), "bg2": (16, 2, 34), "box": (60, 14, 108), "hl": (253, 240, 105), "text": (255, 255, 255), "accent": (0, 245, 212), "badge_text": (10, 10, 20)},
+    {"bg1": (24, 26, 32), "bg2": (10, 11, 14), "box": (38, 41, 50), "hl": (250, 204, 21), "text": (255, 255, 255), "accent": (163, 230, 53), "badge_text": (10, 12, 15)},
+    {"bg1": (58, 26, 6), "bg2": (24, 10, 2), "box": (82, 38, 10), "hl": (254, 215, 102), "text": (255, 255, 255), "accent": (245, 158, 11), "badge_text": (15, 8, 2)},
+    {"bg1": (6, 38, 62), "bg2": (2, 16, 28), "box": (12, 56, 88), "hl": (76, 201, 240), "text": (255, 255, 255), "accent": (255, 77, 109), "badge_text": (255, 255, 255)},
+    {"bg1": (64, 8, 36), "bg2": (26, 2, 14), "box": (88, 14, 50), "hl": (255, 209, 102), "text": (255, 255, 255), "accent": (6, 214, 160), "badge_text": (10, 15, 12)},
+    {"bg1": (22, 18, 68), "bg2": (8, 6, 30), "box": (34, 28, 96), "hl": (255, 230, 109), "text": (255, 255, 255), "accent": (247, 37, 133), "badge_text": (255, 255, 255)}
+]
+
+def build_search_feeds(query):
+    enc = urllib.parse.quote(query)
+    return [
+        f"https://www.bing.com/news/search?q={enc}&format=rss&setlang=bn-BD&cc=BD",
+        f"https://news.google.com/rss/search?q={enc}+when:2d&hl=bn&gl=BD&ceid=BD:bn"
+    ]
 
 TOPIC_POOLS = [
-    {
-        "code": "woman_life_reel",
-        "badge": "জীবনবোধ ও আত্মউন্নয়ন",
-        "queries": []
-    },
-    {
-        "code": "ncp_leaders",
-        "badge": "জাতীয় রাজনীতি ও তরুণ নেতৃত্ব",
-        "queries": [
-            build_google_news_rss('("নাহিদ ইসলাম" OR "হাসনাত আব্দুল্লাহ" OR "সারজিস আলম" OR "নাসীরুদ্দীন পাটওয়ারী" OR "এনসিপি") বক্তব্য when:2d')
-        ]
-    },
-    {
-        "code": "analyst_fb",
-        "badge": "বিশ্লেষক ও ফেসবুক প্রতিক্রিয়া",
-        "queries": [
-            build_google_news_rss('("পিনাকী ভট্টাচার্য" OR "আসিফ নজরুল" OR "মাহফুজ আলম" OR "তাসনিম জারা" OR "ফাহাম") (ফেসবুক OR স্ট্যাটাস OR মন্তব্য) when:2d'),
-            build_google_news_rss('("শায়খ আহমাদুল্লাহ" OR "মিজানুর রহমান আজহারী") (ফেসবুক OR স্ট্যাটাস OR বার্তা) when:3d')
-        ]
-    },
-    {
-        "code": "woman_life_reel",
-        "badge": "পারিবারিক শিক্ষা ও সফলতা",
-        "queries": []
-    },
-    {
-        "code": "osman_hadi",
-        "badge": "শহী/দ শরীফ ওসমান হাদীর অমর বাণী",
-        "queries": [
-            build_google_news_rss('("ওসমান হাদি" OR "শরীফ ওসমান হাদী" OR "ইনকিলাব মঞ্চ") when:7d')
-        ]
-    },
-    {
-        "code": "middle_east_war",
-        "badge": "আন্তর্জাতিক ও মধ্যপ্রাচ্য বিশ্লেষণ",
-        "queries": [
-            build_google_news_rss('("ইরান" OR "হুতি" OR "ইয়েমেন" OR "খামেনি") ("ইসরায়েল" OR "আমেরিকা" OR "সৌদি" OR "লোহিত সাগর") when:2d')
-        ]
-    },
-    {
-        "code": "jamaat_islami",
-        "badge": "সমসাময়িক রাজনীতি ও বক্তব্য",
-        "queries": [
-            build_google_news_rss('("জামায়াতে ইসলামী" OR "গোলাম পরওয়ার" OR "সৈয়দ আবদুল্লাহ মোহাম্মদ তাহের" OR "ডা. শফিকুর রহমান") বক্তব্য when:2d')
-        ]
-    }
+    {"code": "woman_life_reel", "badge": "জীবনবোধ ও আত্মউন্নয়ন", "queries": []},
+    {"code": "ncp_leaders", "badge": "জাতীয় রাজনীতি ও তরুণ নেতৃত্ব", "queries": build_search_feeds('"নাহিদ ইসলাম" OR "হাসনাত আব্দুল্লাহ" OR "সারজিস আলম" OR "নাসীরুদ্দীন পাটওয়ারী"')},
+    {"code": "analyst_fb", "badge": "বিশ্লেষক ও ফেসবুক প্রতিক্রিয়া", "queries": build_search_feeds('"পিনাকী ভট্টাচার্য" OR "আসিফ নজরুল" OR "মাহফুজ আলম" OR "তাসনিম জারা" OR "আহমাদুল্লাহ" OR "আজহারী"')},
+    {"code": "woman_life_reel", "badge": "পারিবারিক শিক্ষা ও সফলতা", "queries": []},
+    {"code": "osman_hadi", "badge": "শহী/দ শরীফ ওসমান হাদীর অমর বাণী", "queries": build_search_feeds('"ওসমান হাদি" OR "শরীফ ওসমান হাদী" OR "ইনকিলাব মঞ্চ"')},
+    {"code": "middle_east_war", "badge": "আন্তর্জাতিক ও মধ্যপ্রাচ্য বিশ্লেষণ", "queries": build_search_feeds('"ইরান" OR "হুতি" OR "খামেনি" OR "ইয়েমেন"')},
+    {"code": "jamaat_islami", "badge": "সমসাময়িক রাজনীতি ও বক্তব্য", "queries": build_search_feeds('"ডা. শফিকুর রহমান" OR "জামায়াতে ইসলামী" OR "গোলাম পরওয়ার" OR "সৈয়দ আবদুল্লাহ মোহাম্মদ তাহের"')}
 ]
 
 def ensure_bangla_font():
@@ -285,63 +233,52 @@ def ensure_bangla_font():
                 return FONT_FILE
         except Exception:
             pass
-    for path in [
-        "/usr/share/fonts/truetype/noto/NotoSansBengali-Bold.ttf",
-        "/usr/share/fonts/truetype/lohit-bengali/Lohit-Bengali.ttf"
-    ]:
-        if os.path.exists(path):
-            return path
+    for p in ["/usr/share/fonts/truetype/noto/NotoSansBengali-Bold.ttf", "/usr/share/fonts/truetype/lohit-bengali/Lohit-Bengali.ttf"]:
+        if os.path.exists(p):
+            return p
     return None
 
 def load_font(size):
-    font_path = ensure_bangla_font()
-    if font_path:
+    fp = ensure_bangla_font()
+    if fp:
         try:
-            return ImageFont.truetype(font_path, size)
+            return ImageFont.truetype(fp, size)
         except Exception:
             pass
     return ImageFont.load_default()
 
 def get_valid_page_credentials(page_id, token):
     try:
-        r = requests.get(
-            "https://graph.facebook.com/v19.0/me/accounts",
-            params={"access_token": token},
-            timeout=20
-        ).json()
+        r = requests.get("https://graph.facebook.com/v19.0/me/accounts", params={"access_token": token}, timeout=20).json()
         if "data" in r and len(r["data"]) > 0:
             for page in r["data"]:
                 if page["id"] == page_id:
                     return page["id"], page["access_token"]
-            first_page = r["data"][0]
-            return first_page["id"], first_page["access_token"]
+            return r["data"][0]["id"], r["data"][0]["access_token"]
     except Exception:
         pass
     return page_id, token
 
 def fetch_live_fb_history(page_id, token):
     texts = []
-    for endpoint, field in [("photos?type=uploaded", "name"), ("feed", "message"), ("published_posts", "message")]:
+    for ep, fld in [("photos?type=uploaded", "name"), ("feed", "message"), ("published_posts", "message")]:
         try:
-            url = f"https://graph.facebook.com/v19.0/{page_id}/{endpoint}"
-            r = requests.get(url, params={"fields": field, "limit": 20, "access_token": token}, timeout=20).json()
+            url = f"https://graph.facebook.com/v19.0/{page_id}/{ep}"
+            r = requests.get(url, params={"fields": fld, "limit": 20, "access_token": token}, timeout=20).json()
             for item in r.get("data", []):
-                if field in item and item[field]:
-                    texts.append(item[field])
+                if fld in item and item[fld]:
+                    texts.append(item[fld])
         except Exception:
             pass
     return texts
 
 def load_persistent_memory():
-    posted_set = set()
-    past_headlines = []
-    recent_speakers = []
+    posted_set, past_headlines, recent_speakers = set(), [], []
     state = {"pool_idx": -1, "layout_idx": -1, "palette_idx": -1, "scene_idx": -1}
-
     if os.path.exists(POSTED_FILE):
         with open(POSTED_FILE, "r", encoding="utf-8") as f:
-            for raw_line in f:
-                line = raw_line.strip()
+            for raw in f:
+                line = raw.strip()
                 if not line:
                     continue
                 posted_set.add(line)
@@ -378,177 +315,161 @@ def clean_news_title(raw_title):
 
 def split_quote_and_speaker(headline):
     text = headline.strip()
-    speaker = ""
-    quote = text
-
+    speaker, quote = "", text
     if ":" in text:
-        parts = text.split(":", 1)
-        left, right = parts[0].strip(), parts[1].strip()
+        left, right = [p.strip() for p in text.split(":", 1)]
         if len(right) <= 32 and len(left) > len(right):
             quote, speaker = left, right
         elif len(left) <= 32 and len(right) > len(left):
             speaker, quote = left, right
-
     if not speaker:
-        detected = detect_speaker_entity(text)
-        if detected:
-            speaker = detected
+        speaker = detect_speaker_entity(text)
+    return quote.strip("‘’'\"“” "), speaker
 
-    quote = quote.strip("‘’'\"“” ")
-    return quote, speaker
+def extract_clean_article_snippet(entry):
+    raw_sum = getattr(entry, "summary", "") or getattr(entry, "description", "")
+    links = re.findall(r'<a[^>]*>(.*?)</a>', raw_sum)
+    if links:
+        pts = [clean_news_title(re.sub(r'<[^>]+>', '', l)) for l in links]
+        pts = [t for t in pts if len(t) > 18 and re.search(r'[\u0980-\u09FF]', t)]
+        return "। ".join(pts[:3])
+    clean_p = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', raw_sum)).strip()
+    return clean_p
+
+def fetch_fresh_diverse_news(queries, posted_set, all_past_texts, blocked_speakers):
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
+    candidates = []
+    for url in queries:
+        try:
+            resp = requests.get(url, headers=headers, timeout=20)
+            feed = feedparser.parse(resp.content)
+            for entry in feed.entries[:30]:
+                link_k = getattr(entry, "link", "").strip()
+                clean_t = clean_news_title(getattr(entry, "title", ""))
+                if not re.search(r'[\u0980-\u09FF]', clean_t) or len(clean_t) < 18:
+                    continue
+                if not is_stance_acceptable(clean_t):
+                    continue
+                norm_t = re.sub(r'\W+', '', clean_t.lower())
+                title_k = f"title:{hashlib.md5(norm_t.encode('utf-8')).hexdigest()}"
+                if link_k in posted_set or title_k in posted_set:
+                    continue
+                if is_duplicate_topic(clean_t, all_past_texts):
+                    continue
+                sp = detect_speaker_entity(clean_t)
+                if sp and sp in blocked_speakers:
+                    continue
+                if is_duplicate_topic(clean_t, [c["title"] for c in candidates]):
+                    continue
+                snippet = extract_clean_article_snippet(entry)
+                score = 20 + (20 if len(snippet) > 45 else 0) + (15 if any(c in clean_t for c in ("‘", "’", ":")) else 0)
+                candidates.append({"score": score, "title": clean_t, "snippet": snippet, "link_key": link_k, "title_key": title_k, "speaker": sp})
+        except Exception:
+            pass
+    if not candidates:
+        return None
+    candidates.sort(key=lambda x: x["score"], reverse=True)
+    return candidates[0]
+
+def generate_authentic_human_post(title, snippet, pool_code):
+    prompt = f"""
+সংবাদ শিরোনাম: {title}
+সংবাদের বিস্তারিত তথ্য: {snippet}
+বিভাগ: {pool_code}
+
+তুমি বাংলাদেশের একজন জনপ্রিয় কলামিস্ট ও রাজনৈতিক বিশ্লেষক। উপরের সংবাদের মূল ঘটনা ও প্রেক্ষাপট তুলে ধরে নিচের ২টি অংশ একদম মানুষের স্বাভাবিক, ঝরঝরে বাংলায় লেখো:
+
+কঠোর নিয়মাবলী:
+1. [HEADLINE]: ফটোকার্ডে বসানোর জন্য ৮ থেকে ১৪ শব্দের একটি স্পষ্ট ও শক্তিশালী বাংলা হেডলাইন বা উক্তি।
+2. [CAPTION]: ফেসবুক পোস্টের জন্য ৩ থেকে ৪ বাক্যের একটি সম্পূর্ণ ইউনিক ও তথ্যবহুল ক্যাপশন।
+   - প্রথম বাক্যেই সরাসরি ওই সংবাদের মূল ঘটনা (কেন বললেন, কোথায় বললেন, কী ঘটল) দিয়ে একটি প্রাকৃতিক হুক লিখবে।
+   - কখনোই "চলমান পরিস্থিতির প্রেক্ষাপটে", "সামাজিক যোগাযোগমাধ্যমে নানা বিশ্লেষণ চলছে", কিংবা "আজকের অন্যতম আলোচিত এই বিষয়টি" জাতীয় কোনো মুখস্থ বাক্য ব্যবহার করবে না!
+   - ফটোকার্ডের HEADLINE লাইনটি ক্যাপশনে হুবহু রিপিট করবে না।
+
+উত্তর দেওয়ার ফরম্যাট:
+[HEADLINE]
+এখানে হেডলাইন
+[CAPTION]
+এখানে ক্যাপশন
+"""
+    raw_response = ""
+    if GEMINI_API_KEY:
+        try:
+            g_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+            r = requests.post(g_url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=30)
+            if r.status_code == 200:
+                raw_response = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+        except Exception:
+            pass
+
+    if "[CAPTION]" not in raw_response:
+        for mod in ["openai", "mistral"]:
+            try:
+                r = requests.post(
+                    "https://text.pollinations.ai/openai",
+                    json={"model": mod, "messages": [{"role": "user", "content": prompt}]},
+                    timeout=35
+                )
+                if r.status_code == 200:
+                    raw_response = r.json()["choices"][0]["message"]["content"]
+                    if "[CAPTION]" in raw_response:
+                        break
+            except Exception:
+                pass
+
+    if "[HEADLINE]" in raw_response and "[CAPTION]" in raw_response:
+        hl_m = re.search(r'\[HEADLINE\]\s*(.*?)\s*\[CAPTION\]', raw_response, re.DOTALL)
+        cap_m = re.search(r'\[CAPTION\]\s*(.*)', raw_response, re.DOTALL)
+        hl = hl_m.group(1).strip().strip('"') if hl_m else title
+        cap = cap_m.group(1).strip() if cap_m else ""
+        if hl and len(cap) > 40 and "চলমান পরিস্থিতির প্রেক্ষাপটে" not in cap:
+            if cap.startswith(hl):
+                cap = cap[len(hl):].lstrip("।., -—\n")
+            return {"headline": hl, "caption": cap}
+
+    clean_snip = snippet.strip() if snippet and len(snippet) > 30 else ""
+    if clean_snip and clean_snip != title:
+        return {"headline": title, "caption": clean_snip}
+    return {"headline": title, "caption": f"{title}।"}
 
 def wrap_text_by_pixel_width(draw, text, font, max_pixel_width):
     words = text.split()
-    lines = []
-    current_line = []
-
-    for word in words:
-        test_line = " ".join(current_line + [word])
-        bbox = draw.textbbox((0, 0), test_line, font=font)
-        w = bbox[2] - bbox[0]
-        if w <= max_pixel_width or not current_line:
-            current_line.append(word)
+    lines, cur = [], []
+    for w in words:
+        test = " ".join(cur + [w])
+        bbox = draw.textbbox((0, 0), test, font=font)
+        if (bbox[2] - bbox[0]) <= max_pixel_width or not cur:
+            cur.append(w)
         else:
-            lines.append(" ".join(current_line))
-            current_line = [word]
-    if current_line:
-        lines.append(" ".join(current_line))
+            lines.append(" ".join(cur))
+            cur = [w]
+    if cur:
+        lines.append(" ".join(cur))
     return lines
 
 def draw_compact_footer(img, draw, width, height, palette):
     footer_h = 92
     footer_y = height - footer_h - 22
     draw.rounded_rectangle([28, footer_y, width - 28, height - 22], radius=16, fill=(8, 10, 18), outline=palette["accent"], width=2)
-
-    avatar_x = 52
-    avatar_y = footer_y + 12
-    avatar_size = 68
-
+    avatar_x, avatar_y, avatar_size = 52, footer_y + 12, 68
+    text_start_x = 52
     if os.path.exists("bg.jpg"):
         try:
             bg_src = Image.open("bg.jpg").convert("RGB").resize((1080, 1080))
-            crop_avatar = bg_src.crop((75, 868, 225, 1018)).resize((avatar_size, avatar_size))
+            crop_av = bg_src.crop((75, 868, 225, 1018)).resize((avatar_size, avatar_size))
             mask = Image.new("L", (avatar_size, avatar_size), 0)
             ImageDraw.Draw(mask).ellipse((0, 0, avatar_size, avatar_size), fill=255)
-            img.paste(crop_avatar, (avatar_x, avatar_y), mask)
+            img.paste(crop_av, (avatar_x, avatar_y), mask)
             draw.ellipse([avatar_x, avatar_y, avatar_x + avatar_size, avatar_y + avatar_size], outline=palette["accent"], width=2)
             text_start_x = avatar_x + avatar_size + 18
         except Exception:
-            text_start_x = 52
-    else:
-        text_start_x = 52
-
-    name_font = load_font(29)
-    sub_font = load_font(18)
-    draw.text((text_start_x, footer_y + 12), "জাহাঙ্গীর আলম সজিব", font=name_font, fill=(255, 255, 255))
-    draw.text((text_start_x, footer_y + 50), "পারিবারিক জীবনবোধ • সমসাময়িক বিশ্লেষণ • আত্মউন্নয়ন", font=sub_font, fill=palette["hl"])
-
-def generate_ai_woman_scene_with_quote(quote_text, topic_badge, scene_idx, output_path="woman_reel_bg.jpg"):
-    """বাংলাদেশের লোকেশনে ২১ বছরের তরুণীর ন্যাচারাল এআই ছবি তৈরি এবং তার নিচে সিনেমাটিক সাবটাইটেল কার্ড বসানো"""
-    prompt = BD_WOMAN_SCENE_PROMPTS[scene_idx % len(BD_WOMAN_SCENE_PROMPTS)]
-    seed = random.randint(1000, 999999)
-    encoded_prompt = urllib.parse.quote(prompt)
-    img_url = f"https://image.pollinations.ai/prompt/{encoded_prompt}?width=1080&height=1920&seed={seed}&nologo=true&model=flux"
-
-    base_img = None
-    try:
-        r = requests.get(img_url, timeout=45)
-        if r.status_code == 200 and len(r.content) > 30000:
-            with open("temp_woman.jpg", "wb") as f:
-                f.write(r.content)
-            base_img = Image.open("temp_woman.jpg").convert("RGB").resize((1080, 1920))
-    except Exception as e:
-        print("এআই ছবি ডাউনলোডে সমস্যা, ব্যাকআপ গ্র্যাডিয়েন্ট ব্যবহার হচ্ছে:", e)
-
-    if base_img is None:
-        base_img = Image.new("RGB", (1080, 1920), (16, 24, 40))
-
-    # নিচের অংশে ডার্ক সিনেমাটিক শেড (যাতে তরুণীর মুখ ও দৃশ্য উপরে স্পষ্ট থাকে এবং নিচে বাংলা উক্তি ঝকঝকে দেখায়)
-    overlay = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
-    ov_draw = ImageDraw.Draw(overlay)
-    for y in range(1050, 1920):
-        alpha = int(min(235, ((y - 1050) / 870.0) * 245))
-        ov_draw.line([(0, y), (1080, y)], fill=(8, 12, 22, alpha))
-
-    # উক্তির বক্স
-    ov_draw.rounded_rectangle([55, 1180, 1025, 1740], radius=26, fill=(12, 18, 32, 200), outline=(255, 215, 0, 230), width=3)
-    combined = Image.alpha_composite(base_img.convert("RGBA"), overlay).convert("RGB")
-    draw = ImageDraw.Draw(combined)
-
-    # টপিক ব্যাজ
-    b_font = load_font(28)
-    b_box = draw.textbbox((0, 0), topic_badge, font=b_font)
-    bw = (b_box[2] - b_box[0]) + 70
-    draw.rounded_rectangle([540 - bw // 2, 1152, 540 + bw // 2, 1208], radius=28, fill=(255, 215, 0))
-    draw.text(((1080 - (b_box[2] - b_box[0])) / 2, 1161), topic_badge, font=b_font, fill=(10, 12, 18))
-
-    # উক্তিটি সুন্দর ও চওড়া করে বসানো
-    q_font = load_font(52)
-    lines = wrap_text_by_pixel_width(draw, f"“{quote_text}”", q_font, 880)
-    line_h = 76
-    total_h = len(lines) * line_h
-    y_text = 1460 - (total_h // 2)
-
-    for i, line in enumerate(lines):
-        bbox = draw.textbbox((0, 0), line, font=q_font)
-        lw = bbox[2] - bbox[0]
-        x_text = (1080 - lw) / 2
-        draw.text((x_text + 3, y_text + 3), line, font=q_font, fill=(0, 0, 0))
-        col = (255, 230, 80) if i % 2 == 0 else (255, 255, 255)
-        draw.text((x_text, y_text), line, font=q_font, fill=col)
-        y_text += line_h
-
-    draw_compact_footer(combined, draw, 1080, 1920, COLOR_PALETTES[0])
-    combined.save(output_path, quality=95)
-
-async def create_female_voiceover(script_text, audio_path="voice.mp3"):
-    """২১ বছরের বাংলাদেশি তরুণীর মতো স্বাভাবিক কণ্ঠ + গুগল টিটিএস ব্যাকআপ"""
-    clean_speech = script_text.replace("/", "")
-    try:
-        # bn-BD-NabanitaNeural হলো বাংলাদেশি তরুণীর ন্যাচারাল ভয়েস
-        communicate = edge_tts.Communicate(clean_speech, "bn-BD-NabanitaNeural", rate="-2%", pitch="+2Hz")
-        await communicate.save(audio_path)
-        if os.path.exists(audio_path) and os.path.getsize(audio_path) > 5000:
-            return
-    except Exception as e:
-        print("নবানিতা ভয়েসে সমস্যা, গুগল ভয়েস ব্যবহার করা হচ্ছে:", e)
-
-    # Google TTS Fallback
-    tr_url = "https://translate.google.com/translate_tts"
-    params = {"ie": "UTF-8", "tl": "bn", "client": "tw-ob", "q": clean_speech[:200]}
-    r = requests.get(tr_url, params=params, headers={"User-Agent": "Mozilla/5.0"}, timeout=25)
-    with open(audio_path, "wb") as f:
-        f.write(r.content)
-
-def create_natural_woman_reel_video(image_path="woman_reel_bg.jpg", audio_path="voice.mp3", output_video="reel.mp4"):
-    """যদি clips/ ফোল্ডারে আসল হাঁটাচলার ভিডিও থাকে তবে সেটি নিবে, নতুবা এআই ছবিতে ন্যাচারাল ক্যামেরা মোশন দিবে"""
-    clip_files = glob.glob("clips/*.mp4")
-    if clip_files:
-        chosen_clip = random.choice(clip_files)
-        cmd = [
-            "ffmpeg", "-y",
-            "-stream_loop", "-1", "-i", chosen_clip,
-            "-i", audio_path,
-            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920",
-            "-map", "0:v:0", "-map", "1:a:0",
-            "-c:v", "libx264", "-c:a", "aac", "-b:a", "192k",
-            "-pix_fmt", "yuv420p", "-shortest", output_video
-        ]
-    else:
-        cmd = [
-            "ffmpeg", "-y",
-            "-loop", "1", "-i", image_path,
-            "-i", audio_path,
-            "-vf", "scale=1080:1920,zoompan=z='min(zoom+0.0004,1.12)':d=1250:x='iw/2-(iw/zoom/2)':y='ih/3-(ih/zoom/3)':s=1080x1920",
-            "-c:v", "libx264", "-tune", "stillimage", "-c:a", "aac",
-            "-b:a", "192k", "-pix_fmt", "yuv420p", "-shortest", output_video
-        ]
-    subprocess.run(cmd, check=True)
+            pass
+    draw.text((text_start_x, footer_y + 12), "জাহাঙ্গীর আলম সজিব", font=load_font(29), fill=(255, 255, 255))
+    draw.text((text_start_x, footer_y + 50), "পারিবারিক জীবনবোধ • সমসাময়িক বিশ্লেষণ • আত্মউন্নয়ন", font=load_font(18), fill=palette["hl"])
 
 def create_diverse_photo_card(headline, badge_text, layout_idx, palette_idx, output_path="card.jpg"):
     palette = COLOR_PALETTES[palette_idx % len(COLOR_PALETTES)]
     layout = layout_idx % 6
-
     quote_raw, speaker_raw = split_quote_and_speaker(headline)
     safe_quote = apply_fb_safe_filter(quote_raw)
     safe_speaker = apply_fb_safe_filter(speaker_raw)
@@ -564,78 +485,51 @@ def create_diverse_photo_card(headline, badge_text, layout_idx, palette_idx, out
         b = int(palette["bg1"][2] * (1 - ratio) + palette["bg2"][2] * ratio)
         draw.line([(0, y), (width, y)], fill=(r, g, b))
 
-    top_offset = 55
-    bottom_limit = height - 135
+    c_len = len(safe_quote)
+    font_size = 74 if c_len <= 35 else (64 if c_len <= 65 else (56 if c_len <= 95 else 48))
+    title_font = load_font(font_size)
+    lines = wrap_text_by_pixel_width(draw, f"“{safe_quote}”", title_font, 850)
+    line_height = font_size + 28
+    speaker_extra_h = 90 if safe_speaker else 0
+    total_text_h = (len(lines) * line_height) + speaker_extra_h
+
+    canvas_center_y = 495
+    box_top = max(145, canvas_center_y - (total_text_h // 2) - 85)
+    box_bottom = min(915, canvas_center_y + (total_text_h // 2) + 85)
 
     if layout == 0:
-        draw.rectangle([0, top_offset, width, top_offset + 76], fill=palette["accent"])
-        b_font = load_font(34)
-        b_box = draw.textbbox((0, 0), safe_badge, font=b_font)
-        draw.text(((width - (b_box[2] - b_box[0])) / 2, top_offset + 14), safe_badge, font=b_font, fill=palette["badge_text"])
-        card_top = top_offset + 115
-        draw.rounded_rectangle([60, card_top, width - 60, bottom_limit], radius=20, fill=palette["box"])
-        draw.rectangle([60, card_top + 25, 78, bottom_limit - 25], fill=palette["hl"])
+        draw.rounded_rectangle([60, box_top, width - 60, box_bottom], radius=24, fill=palette["box"], outline=palette["accent"], width=2)
+        draw.rectangle([60, box_top + 24, 80, box_bottom - 24], fill=palette["hl"])
     elif layout == 1:
-        c_len = 85
-        for cx, cy, dx, dy in [(40, top_offset, 1, 1), (width - 40, top_offset, -1, 1), (40, bottom_limit, 1, -1), (width - 40, bottom_limit, -1, -1)]:
-            draw.line([(cx, cy), (cx + dx * c_len, cy)], fill=palette["accent"], width=8)
-            draw.line([(cx, cy), (cx, cy + dy * c_len)], fill=palette["accent"], width=8)
-        b_font = load_font(28)
-        b_box = draw.textbbox((0, 0), safe_badge, font=b_font)
-        bw = (b_box[2] - b_box[0]) + 70
-        draw.rounded_rectangle([85, top_offset + 35, 85 + bw, top_offset + 90], radius=12, fill=palette["accent"])
-        draw.text((85 + 35, top_offset + 44), safe_badge, font=b_font, fill=palette["badge_text"])
-        card_top = top_offset + 110
+        draw.rounded_rectangle([60, box_top, width - 60, box_bottom], radius=24, fill=palette["box"])
+        for cx, cy, dx, dy in [(55, box_top - 5, 1, 1), (width - 55, box_top - 5, -1, 1), (55, box_bottom + 5, 1, -1), (width - 55, box_bottom + 5, -1, -1)]:
+            draw.line([(cx, cy), (cx + dx * 75, cy)], fill=palette["accent"], width=8)
+            draw.line([(cx, cy), (cx, cy + dy * 75)], fill=palette["accent"], width=8)
     elif layout == 2:
-        draw.ellipse([-120, top_offset - 120, 280, top_offset + 280], outline=palette["accent"], width=3)
-        card_top = top_offset + 65
-        draw.rounded_rectangle([68, card_top, width - 68, bottom_limit], radius=28, fill=palette["box"], outline=palette["accent"], width=3)
-        b_font = load_font(28)
-        b_box = draw.textbbox((0, 0), safe_badge, font=b_font)
-        bw = (b_box[2] - b_box[0]) + 80
-        draw.rounded_rectangle([width // 2 - bw // 2, card_top + 30, width // 2 + bw // 2, card_top + 84], radius=27, fill=palette["bg2"], outline=palette["hl"], width=2)
-        draw.text(((width - (b_box[2] - b_box[0])) / 2, card_top + 39), safe_badge, font=b_font, fill=palette["hl"])
+        draw.ellipse([-90, -90, 260, 260], outline=palette["accent"], width=3)
+        draw.rounded_rectangle([72, box_top + 10, width - 52, box_bottom + 10], radius=28, fill=(5, 5, 10))
+        draw.rounded_rectangle([62, box_top, width - 62, box_bottom], radius=28, fill=palette["box"], outline=palette["accent"], width=3)
     elif layout == 3:
-        card_top = top_offset + 35
-        draw.rounded_rectangle([55, card_top, width - 55, bottom_limit], radius=24, fill=palette["box"], outline=palette["hl"], width=2)
-        draw.rounded_rectangle([55, card_top, width - 55, card_top + 88], radius=24, fill=palette["accent"])
-        b_font = load_font(32)
-        b_box = draw.textbbox((0, 0), safe_badge, font=b_font)
-        draw.text(((width - (b_box[2] - b_box[0])) / 2, card_top + 20), safe_badge, font=b_font, fill=palette["badge_text"])
-        card_top += 95
+        draw.rounded_rectangle([58, box_top, width - 58, box_bottom], radius=26, fill=palette["box"], outline=palette["hl"], width=3)
     elif layout == 4:
         for i in range(-height, width, 110):
             draw.line([(i, 0), (i + height, height)], fill=palette["box"], width=2)
-        card_top = top_offset + 50
-        draw.rectangle([50, card_top, width - 50, bottom_limit], fill=palette["bg2"], outline=palette["accent"], width=3)
-        b_font = load_font(30)
-        b_box = draw.textbbox((0, 0), safe_badge, font=b_font)
-        draw.text(((width - (b_box[2] - b_box[0])) / 2, card_top + 28), f"★  {safe_badge}  ★", font=b_font, fill=palette["hl"])
-        card_top += 95
+        draw.rounded_rectangle([60, box_top, width - 60, box_bottom], radius=20, fill=palette["bg2"], outline=palette["accent"], width=3)
     else:
-        card_top = top_offset + 45
-        draw.rounded_rectangle([60, card_top, width - 60, bottom_limit], radius=30, fill=palette["box"], outline=palette["accent"], width=3)
-        b_font = load_font(28)
-        b_box = draw.textbbox((0, 0), safe_badge, font=b_font)
-        bw = (b_box[2] - b_box[0]) + 70
-        draw.rounded_rectangle([width // 2 - bw // 2, card_top - 24, width // 2 + bw // 2, card_top + 32], radius=28, fill=palette["hl"])
-        draw.text(((width - (b_box[2] - b_box[0])) / 2, card_top - 15), safe_badge, font=b_font, fill=(10, 10, 15))
-        card_top += 45
+        draw.rounded_rectangle([60, box_top, width - 60, box_bottom], radius=30, fill=palette["box"], outline=palette["accent"], width=3)
+        draw.rounded_rectangle([74, box_top + 14, width - 74, box_bottom - 14], radius=22, outline=palette["hl"], width=1)
 
-    char_count = len(safe_quote)
-    font_size = 64 if char_count <= 55 else (56 if char_count <= 90 else 48)
-    title_font = load_font(font_size)
-    lines = wrap_text_by_pixel_width(draw, f"“{safe_quote}”", title_font, 860)
+    b_font = load_font(28)
+    b_box = draw.textbbox((0, 0), safe_badge, font=b_font)
+    bw = (b_box[2] - b_box[0]) + 76
+    badge_y = box_top - 28
+    draw.rounded_rectangle([width // 2 - bw // 2, badge_y, width // 2 + bw // 2, badge_y + 56], radius=28, fill=palette["accent"])
+    draw.text(((width - (b_box[2] - b_box[0])) / 2, badge_y + 9), safe_badge, font=b_font, fill=palette["badge_text"])
 
-    line_height = font_size + 26
-    speaker_extra_h = 85 if safe_speaker else 0
-    total_block_h = (len(lines) * line_height) + speaker_extra_h
-    y_text = ((card_top + bottom_limit) // 2 + 10) - (total_block_h // 2)
-
+    y_text = canvas_center_y - (total_text_h // 2) + 8
     for i, line in enumerate(lines):
         bbox = draw.textbbox((0, 0), line, font=title_font)
-        line_w = bbox[2] - bbox[0]
-        x_text = 115 if layout in (0, 1) else (width - line_w) / 2
+        x_text = (width - (bbox[2] - bbox[0])) / 2
         draw.text((x_text + 3, y_text + 4), line, font=title_font, fill=(0, 0, 0))
         col = palette["hl"] if i % 2 == 0 else palette["text"]
         draw.text((x_text, y_text), line, font=title_font, fill=col)
@@ -645,103 +539,113 @@ def create_diverse_photo_card(headline, badge_text, layout_idx, palette_idx, out
         sp_font = load_font(34)
         sp_label = f"- {safe_speaker}"
         s_box = draw.textbbox((0, 0), sp_label, font=sp_font)
-        sp_w = (s_box[2] - s_box[0]) + 56
-        sp_y = y_text + 18
-        sp_x = 115 if layout in (0, 1) else (width - sp_w) // 2
+        sp_w = (s_box[2] - s_box[0]) + 60
+        sp_y, sp_x = y_text + 16, (width - sp_w) // 2
         draw.rounded_rectangle([sp_x, sp_y, sp_x + sp_w, sp_y + 56], radius=14, fill=palette["accent"])
-        draw.text((sp_x + 28, sp_y + 8), sp_label, font=sp_font, fill=palette["badge_text"])
+        draw.text((sp_x + 30, sp_y + 8), sp_label, font=sp_font, fill=palette["badge_text"])
 
     draw_compact_footer(img, draw, width, height, palette)
     img.save(output_path, quality=95)
 
-def extract_sub_headlines(raw_html):
-    if not raw_html:
-        return []
-    matches = re.findall(r'<a[^>]*>(.*?)</a>', raw_html)
-    res = []
-    for m in matches:
-        t = clean_news_title(re.sub(r'<[^>]+>', '', m))
-        if len(t) > 15 and re.search(r'[\u0980-\u09FF]', t):
-            res.append(t)
-    return res
+def create_transparent_quote_overlay(quote_text, topic_badge, overlay_path="overlay.png"):
+    overlay = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    for y in range(1120, 1920):
+        alpha = int(min(225, ((y - 1120) / 800.0) * 235))
+        draw.line([(0, y), (1080, y)], fill=(8, 12, 22, alpha))
 
-def fetch_fresh_diverse_news(queries, posted_set, all_past_texts, blocked_speakers):
+    q_font = load_font(50)
+    lines = wrap_text_by_pixel_width(draw, f"“{quote_text}”", q_font, 860)
+    line_h = 72
+    total_h = len(lines) * line_h
+    box_top = 1460 - (total_h // 2) - 55
+    box_bottom = 1460 + (total_h // 2) + 45
+    draw.rounded_rectangle([55, box_top, 1025, box_bottom], radius=24, fill=(12, 18, 32, 185), outline=(255, 215, 0, 230), width=3)
+
+    b_font = load_font(27)
+    b_box = draw.textbbox((0, 0), topic_badge, font=b_font)
+    bw = (b_box[2] - b_box[0]) + 68
+    draw.rounded_rectangle([540 - bw // 2, box_top - 28, 540 + bw // 2, box_top + 26], radius=27, fill=(255, 215, 0, 255))
+    draw.text(((1080 - (b_box[2] - b_box[0])) / 2, box_top - 20), topic_badge, font=b_font, fill=(10, 12, 18, 255))
+
+    y_text = 1460 - (total_h // 2)
+    for i, line in enumerate(lines):
+        bbox = draw.textbbox((0, 0), line, font=q_font)
+        x_text = (1080 - (bbox[2] - bbox[0])) / 2
+        draw.text((x_text + 3, y_text + 3), line, font=q_font, fill=(0, 0, 0, 240))
+        col = (255, 230, 80, 255) if i % 2 == 0 else (255, 255, 255, 255)
+        draw.text((x_text, y_text), line, font=q_font, fill=col)
+        y_text += line_h
+
+    draw_compact_footer(overlay, draw, 1080, 1920, COLOR_PALETTES[0])
+    overlay.save(overlay_path)
+
+def download_real_moving_video_clips(scene_idx, count=3):
+    downloaded = []
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
-    candidates = []
+    local_clips = sorted(glob.glob("clips/*.mp4"))
+    if local_clips:
+        return [local_clips[scene_idx % len(local_clips)]]
 
-    for url in queries:
+    for i in range(count):
+        url = REAL_MOVING_WOMAN_VIDEOS[(scene_idx + i) % len(REAL_MOVING_WOMAN_VIDEOS)]
+        v_path = f"moving_clip_{i}.mp4"
         try:
-            resp = requests.get(url, headers=headers, timeout=20)
-            feed = feedparser.parse(resp.content)
-            for entry in feed.entries[:30]:
-                link_k = getattr(entry, "link", "").strip()
-                clean_t = clean_news_title(getattr(entry, "title", ""))
-                if not re.search(r'[\u0980-\u09FF]', clean_t) or len(clean_t) < 18:
-                    continue
-
-                norm_t = re.sub(r'\W+', '', clean_t.lower())
-                title_k = f"title:{hashlib.md5(norm_t.encode('utf-8')).hexdigest()}"
-
-                if link_k in posted_set or title_k in posted_set:
-                    continue
-                if is_duplicate_topic(clean_t, all_past_texts):
-                    continue
-
-                sp = detect_speaker_entity(clean_t)
-                if sp and sp in blocked_speakers:
-                    continue
-                if is_duplicate_topic(clean_t, [c["title"] for c in candidates]):
-                    continue
-
-                sub_angles = extract_sub_headlines(getattr(entry, "summary", ""))
-                score = 20 + (15 if any(c in clean_t for c in ("‘", "’", ":", "বক্তব্য", "পোস্ট")) else 0)
-                candidates.append({
-                    "score": score,
-                    "title": clean_t,
-                    "sub_angles": sub_angles,
-                    "link_key": link_k,
-                    "title_key": title_k,
-                    "speaker": sp
-                })
+            r = requests.get(url, headers=headers, timeout=45)
+            if r.status_code == 200 and len(r.content) > 100000:
+                with open(v_path, "wb") as f:
+                    f.write(r.content)
+                downloaded.append(v_path)
         except Exception:
             pass
+    return downloaded
 
-    if not candidates:
-        return None
-    candidates.sort(key=lambda x: x["score"], reverse=True)
-    return candidates[0]
+async def create_female_voiceover(script_text, audio_path="voice.mp3"):
+    clean_speech = script_text.replace("/", "")
+    communicate = edge_tts.Communicate(clean_speech, "bn-BD-NabanitaNeural", rate="-2%", pitch="+2Hz")
+    await communicate.save(audio_path)
 
-def generate_natural_news_content(title, sub_angles):
-    extra_info = next((s for s in sub_angles if not is_duplicate_topic(s, [title]) and len(s) > 20), "")
-    quote_part, sp_part = split_quote_and_speaker(title)
-    if sp_part and extra_info:
-        cap = f"{extra_info}। এই প্রসঙ্গে নিজের অবস্থান স্পষ্ট করতে গিয়ে {sp_part} এই মন্তব্য করেছেন, যা নিয়ে ইতিমধ্যে সচেতন মহলে বেশ আলোচনা তৈরি হয়েছে।\n\nএ বিষয়ে আপনার মতামত কী? কমেন্টে জানান।"
-    elif sp_part:
-        cap = f"চলমান পরিস্থিতির প্রেক্ষাপটে {sp_part}-এর এই সরাসরি বক্তব্যটি সামনে আসার পর থেকেই সামাজিক যোগাযোগমাধ্যমে বিষয়টি নিয়ে নানা বিশ্লেষণ চলছে।\n\nআপনার অভিমত কমেন্টে শেয়ার করতে পারেন।"
-    elif extra_info:
-        cap = f"{extra_info}। সাম্প্রতিক এই ঘটনাপ্রবাহ কোন দিকে মোড় নেয়, এখন সেদিকেই দৃষ্টি রাখছেন বিশ্লেষকরা।"
-    else:
-        cap = "আজকের অন্যতম আলোচিত এই বিষয়টি ঘিরে দেশজুড়ে তৈরি হয়েছে ব্যাপক কৌতূহল। সমসাময়িক প্রতিটি গুরুত্বপূর্ণ খবরের বিশ্লেষণ পেতে সাথেই থাকুন।"
-    return {"headline": title, "caption": cap}
+def build_multi_scene_moving_reel(quote_text, topic_badge, scene_idx, audio_path="voice.mp3", output_video="reel.mp4"):
+    create_transparent_quote_overlay(quote_text, topic_badge, "overlay.png")
+    clips = download_real_moving_video_clips(scene_idx, count=3)
+    if clips:
+        norm_clips = []
+        for idx, c_path in enumerate(clips):
+            out_c = f"norm_{idx}.mp4"
+            subprocess.run([
+                "ffmpeg", "-y", "-stream_loop", "-1", "-i", c_path, "-t", "9",
+                "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25",
+                "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", out_c
+            ], check=True)
+            norm_clips.append(out_c)
+
+        with open("concat_list.txt", "w", encoding="utf-8") as f:
+            for _ in range(2):
+                for nc in norm_clips:
+                    f.write(f"file '{nc}'\n")
+
+        subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat_list.txt", "-c", "copy", "merged_moving.mp4"], check=True)
+        subprocess.run([
+            "ffmpeg", "-y", "-i", "merged_moving.mp4", "-i", "overlay.png", "-i", audio_path,
+            "-filter_complex", "[0:v][1:v]overlay=0:0[outv]",
+            "-map", "[outv]", "-map", "2:a:0",
+            "-c:v", "libx264", "-c:a", "aac", "-b:a", "192k", "-pix_fmt", "yuv420p", "-shortest", output_video
+        ], check=True)
+        return
+    raise RuntimeError("চলমান ভিডিও ক্লিপ ডাউনলোড করা যায়নি!")
 
 def post_photo_to_fb(page_id, token, image_path, caption):
     url = f"https://graph.facebook.com/v19.0/{page_id}/photos"
-    safe_caption = apply_fb_safe_filter(caption)
     with open(image_path, "rb") as img:
-        payload = {"caption": safe_caption, "access_token": token, "published": "true"}
-        files = {"source": img}
-        r = requests.post(url, data=payload, files=files, timeout=60)
+        r = requests.post(url, data={"caption": apply_fb_safe_filter(caption), "access_token": token, "published": "true"}, files={"source": img}, timeout=60)
         res = r.json()
         print("Photo Post Response:", res)
         return "id" in res
 
 def post_video_to_fb(page_id, token, video_path, description):
     url = f"https://graph.facebook.com/v19.0/{page_id}/videos"
-    safe_desc = apply_fb_safe_filter(description)
     with open(video_path, "rb") as vid:
-        payload = {"description": safe_desc, "access_token": token, "published": "true"}
-        files = {"source": vid}
-        r = requests.post(url, data=payload, files=files, timeout=120)
+        r = requests.post(url, data={"description": apply_fb_safe_filter(description), "access_token": token, "published": "true"}, files={"source": vid}, timeout=120)
         res = r.json()
         print("Video Post Response:", res)
         return "id" in res
@@ -752,41 +656,27 @@ async def main():
     live_fb_texts = fetch_live_fb_history(page_id, token)
     all_past_texts = past_headlines + live_fb_texts
 
-    live_speakers = [detect_speaker_entity(t) for t in live_fb_texts[:4] if detect_speaker_entity(t)]
+    live_speakers = [detect_speaker_entity(t) for t in live_fb_texts[:5] if detect_speaker_entity(t)]
     blocked_speakers = set(recent_speakers[-3:] + live_speakers[:3])
 
     next_pool_idx = (state["pool_idx"] + 1) % len(TOPIC_POOLS)
     next_layout_idx = (state["layout_idx"] + 1) % 6
     next_palette_idx = (state["palette_idx"] + 1) % len(COLOR_PALETTES)
-    next_scene_idx = (state.get("scene_idx", -1) + 1) % len(BD_WOMAN_SCENE_PROMPTS)
+    next_scene_idx = (state.get("scene_idx", -1) + 1) % len(REAL_MOVING_WOMAN_VIDEOS)
 
     selected_pool = TOPIC_POOLS[next_pool_idx]
 
-    # ১. পারিবারিক ইস্যু, সফলতা ও আত্মউন্নয়ন নিয়ে ২১ বছরের বাংলাদেশি নারীর রিলস ভিডিও
     if selected_pool["code"] == "woman_life_reel":
-        chosen_quote = None
-        for item in LIFE_QUOTES_BANK:
-            if item["id"] not in posted_set and not is_duplicate_topic(item["quote"], all_past_texts):
-                chosen_quote = item
-                break
-        if not chosen_quote:
-            chosen_quote = random.choice(LIFE_QUOTES_BANK)
-
-        generate_ai_woman_scene_with_quote(
-            chosen_quote["quote"], chosen_quote["topic"],
-            next_scene_idx, output_path="woman_reel_bg.jpg"
+        chosen_quote = next(
+            (item for item in LIFE_QUOTES_BANK if item["id"] not in posted_set and not is_duplicate_topic(item["quote"], all_past_texts)),
+            random.choice(LIFE_QUOTES_BANK)
         )
         await create_female_voiceover(chosen_quote["voice_script"], "voice.mp3")
-        create_natural_woman_reel_video("woman_reel_bg.jpg", "voice.mp3", "reel.mp4")
-
+        build_multi_scene_moving_reel(chosen_quote["quote"], chosen_quote["topic"], next_scene_idx, "voice.mp3", "reel.mp4")
         if post_video_to_fb(page_id, token, "reel.mp4", chosen_quote["caption"]):
-            save_persistent_memory(
-                chosen_quote["id"], "", chosen_quote["quote"],
-                "জীবনবোধ_রিলস", next_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx
-            )
+            save_persistent_memory(chosen_quote["id"], "", chosen_quote["quote"], "জীবনবোধ_রিলস", next_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
         return
 
-    # ২. শহী/দ শরীফ ওসমান হাদীর বাণী
     if selected_pool["code"] == "osman_hadi" and "ওসমান হাদী" not in blocked_speakers:
         for item in OSMAN_HADI_BANK:
             if item["id"] not in posted_set and not is_duplicate_topic(item["quote"], all_past_texts):
@@ -796,16 +686,14 @@ async def main():
                     save_persistent_memory(item["id"], "", full_hl, "ওসমান হাদী", next_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
                 return
 
-    # ৩. জাতীয় ও আন্তর্জাতিক রাজনীতির ফটোকার্ড
     for offset in range(len(TOPIC_POOLS)):
         try_idx = (next_pool_idx + offset) % len(TOPIC_POOLS)
         pool = TOPIC_POOLS[try_idx]
         if pool["code"] == "woman_life_reel":
             continue
-
         news_item = fetch_fresh_diverse_news(pool["queries"], posted_set, all_past_texts, blocked_speakers)
         if news_item:
-            content = generate_natural_news_content(news_item["title"], news_item["sub_angles"])
+            content = generate_authentic_human_post(news_item["title"], news_item["snippet"], pool["code"])
             create_diverse_photo_card(content["headline"], pool["badge"], next_layout_idx, next_palette_idx, "card.jpg")
             if post_photo_to_fb(page_id, token, "card.jpg", content["caption"]):
                 save_persistent_memory(
