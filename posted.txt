@@ -130,3 +130,10 @@ state:pool_idx=6
 state:layout_idx=1
 state:palette_idx=5
 state:scene_idx=4
+life_v3
+hl_text:যেখানে আপনার উপস্থিতির কোনো মূল্য নেই, সেখানে জোর করে থেকে নিজের আত্মসম্মান নষ্ট করবেন না।
+speaker:জীবনবোধ_রিলস
+state:pool_idx=0
+state:layout_idx=2
+state:palette_idx=6
+state:scene_idx=5
