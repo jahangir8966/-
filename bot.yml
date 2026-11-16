@@ -2,8 +2,10 @@ name: Auto Facebook Poster
 
 on:
   schedule:
-    # বাংলাদেশ সময় (UTC+6): সকাল ৭টা, ১০টা, দুপুর ১২টা, বিকাল ৩টা, ৫টা, রাত ৮টা এবং রাত ১০টা
-    - cron: '0 1,4,6,9,11,14,16 * * *'
+    # বাংলাদেশ সময় (UTC+6): সকাল ৭টা, ৯টা, ১১টা, দুপুর ১টা, বিকাল ৩টা, ৫টা, সন্ধ্যা ৭টা, রাত ১০টা
+    - cron: '0 1,3,5,7,9,11,13,16 * * *'
+    # বাংলাদেশ সময় রাত ৮:৩০টা
+    - cron: '30 14 * * *'
   workflow_dispatch:
 
 permissions:
@@ -38,18 +40,14 @@ jobs:
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: python main.py
 
       - name: Save Posted Links (Prevent Duplicates)
         run: |
           git config --global user.name "AutoBot"
           git config --global user.email "bot@github.com"
-          touch posted.txt last_category.txt
-          git add posted.txt last_category.txt
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update posted news list" && git pull --rebase && git push)
-      - name: Run Automation Script
-        env:
-          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
-          FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python main.py
+          touch posted.txt
+          git add posted.txt
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update posted history" && git pull --rebase && git push)
