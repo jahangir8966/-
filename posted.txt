@@ -137,3 +137,10 @@ state:pool_idx=0
 state:layout_idx=2
 state:palette_idx=6
 state:scene_idx=5
+https://news.google.com/rss/articles/CBMiU0FVX3lxTE9LbzJCNThFSEgyTlMtbjBmcjJCXzFNU05taXlFUmI1RE5hS0NXLTFYS3pwcWdsN0JtWlI3WTk1ZFp4OUhqZ2Zoc2treTdIMEtxejRj?oc=5
+title:42557b4af5f39e0dabc71980e6b3fc5c
+hl_text:গোপালগঞ্জের পরিস্থিতি নিয়ে যা বললেন নাসীরুদ্দীন পাটওয়ারী
+state:pool_idx=1
+state:layout_idx=3
+state:palette_idx=7
+state:scene_idx=0
