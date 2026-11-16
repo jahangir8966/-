@@ -144,3 +144,10 @@ state:pool_idx=1
 state:layout_idx=3
 state:palette_idx=7
 state:scene_idx=0
+https://news.google.com/rss/articles/CBMiWkFVX3lxTE1yTXl6cm1IMFE4OVQ0WlVtbzgzVVVQcTZ2aDdsQllUMERheWlhSnloN0YxYnZiWjl6MGtjejR3bXVsbGE3U2hIY29rVjFUdGt2b3B0TEI4UklMZ9IBZ0FVX3lxTE1oVGstd2VXZzlMd3liUHhsQ25ON2U0TXd5MjhKZnlkTEg4Q1p1bzRsX1ZXbW1LMWRtVDlrbmlXOEVuVWRadjFNdnJQNE1veGJnM3YxNU4xWUlmUkY1T3ZxYWRYTldfdkU?oc=5
+title:c00b3e91f31ac5c50520966c614acccf
+hl_text:আ.লীগের নেতারা যুক্তরাজ্যে শুধুই এনসিপি বৈঠকের বিরুদ্ধে প্রতিবাদ
+state:pool_idx=2
+state:layout_idx=4
+state:palette_idx=0
+state:scene_idx=1
