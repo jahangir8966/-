@@ -151,3 +151,10 @@ state:pool_idx=2
 state:layout_idx=4
 state:palette_idx=0
 state:scene_idx=1
+life_v4
+hl_text:মানুষ আপনার সংগ্রামের দিনগুলো মনে রাখবে না, তারা শুধু আপনার সফলতার ফলাফলটুকুই দেখবে।
+speaker:জীবনবোধ_রিলস
+state:pool_idx=3
+state:layout_idx=5
+state:palette_idx=1
+state:scene_idx=2
