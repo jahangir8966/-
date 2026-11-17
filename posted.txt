@@ -158,3 +158,10 @@ state:pool_idx=3
 state:layout_idx=5
 state:palette_idx=1
 state:scene_idx=2
+https://news.google.com/rss/articles/CBMiYkFVX3lxTE1IOXJZY29oTlF3dXhwOGdOc3BoeWp2ZTZ1TW1RS3dVZUpaQkJ5S18ySmdNR2dudHY1VFN4MHJDbFoweXpWSWhiWUdzbTlldFlZcFhSeDl2d1VYU1A1eFY0RFVR0gFnQVVfeXFMT1JXc2hTME4tVWpobk55am42NkdLM2xjYThWWE8tQjVLQW1HRHVjNGtRbjZTd0NzZXhaSnBHRi1aa1Z0ek9ockhUcjd5bFBTTGNGcnBzRS1yUFl6czFHQTNac242X09NMA?oc=5
+title:dac0e7b1bd88e0ad26d0635e98c4d087
+hl_text:হাদি একটি চেতনা ও বিশ্বাসের নাম যা ভুলে যাওয়ার নয়: বিএনপি এমপি
+state:pool_idx=4
+state:layout_idx=0
+state:palette_idx=2
+state:scene_idx=3
