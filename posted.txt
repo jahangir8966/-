@@ -201,3 +201,10 @@ state:pool_idx=3
 state:layout_idx=5
 state:palette_idx=7
 state:scene_idx=8
+hadi_q3
+hl_text:যে রাজনীতি মানুষের দোরগোড়ায় পৌঁছায় না, যে রাজনীতি গরিবের ঘামের দাম বোঝে না, সে রাজনীতি আমাদের রাজনীতি নয়।: শহী/দ শরীফ ওসমান হাদী
+speaker:ওসমান হাদী
+state:pool_idx=4
+state:layout_idx=0
+state:palette_idx=0
+state:scene_idx=9
