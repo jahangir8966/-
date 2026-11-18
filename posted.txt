@@ -187,3 +187,10 @@ state:pool_idx=0
 state:layout_idx=3
 state:palette_idx=5
 state:scene_idx=6
+https://news.google.com/rss/articles/CBMiVkFVX3lxTE1Rd2RPalF4czJaSVEyYnMyZm1LVW9pVDl6Tm5CeUh0T2tDd3h2VmNEV3J1OFdoSlFrUlNMbDdJMDdYaUFNS2lWYWpsNFRHdE90R2NIN0RB?oc=5
+title:30ad568d8f83d6c9378b26eff871f34f
+hl_text:বিয়ের আগে অবৈধ সম্পর্ক? আল্লাহর কাছে ক্ষমা চাওয়ার সঠিক পথ।
+state:pool_idx=2
+state:layout_idx=4
+state:palette_idx=6
+state:scene_idx=7
