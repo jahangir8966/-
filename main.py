@@ -68,10 +68,9 @@ def call_gemini_auto(prompt):
 
         if not active_models:
             active_models = [
-                "models/gemini-flash-latest",
                 "models/gemini-2.0-flash",
-                "models/gemini-pro-latest",
-                "models/gemini-1.5-flash-latest"
+                "models/gemini-1.5-flash-latest",
+                "models/gemini-pro-latest"
             ]
         else:
             active_models.sort(key=lambda x: (0 if "flash" in x.lower() else 1))
@@ -177,6 +176,20 @@ LIFE_QUOTES_BANK = [
         "quote": "পৃথিবীতে সবকিছু আবার নতুন করে অর্জন করা গেলেও মা-বাবার ছায়া একবার হারালে আর কখনো ফিরে পাওয়া যায় না।",
         "voice_script": "আসসালামু আলাইকুম। জীবন ও জীবিকার ব্যস্ততায় আমরা প্রায়ই ভুলে যাই যে আমাদের আজকের অবস্থানের পেছনে সবচেয়ে বড় অবদান আমাদের মা-বাবার। আমাদের বয়স বাড়ার সাথে সাথে তাঁদের বয়সও কিন্তু ফুরিয়ে আসছে। তাই শত ব্যস্ততার মাঝেও মা-বাবার সেবা করুন।",
         "caption": "পৃথিবীর সবচেয়ে নিঃস্বার্থ ভালোবাসার নাম মা-বাবা। তাঁরা বেঁচে থাকতেই তাঁদের কদর করুন, কারণ মা-বাবার সন্তুষ্টি ও দোয়াই জীবনের সবচেয়ে বড় বরকত।"
+    },
+    {
+        "id": "life_v7",
+        "topic": "মানসিক প্রশান্তি",
+        "quote": "সব তর্কে জিততে নেই, কিছু মানুষের ভুল ভাঙানোর চেয়ে নীরব থেকে নিজের মানসিক শান্তি বাঁচানো অনেক ভালো।",
+        "voice_script": "আসসালামু আলাইকুম। বয়স ও অভিজ্ঞতা বাড়ার সাথে সাথে আপনি বুঝতে পারবেন, পৃথিবীর সব তর্কে জেতার প্রয়োজন নেই। যারা আপনাকে ভুল বোঝার জন্য আগে থেকেই মনস্থির করে রেখেছে, তাদের হাজারটা যুক্তি দিয়েও বোঝানো যাবে না। তাই মৃদু হেসে নিজের মানসিক শান্তিকে গুরুত্ব দিন।",
+        "caption": "নীরবতা সবসময় দুর্বলতা নয়, অনেক সময় এটি সবচেয়ে বড় পরিণতবোধের পরিচয়। নিজের মানসিক শান্তি নষ্ট করে অযথা তর্কে জড়াবেন না।"
+    },
+    {
+        "id": "life_v8",
+        "topic": "আত্মউন্নয়ন ও লক্ষ্য",
+        "quote": "অন্যের সাজানো জীবন দেখে হতাশ হবেন না, আপনার প্রতিযোগিতা হোক গতকালের আপনার সাথে।",
+        "voice_script": "আসসালামু আলাইকুম। সোশ্যাল মিডিয়ায় অন্যের চাকচিক্যময় জীবন দেখে নিজের জীবনকে কখনো ছোট মনে করবেন না। প্রতিটি মানুষের জীবনযাত্রা ও সময়ের ঘড়ি আলাদা। অন্যের সাথে পাল্লা না দিয়ে প্রতিদিন নিজেকে গতকালের চেয়ে একটু হলেও উন্নত করার চেষ্টা করুন।",
+        "caption": "প্রতিদিন একটু একটু করে নিজেকে গড়ে তুলুন। অন্যের সাথে তুলনা কেবল হতাশা বাড়ায়, আর নিজের ওপর মনোযোগ দিলে আসে কাঙ্ক্ষিত সফলতা।"
     }
 ]
 
@@ -315,7 +328,7 @@ def ensure_bangla_font():
                 return FONT_FILE
         except Exception:
             pass
-    for p in ["/usr/share/fonts/truetype/noto/NotoSansBengali-Bold.ttf", "/usr/share/fonts/truetype/lohit-bengali/Lohit-Bengali.ttf"]:
+    for p in ["font.ttf", "/usr/share/fonts/truetype/noto/NotoSansBengali-Bold.ttf", "/usr/share/fonts/truetype/lohit-bengali/Lohit-Bengali.ttf"]:
         if os.path.exists(p):
             return p
     return None
@@ -732,12 +745,26 @@ async def create_female_voiceover(script_text, audio_path="voice.mp3"):
         "-c:a", "libmp3lame", "-b:a", "192k", audio_path
     ], check=True)
 
+def get_user_uploaded_clips():
+    """মূল ফোল্ডার (Root) এবং clips ফোল্ডার—উভয় জায়গা থেকেই আপনার আপলোড করা ভিডিও ফাইলগুলো খুঁজে বের করবে"""
+    all_mp4 = glob.glob("clips/*.mp4") + glob.glob("*.mp4")
+    excluded_prefixes = ("reel", "merged_", "norm_", "cdn_", "walk_", "raw_", "lipsync_", "pexels_", "gen_")
+    valid_clips = []
+    seen = set()
+    for f in sorted(all_mp4):
+        bname = os.path.basename(f)
+        if not bname.startswith(excluded_prefixes) and bname not in seen:
+            valid_clips.append(f)
+            seen.add(bname)
+    return valid_clips
+
 def get_or_generate_moving_clips(scene_idx, count=3):
-    clips = []
-    local_clips = sorted(glob.glob("clips/*.mp4"))
+    local_clips = get_user_uploaded_clips()
     if local_clips:
+        print(f"আপনার আপলোড করা {len(local_clips)}টি ভিডিও ক্লিপ পাওয়া গেছে!")
         return [local_clips[(scene_idx + i) % len(local_clips)] for i in range(min(count, len(local_clips)))]
 
+    clips = []
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0"}
     for i in range(count):
         url = UNBLOCKED_WALKING_VIDEOS[(scene_idx + i) % len(UNBLOCKED_WALKING_VIDEOS)]
@@ -782,6 +809,7 @@ def get_or_generate_moving_clips(scene_idx, count=3):
     return clips
 
 def build_multi_scene_moving_reel(quote_text, topic_badge, scene_idx, audio_path="voice.mp3", output_video="reel.mp4"):
+    """আপলোড করা ভিডিওগুলোর আগের ভয়েস মুছে (-an) নতুন ভয়েস ও উক্তি বসিয়ে রিলস তৈরি"""
     create_transparent_quote_overlay(quote_text, topic_badge, "overlay.png")
     clips = get_or_generate_moving_clips(scene_idx, count=3)
 
@@ -836,7 +864,7 @@ async def main():
     next_pool_idx = (state["pool_idx"] + 1) % len(TOPIC_POOLS)
     next_layout_idx = (state["layout_idx"] + 1) % 6
     next_palette_idx = (state["palette_idx"] + 1) % len(COLOR_PALETTES)
-    next_scene_idx = (state.get("scene_idx", -1) + 1) % 15
+    next_scene_idx = (state.get("scene_idx", -1) + 1) % 20
 
     selected_pool = TOPIC_POOLS[next_pool_idx]
 
