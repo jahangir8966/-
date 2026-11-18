@@ -216,3 +216,10 @@ state:pool_idx=5
 state:layout_idx=1
 state:palette_idx=1
 state:scene_idx=10
+https://news.google.com/rss/articles/CBMiXkFVX3lxTE1MUzlTcFZZYmVhd2lONkpFLUgweWJrYWVVWDNQbW1mWkwxTXI4RXNIcFAyb3dkX2pRRlViTW9BTDJBT1owS004T0x6Y1ZkeUlMaFRGM1lhNm1YZ2xlM2c?oc=5
+title:6994025e35c354148f9d8776f77fcd64
+hl_text:গোলাম পরওয়ার: গোপালগঞ্জের সহিংসতা রাষ্ট্রের চরম ব্যর্থতার প্রমাণ।
+state:pool_idx=6
+state:layout_idx=2
+state:palette_idx=2
+state:scene_idx=11
