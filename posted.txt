@@ -208,3 +208,11 @@ state:pool_idx=4
 state:layout_idx=0
 state:palette_idx=0
 state:scene_idx=9
+https://news.google.com/rss/articles/CBMiZkFVX3lxTE9kazJmcFI1alJkSFdHSHdtMTBWaUljdlNMQTBnZlNDdUpfb2lGZ29KaWxrMTYwVW10ZkJlOXVDQzV2UkpGbnpXRnRKNk1MWklSY3VqdTNkcGkxWk5PY2p1aS00UThLZ9IBc0FVX3lxTE5BdHJZZlFnYjhkaXZTUjNjUUpzTmREN0NwRl9pOGdENFNXZ0w5bzB6cjZFMUtKM0RCVjE0NWJTU3NSSXlPSEJrZUs2RlRaN05TRnZIbjV6QzhnUG82NGFxTDFLYjgwVzYzb29CSHpOR2x0OFE?oc=5
+title:aaf03f26e625ccc0b1c96851db9f4507
+hl_text:কার্লসনের বিস্ফোরক দাবি: হুতিরা কি সৌদি আরবের কিছু অংশ দখল করেছে?
+speaker:হুতি
+state:pool_idx=5
+state:layout_idx=1
+state:palette_idx=1
+state:scene_idx=10
