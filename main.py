@@ -1,6 +1,7 @@
 import os
 import re
 import glob
+import shutil
 import random
 import hashlib
 import asyncio
@@ -49,71 +50,89 @@ def is_stance_acceptable(text):
     clean = (text or "").replace("/", "")
     return not any(bad in clean for bad in NEGATIVE_BLOCKLIST)
 
-# গিটহাব সার্ভার থেকে ব্লক হয় না এমন ওপেন-অ্যাক্সেস HD চলমান ভিডিও লিংক
-OPEN_MOVING_VIDEO_URLS = [
-    "https://assets.mixkit.co/videos/preview/mixkit-woman-walking-in-a-park-in-autumn-42492-large.mp4",
-    "https://assets.mixkit.co/videos/preview/mixkit-young-woman-drinking-coffee-by-the-window-41492-large.mp4",
-    "https://assets.mixkit.co/videos/preview/mixkit-girl-walking-on-a-country-road-4129-large.mp4",
-    "https://assets.mixkit.co/videos/preview/mixkit-woman-reading-a-book-in-a-park-42510-large.mp4",
-    "https://assets.mixkit.co/videos/preview/mixkit-woman-walking-through-a-field-of-tall-grass-40649-large.mp4",
-    "https://assets.mixkit.co/videos/preview/mixkit-pensive-woman-looking-out-the-window-on-a-rainy-day-43475-large.mp4"
+# গিটহাব সার্ভার থেকে ব্লক হয় না এমন ওপেন CDN চলমান ভিডিও লিংক (Wikimedia / Archive / GitHub Raw)
+UNBLOCKED_WALKING_VIDEOS = [
+    "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/ Woman_walking_in_park.webm/Woman_walking_in_park.webm.720p.vp9.webm",
+    "https://cdn.pixabay.com/video/2023/10/15/185094-874643413_large.mp4",
+    "https://cdn.pixabay.com/video/2022/11/06/137928-767861047_large.mp4",
+    "https://cdn.pixabay.com/video/2023/04/23/160166-820389100_large.mp4",
+    "https://cdn.pixabay.com/video/2021/08/18/85474-589149059_large.mp4"
 ]
 
-# মাল্টি-সিন রিলসের জন্য বাংলাদেশের লোকেশনে ২১ বছরের তরুণীর ভিন্ন ভিন্ন কাজের এআই দৃশ্য প্রম্পট
-BD_WOMAN_MULTI_SCENES = [
-    "Photorealistic vertical 9:16 shot of a graceful 21 year old Bangladeshi woman in modest salwar kameez walking along a green tree-lined lakeside walkway in Dhaka at golden hour, candid natural motion, 85mm DSLR",
-    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman sitting by a rain-soaked window in a Dhaka cafe holding a clay cup of tea, gentle natural expression, warm cinematic lighting, 8k DSLR",
-    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman in pastel cotton saree standing on a tranquil riverbank in Bangladesh at sunset, breeze moving her dupatta, candid DSLR shot",
-    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman walking through a lush green tea garden in Sylhet in morning mist, modest kurti, natural lifestyle photography",
-    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman sitting on a rooftop garden in Dhaka at dusk with fairy lights, writing in a diary, candid DSLR portrait",
-    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman walking along a university corridor in Bangladesh holding books, soft morning sunlight, 8k photorealistic"
+# ঠোঁট নাড়ানোর (Lip-Sync) জন্য ২১ বছরের বাংলাদেশি তরুণীর ফ্রন্ট-ফেসিং পোর্ট্রেট ও হাঁটার দৃশ্য
+BD_TALKING_AVATAR_PROMPTS = [
+    "Photorealistic front-facing portrait of a graceful 21 year old Bangladeshi woman in modest salwar kameez looking directly at camera with a calm natural expression, outdoor Dhaka park background, 85mm DSLR, clear face for lip sync",
+    "Photorealistic front-facing portrait of a beautiful 21 year old Bangladeshi woman in pastel kurti sitting in a Dhaka cafe looking directly at camera, warm lighting, natural face, 8k DSLR",
+    "Photorealistic front-facing portrait of a 21 year old Bangladeshi woman in modest cotton saree standing on a riverbank in Bangladesh looking directly at camera, soft sunset light, DSLR"
 ]
 
+BD_WALKING_SCENE_PROMPTS = [
+    "Photorealistic vertical 9:16 full body shot of a 21 year old Bangladeshi woman in modest salwar kameez walking along a green lakeside path in Dhaka at golden hour, candid motion, DSLR",
+    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman walking through a green tea garden in Sylhet in morning light, natural motion, 8k DSLR",
+    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman walking down a quiet university campus walkway in Bangladesh holding books, sunlit trees, DSLR"
+]
+
+# পারিবারিক ইস্যু, সফলতা ও আত্মউন্নয়ন নিয়ে সমৃদ্ধ উক্তি ও ভয়েস স্ক্রিপ্ট ভাণ্ডার
 LIFE_QUOTES_BANK = [
     {
         "id": "life_v1",
         "topic": "পারিবারিক বাস্তবতা",
         "quote": "পকেট ভর্তি টাকা থাকলে পুরো দুনিয়া চেনে, আর পকেট খালি হলে নিজের মানুষগুলোও অচেনা হয়ে যায়।",
-        "voice_script": "আসসালামু আলাইকুম। জীবনের খুব কঠিন কিন্তু সত্যি একটি বাস্তবতা হলো, আপনার সুসময়ে চারপাশে মানুষের অভাব হবে না। কিন্তু পকেট যখন খালি থাকবে, তখন দেখবেন সবচেয়ে কাছের মানুষগুলোও কেমন যেন দূরত্ব বজায় রাখছে। তাই অন্যের করুণার ওপর ভরসা না করে নিজের পায়ে দাঁড়াতে শিখুন। আপনার পরিশ্রম আর যোগ্যতাই আপনার সবচেয়ে বড় আপনজন।",
+        "voice_script": "আসসালামু আলাইকুম। জীবনের খুব কঠিন কিন্তু সত্যি একটি বাস্তবতা হলো, আপনার সুসময়ে চারপাশে মানুষের অভাব হবে না। কিন্তু পকেট যখন খালি থাকবে, তখন দেখবেন সবচেয়ে কাছের মানুষগুলোও কেমন যেন দূরত্ব বজায় রাখছে। তাই অন্যের করুণার ওপর ভরসা না করে নিজের পায়ে দাঁড়াতে শিখুন।",
         "caption": "বাস্তবতা বড়ই অদ্ভুত। সুসময়ে যারা ছায়ার মতো পাশে থাকে, একটু দুঃসময় এলেই তাদের খুঁজে পাওয়া কঠিন হয়ে পড়ে। তাই কারো ওপর অভিমান না করে নীরবে নিজের ক্যারিয়ার ও অবস্থান তৈরি করুন।"
     },
     {
         "id": "life_v2",
         "topic": "দায়িত্ব ও মধ্যবিত্ত জীবন",
         "quote": "পরিবারের দায়িত্ব কাঁধে তুলে নেওয়া মানুষগুলো নিজের হাজারো শখ হাসিমুখে মাটিচাপা দিয়ে দেয়।",
-        "voice_script": "আসসালামু আলাইকুম। আমাদের চারপাশে এমন অনেক মানুষ আছে, যারা পরিবারের সবার মুখে হাসি ফোটাতে গিয়ে নিজের শখ আর স্বপ্নগুলোকে নীরবে বিসর্জন দেয়। মাস শেষে সবার সব আবদার পূরণ করার পর নিজের জন্য আর কিছুই অবশিষ্ট থাকে না। তবুও মা-বাবা আর প্রিয়জনদের মুখের তৃপ্তির হাসিটাই তাদের বেঁচে থাকার সবচেয়ে বড় শক্তি।",
+        "voice_script": "আসসালামু আলাইকুম। আমাদের চারপাশে এমন অনেক মানুষ আছে, যারা পরিবারের সবার মুখে হাসি ফোটাতে গিয়ে নিজের শখ আর স্বপ্নগুলোকে নীরবে বিসর্জন দেয়। মাস শেষে সবার আবদার পূরণ করার পর নিজের জন্য আর কিছুই অবশিষ্ট থাকে না। তবুও প্রিয়জনদের মুখের হাসিটাই তাদের বেঁচে থাকার শক্তি।",
         "caption": "নিজের শখ বিসর্জন দিয়ে যারা দিনরাত পরিবারের জন্য লড়ে যান, তারা কখনো নিজেদের ক্লান্তির গল্প কাউকে বলেন না। প্রতিটি পরিবারের এমন নীরব যোদ্ধাদের প্রতি রইল গভীর শ্রদ্ধা।"
     },
     {
         "id": "life_v3",
         "topic": "আত্মসম্মান ও ব্যক্তিত্ব",
         "quote": "যেখানে আপনার উপস্থিতির কোনো মূল্য নেই, সেখানে জোর করে থেকে নিজের আত্মসম্মান নষ্ট করবেন না।",
-        "voice_script": "আসসালামু আলাইকুম। কোনো সম্পর্ক বা কোনো আড্ডায় যদি বুঝতে পারেন আপনার কথার কিংবা আপনার উপস্থিতির কোনো গুরুত্ব নেই, তবে সেখান থেকে নীরবে সরে আসাই সবচেয়ে বুদ্ধিমানের কাজ। জোর করে হয়তো কারো সাথে যোগাযোগ রাখা যায়, কিন্তু কখনোই সম্মান পাওয়া যায় না। নিজের ব্যক্তিত্ব ও আত্মসম্মান সবসময় সবার ওপরে রাখুন।",
+        "voice_script": "আসসালামু আলাইকুম। কোনো সম্পর্ক বা কোনো আড্ডায় যদি বুঝতে পারেন আপনার কথার কিংবা আপনার উপস্থিতির কোনো গুরুত্ব নেই, তবে সেখান থেকে নীরবে সরে আসাই সবচেয়ে বুদ্ধিমানের কাজ। জোর করে হয়তো কারো সাথে যোগাযোগ রাখা যায়, কিন্তু কখনোই সম্মান পাওয়া যায় না।",
         "caption": "জোর করে কখনো কারো প্রিয় হওয়া যায় না। জীবনে মানসিক প্রশান্তি ধরে রাখতে চাইলে কোথায় কথা বলতে হবে আর কোথা থেকে নীরবে সরে আসতে হবে, তা বুঝতে শেখাটা জরুরি।"
     },
     {
         "id": "life_v4",
         "topic": "সফলতা ও ধৈর্য",
         "quote": "মানুষ আপনার সংগ্রামের দিনগুলো মনে রাখবে না, তারা শুধু আপনার সফলতার ফলাফলটুকুই দেখবে।",
-        "voice_script": "আসসালামু আলাইকুম। আজ আপনি কত রাত না ঘুমিয়ে পরিশ্রম করছেন, কতবার ব্যর্থ হয়ে আবার নতুন করে ঘুরে দাঁড়ানোর চেষ্টা করছেন, তার খবর কেউ রাখবে না। সমাজ শুধু আপনার শেষ সফলতাটুকুই বিচার করবে। তাই কে কী সমালোচনা করল সেদিকে কান না দিয়ে নিজের লক্ষ্যে অবিচল থাকুন। ধৈর্য আর পরিশ্রম কখনো বৃথা যায় না।",
+        "voice_script": "আসসালামু আলাইকুম। আজ আপনি কত রাত না ঘুমিয়ে পরিশ্রম করছেন, কতবার ব্যর্থ হয়ে আবার নতুন করে ঘুরে দাঁড়ানোর চেষ্টা করছেন, তার খবর কেউ রাখবে না। সমাজ শুধু আপনার শেষ সফলতাটুকুই বিচার করবে। তাই সমালোচনায় কান না দিয়ে নিজের লক্ষ্যে অবিচল থাকুন।",
         "caption": "আজ যারা আপনার ব্যর্থতা দেখে বাঁকা হাসি হাসছে, আগামীকাল আপনার সফলতাই তাদের সব কথার জবাব দেবে। মানুষের কথায় মনোবল না হারিয়ে নিজের কাজে ডুবে থাকুন।"
     },
     {
         "id": "life_v5",
         "topic": "পারিবারিক বন্ধন",
         "quote": "রক্তের সম্পর্কগুলো কখনো ইগো বা জেদের কাছে হেরে যেতে দেবেন না, কারণ দিনশেষে পরিবারই আমাদের শেষ আশ্রয়।",
-        "voice_script": "আসসালামু আলাইকুম। সামান্য অভিমান বা ক্ষণিকের রাগের মাথায় আমরা অনেক সময় নিজের ভাইবোন বা পরিবারের মানুষগুলোর সাথে কথা বলা বন্ধ করে দিই। অথচ জীবনের বড় কোনো বিপদে বাইরের সবাই যখন সরে দাঁড়ায়, তখন এই রক্তের সম্পর্কের মানুষগুলোই সবার আগে পাশে এসে দাঁড়ায়। তাই ইগো ভেঙে সম্পর্কের যত্ন নিন।",
+        "voice_script": "আসসালামু আলাইকুম। সামান্য অভিমান বা ক্ষণিকের রাগের মাথায় আমরা অনেক সময় নিজের ভাইবোন বা পরিবারের মানুষগুলোর সাথে কথা বলা বন্ধ করে দিই। অথচ জীবনের বড় কোনো বিপদে বাইরের সবাই যখন সরে দাঁড়ায়, তখন এই পরিবারের মানুষগুলোই সবার আগে পাশে এসে দাঁড়ায়।",
         "caption": "জেদ আর অহংকার মানুষের সম্পর্কগুলোকে ভেতর থেকে নষ্ট করে দেয়। বাইরের হাজারটা চাকচিক্যের ভিড়েও দিনশেষে নিজের পরিবারই মানুষের সবচেয়ে নিরাপদ আশ্রয়স্থল।"
     },
     {
         "id": "life_v6",
         "topic": "মা-বাবার দোয়া",
         "quote": "পৃথিবীতে সবকিছু আবার নতুন করে অর্জন করা গেলেও মা-বাবার ছায়া একবার হারালে আর কখনো ফিরে পাওয়া যায় না।",
-        "voice_script": "আসসালামু আলাইকুম। জীবন ও জীবিকার ব্যস্ততায় আমরা প্রায়ই ভুলে যাই যে আমাদের আজকের অবস্থানের পেছনে সবচেয়ে বড় অবদান আমাদের মা-বাবার। আমাদের বয়স বাড়ার সাথে সাথে তাঁদের বয়সও কিন্তু ফুরিয়ে আসছে। তাই শত ব্যস্ততার মাঝেও প্রতিদিন অন্তত কিছুক্ষণ মা-বাবার সাথে কথা বলুন, তাঁদের সেবা করুন।",
+        "voice_script": "আসসালামু আলাইকুম। জীবন ও জীবিকার ব্যস্ততায় আমরা প্রায়ই ভুলে যাই যে আমাদের আজকের অবস্থানের পেছনে সবচেয়ে বড় অবদান আমাদের মা-বাবার। আমাদের বয়স বাড়ার সাথে সাথে তাঁদের বয়সও কিন্তু ফুরিয়ে আসছে। তাই শত ব্যস্ততার মাঝেও মা-বাবার সেবা করুন।",
         "caption": "পৃথিবীর সবচেয়ে নিঃস্বার্থ ভালোবাসার নাম মা-বাবা। তাঁরা বেঁচে থাকতেই তাঁদের কদর করুন, কারণ মা-বাবার সন্তুষ্টি ও দোয়াই জীবনের সবচেয়ে বড় বরকত।"
+    },
+    {
+        "id": "life_v7",
+        "topic": "মানসিক প্রশান্তি",
+        "quote": "সব তর্কে জিততে নেই, কিছু মানুষের ভুল ভাঙানোর চেয়ে নীরব থেকে নিজের মানসিক শান্তি বাঁচানো অনেক ভালো।",
+        "voice_script": "আসসালামু আলাইকুম। বয়স ও অভিজ্ঞতা বাড়ার সাথে সাথে আপনি বুঝতে পারবেন, পৃথিবীর সব তর্কে জেতার প্রয়োজন নেই। যারা আপনাকে ভুল বোঝার জন্য আগে থেকেই মনস্থির করে রেখেছে, তাদের হাজারটা যুক্তি দিয়েও বোঝানো যাবে না। তাই মৃদু হেসে নিজের মানসিক শান্তিকে গুরুত্ব দিন।",
+        "caption": "নীরবতা সবসময় দুর্বলতা নয়, অনেক সময় এটি সবচেয়ে বড় পরিণতবোধের পরিচয়। নিজের মানসিক শান্তি নষ্ট করে অযথা তর্কে জড়াবেন না।"
+    },
+    {
+        "id": "life_v8",
+        "topic": "আত্মউন্নয়ন ও লক্ষ্য",
+        "quote": "অন্যের সাজানো জীবন দেখে হতাশ হবেন না, আপনার প্রতিযোগিতা হোক গতকালের আপনার সাথে।",
+        "voice_script": "আসসালামু আলাইকুম। সোশ্যাল মিডিয়ায় অন্যের চাকচিক্যময় জীবন দেখে নিজের জীবনকে কখনো ছোট মনে করবেন না। প্রতিটি মানুষের জীবনযাত্রা ও সময়ের ঘড়ি আলাদা। অন্যের সাথে পাল্লা না দিয়ে প্রতিদিন নিজেকে গতকালের চেয়ে একটু হলেও উন্নত করার চেষ্টা করুন।",
+        "caption": "প্রতিদিন একটু একটু করে নিজেকে গড়ে তুলুন। অন্যের সাথে তুলনা কেবল হতাশা বাড়ায়, আর নিজের ওপর মনোযোগ দিলে আসে কাঙ্ক্ষিত সফলতা।"
     }
 ]
 
+# শহী/দ শরীফ ওসমান হাদীর প্রামাণ্য বক্তব্যের বর্ধিত ভাণ্ডার
 OSMAN_HADI_BANK = [
     {
         "id": "hadi_q1",
@@ -138,6 +157,24 @@ OSMAN_HADI_BANK = [
         "quote": "আমরা কেবল ক্ষমতা বদলের রাজনীতি করতে আসিনি, রাজনীতির পুরো গতিপথ পরিবর্তনের জন্য এসেছি।",
         "speaker": "শহী/দ শরীফ ওসমান হাদী",
         "caption": "এক দলের বদলে আরেক দলের ক্ষমতায় যাওয়া নয়, বরং রাষ্ট্রের মূল কাঠামোতে ইনসাফ ও জবাবদিহিতা প্রতিষ্ঠার লড়াই শুরু করেছিলেন শহী/দ শরীফ ওসমান হাদী।"
+    },
+    {
+        "id": "hadi_q5",
+        "quote": "যতক্ষণ পর্যন্ত বুকে বা মাথায় গু/লি না লাগবে ততক্ষণ আমরা অতিরিক্ত নিরাপত্তা নেব না, তবে বিচার যেন নিশ্চিত করা হয়।",
+        "speaker": "শহী/দ শরীফ ওসমান হাদী",
+        "caption": "শাহাদাতের মাত্র কিছুদিন আগে দেওয়া শহী/দ শরীফ ওসমান হাদীর এই বক্তব্যটি আজও যেকোনো মানুষের চোখ ভিজিয়ে দেয়। নিজের নিরাপত্তার চেয়েও দেশের মানুষের মুক্তি ও ন্যায়বিচারকে তিনি সবার ওপরে স্থান দিয়েছিলেন।"
+    },
+    {
+        "id": "hadi_q6",
+        "quote": "প্রতীক দেখে নয়, যোগ্য ও সৎ মানুষ দেখে নেতা নির্বাচন করবেন। একজন ভালো মানুষ নির্বাচিত হলে পুরো সমাজ নিরাপদ থাকে।",
+        "speaker": "শহী/দ শরীফ ওসমান হাদী",
+        "caption": "অন্ধ দলীয় আনুগত্যের বাইরে এসে সৎ ও দেশপ্রেমিক নেতৃত্ব বেছে নেওয়ার জন্য সাধারণ মানুষকে সবসময় এভাবেই সচেতন করতেন শহী/দ শরীফ ওসমান হাদী।"
+    },
+    {
+        "id": "hadi_q7",
+        "quote": "দাসত্বই যে জমিনের নিশ্চল নিয়তি, ইনসাফ ও সার্বভৌমত্বের জন্য লড়াই-ই সেখানে সর্বোত্তম ইবাদত।",
+        "speaker": "শহী/দ শরীফ ওসমান হাদী",
+        "caption": "বিদেশি আধিপত্যবাদের বিরুদ্ধে দাঁড়িয়ে বাংলাদেশের স্বাধীনতা ও সার্বভৌমত্ব রক্ষায় শহী/দ শরীফ ওসমান হাদীর এই বাণী তরুণ সমাজকে চিরকাল পথ দেখাবে।"
     }
 ]
 
@@ -164,10 +201,13 @@ def detect_speaker_entity(text):
             return sp
     return ""
 
+# সাধারণ রাজনৈতিক শব্দগুলো স্টপওয়ার্ডে রাখা হয়েছে যাতে নতুন খবর ভুলবশত ডুপ্লিকেট হিসেবে বাদ না পড়ে
 BN_STOPWORDS = {
     "ও", "এবং", "বা", "কিন্তু", "থেকে", "করে", "করা", "করার", "হয়", "হয়েছে", "হয়েছে",
     "হবে", "না", "নিয়ে", "নিয়ে", "জন্য", "সাথে", "সঙ্গে", "বলেছেন", "বললেন", "কোনো",
-    "জানালেন", "দিলেন", "হলো", "এই", "সেই", "এক", "একটি", "মধ্যে", "ওপর", "পর"
+    "জানালেন", "দিলেন", "হলো", "এই", "সেই", "এক", "একটি", "মধ্যে", "ওপর", "পর",
+    "বাংলাদেশ", "বাংলাদেশের", "সরকার", "নির্বাচন", "রাজনীতি", "নেতা", "বক্তব্য", "মন্তব্য",
+    "ফেসবুক", "পোস্ট", "স্ট্যাটাস", "দেশের", "মানুষ", "জনগণ", "আজ", "কাল", "সময়", "কথা"
 }
 
 def normalize_bn_word(w):
@@ -179,20 +219,23 @@ def normalize_bn_word(w):
 def extract_significant_words(text):
     if not text:
         return set()
-    words = re.findall(r'[\u0980-\u09FF]+', text.replace("/", ""))
+    # শুধুমাত্র প্রথম ১৫টি শব্দ নেওয়া হচ্ছে যাতে পুরো ক্যাপশনের সাথে তুলনা হয়ে নতুন খবর ব্লক না হয়
+    short_text = " ".join(text.replace("/", "").split()[:15])
+    words = re.findall(r'[\u0980-\u09FF]+', short_text)
     return {normalize_bn_word(w) for w in words if len(w) > 2 and w not in BN_STOPWORDS}
 
-def is_duplicate_topic(new_text, existing_texts):
+def is_duplicate_topic(new_text, existing_headlines):
     new_words = extract_significant_words(new_text)
-    if not new_words:
+    if len(new_words) < 2:
         return False
-    for old_text in existing_texts:
+    for old_text in existing_headlines:
         old_words = extract_significant_words(old_text)
-        if not old_words:
+        if len(old_words) < 2:
             continue
         overlap = len(new_words & old_words)
-        sim = overlap / float(min(len(new_words), len(old_words)))
-        if overlap >= 3 or sim >= 0.32:
+        union = len(new_words | old_words)
+        jaccard = overlap / float(union) if union else 0
+        if overlap >= 5 or jaccard >= 0.50:
             return True
     return False
 
@@ -211,16 +254,16 @@ def build_search_feeds(query):
     enc = urllib.parse.quote(query)
     return [
         f"https://www.bing.com/news/search?q={enc}&format=rss&setlang=bn-BD&cc=BD",
-        f"https://news.google.com/rss/search?q={enc}+when:2d&hl=bn&gl=BD&ceid=BD:bn"
+        f"https://news.google.com/rss/search?q={enc}+when:4d&hl=bn&gl=BD&ceid=BD:bn"
     ]
 
 TOPIC_POOLS = [
     {"code": "woman_life_reel", "badge": "জীবনবোধ ও আত্মউন্নয়ন", "queries": []},
-    {"code": "ncp_leaders", "badge": "জাতীয় রাজনীতি ও তরুণ নেতৃত্ব", "queries": build_search_feeds('"নাহিদ ইসলাম" OR "হাসনাত আব্দুল্লাহ" OR "সারজিস আলম" OR "নাসীরুদ্দীন পাটওয়ারী"')},
+    {"code": "ncp_leaders", "badge": "জাতীয় রাজনীতি ও তরুণ নেতৃত্ব", "queries": build_search_feeds('"নাহিদ ইসলাম" OR "হাসনাত আব্দুল্লাহ" OR "সারজিস আলম" OR "নাসীরুদ্দীন পাটওয়ারী" OR "এনসিপি"')},
     {"code": "analyst_fb", "badge": "বিশ্লেষক ও ফেসবুক প্রতিক্রিয়া", "queries": build_search_feeds('"পিনাকী ভট্টাচার্য" OR "আসিফ নজরুল" OR "মাহফুজ আলম" OR "তাসনিম জারা" OR "আহমাদুল্লাহ" OR "আজহারী"')},
     {"code": "woman_life_reel", "badge": "পারিবারিক শিক্ষা ও সফলতা", "queries": []},
     {"code": "osman_hadi", "badge": "শহী/দ শরীফ ওসমান হাদীর অমর বাণী", "queries": build_search_feeds('"ওসমান হাদি" OR "শরীফ ওসমান হাদী" OR "ইনকিলাব মঞ্চ"')},
-    {"code": "middle_east_war", "badge": "আন্তর্জাতিক ও মধ্যপ্রাচ্য বিশ্লেষণ", "queries": build_search_feeds('"ইরান" OR "হুতি" OR "খামেনি" OR "ইয়েমেন"')},
+    {"code": "middle_east_war", "badge": "আন্তর্জাতিক ও মধ্যপ্রাচ্য বিশ্লেষণ", "queries": build_search_feeds('"ইরান" OR "হুতি" OR "খামেনি" OR "ইয়েমেন" OR "লোহিত সাগর"')},
     {"code": "jamaat_islami", "badge": "সমসাময়িক রাজনীতি ও বক্তব্য", "queries": build_search_feeds('"ডা. শফিকুর রহমান" OR "জামায়াতে ইসলামী" OR "গোলাম পরওয়ার" OR "সৈয়দ আবদুল্লাহ মোহাম্মদ তাহের"')}
 ]
 
@@ -267,13 +310,15 @@ def get_valid_page_credentials(page_id, token):
 
 def fetch_live_fb_history(page_id, token):
     texts = []
-    for ep, fld in [("photos?type=uploaded", "name"), ("feed", "message"), ("published_posts", "message")]:
+    for ep, fld in [("photos?type=uploaded", "name"), ("published_posts", "message")]:
         try:
             url = f"https://graph.facebook.com/v19.0/{page_id}/{ep}"
-            r = requests.get(url, params={"fields": fld, "limit": 20, "access_token": token}, timeout=20).json()
+            r = requests.get(url, params={"fields": fld, "limit": 15, "access_token": token}, timeout=20).json()
             for item in r.get("data", []):
                 if fld in item and item[fld]:
-                    texts.append(item[fld])
+                    # শুধুমাত্র প্রথম লাইনটি নেওয়া হচ্ছে যাতে পুরো প্যারাগ্রাফের কারণে নতুন খবর ব্লক না হয়
+                    first_line = item[fld].splitlines()[0].strip()
+                    texts.append(first_line)
         except Exception:
             pass
     return texts
@@ -341,17 +386,17 @@ def extract_clean_article_snippet(entry):
         return "। ".join(pts[:3])
     return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', raw_sum)).strip()
 
-def fetch_fresh_diverse_news(queries, posted_set, all_past_texts, blocked_speakers):
+def fetch_fresh_diverse_news(queries, posted_set, all_past_headlines, blocked_speakers):
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
     candidates = []
     for url in queries:
         try:
             resp = requests.get(url, headers=headers, timeout=20)
             feed = feedparser.parse(resp.content)
-            for entry in feed.entries[:30]:
+            for entry in feed.entries[:35]:
                 link_k = getattr(entry, "link", "").strip()
                 clean_t = clean_news_title(getattr(entry, "title", ""))
-                if not re.search(r'[\u0980-\u09FF]', clean_t) or len(clean_t) < 18:
+                if not re.search(r'[\u0980-\u09FF]', clean_t) or len(clean_t) < 16:
                     continue
                 if not is_stance_acceptable(clean_t):
                     continue
@@ -359,7 +404,7 @@ def fetch_fresh_diverse_news(queries, posted_set, all_past_texts, blocked_speake
                 title_k = f"title:{hashlib.md5(norm_t.encode('utf-8')).hexdigest()}"
                 if link_k in posted_set or title_k in posted_set:
                     continue
-                if is_duplicate_topic(clean_t, all_past_texts):
+                if is_duplicate_topic(clean_t, all_past_headlines):
                     continue
                 sp = detect_speaker_entity(clean_t)
                 if sp and sp in blocked_speakers:
@@ -367,7 +412,7 @@ def fetch_fresh_diverse_news(queries, posted_set, all_past_texts, blocked_speake
                 if is_duplicate_topic(clean_t, [c["title"] for c in candidates]):
                     continue
                 snippet = extract_clean_article_snippet(entry)
-                score = 20 + (20 if len(snippet) > 45 else 0) + (15 if any(c in clean_t for c in ("‘", "’", ":")) else 0)
+                score = 20 + (20 if len(snippet) > 40 else 0) + (15 if any(c in clean_t for c in ("‘", "’", ":")) else 0)
                 candidates.append({"score": score, "title": clean_t, "snippet": snippet, "link_key": link_k, "title_key": title_k, "speaker": sp})
         except Exception:
             pass
@@ -389,7 +434,7 @@ def generate_authentic_human_post(title, snippet, pool_code):
    - কখনোই "চলমান পরিস্থিতির প্রেক্ষাপটে", "সামাজিক যোগাযোগমাধ্যমে নানা বিশ্লেষণ চলছে", কিংবা "আজকের অন্যতম আলোচিত এই বিষয়টি" জাতীয় মুখস্থ বাক্য ব্যবহার করবে না!
    - ফটোকার্ডের HEADLINE লাইনটি ক্যাপশনে হুবহু রিপিট করবে না।
 
- ফরম্যাট:
+ফরমেট:
 [HEADLINE]
 এখানে হেডলাইন
 [CAPTION]
@@ -425,12 +470,12 @@ def generate_authentic_human_post(title, snippet, pool_code):
         cap_m = re.search(r'\[CAPTION\]\s*(.*)', raw_response, re.DOTALL)
         hl = hl_m.group(1).strip().strip('"') if hl_m else title
         cap = cap_m.group(1).strip() if cap_m else ""
-        if hl and len(cap) > 40 and "চলমান পরিস্থিতির প্রেক্ষাপটে" not in cap:
+        if hl and len(cap) > 35 and "চলমান পরিস্থিতির প্রেক্ষাপটে" not in cap:
             if cap.startswith(hl):
                 cap = cap[len(hl):].lstrip("।., -—\n")
             return {"headline": hl, "caption": cap}
 
-    clean_snip = snippet.strip() if snippet and len(snippet) > 30 else ""
+    clean_snip = snippet.strip() if snippet and len(snippet) > 25 else ""
     if clean_snip and clean_snip != title:
         return {"headline": title, "caption": clean_snip}
     return {"headline": title, "caption": f"{title}।"}
@@ -553,16 +598,16 @@ def create_diverse_photo_card(headline, badge_text, layout_idx, palette_idx, out
 def create_transparent_quote_overlay(quote_text, topic_badge, overlay_path="overlay.png"):
     overlay = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
-    for y in range(1120, 1920):
-        alpha = int(min(225, ((y - 1120) / 800.0) * 235))
+    for y in range(1140, 1920):
+        alpha = int(min(220, ((y - 1140) / 780.0) * 230))
         draw.line([(0, y), (1080, y)], fill=(8, 12, 22, alpha))
 
-    q_font = load_font(50)
+    q_font = load_font(48)
     lines = wrap_text_by_pixel_width(draw, f"“{quote_text}”", q_font, 860)
-    line_h = 72
+    line_h = 68
     total_h = len(lines) * line_h
-    box_top = 1460 - (total_h // 2) - 55
-    box_bottom = 1460 + (total_h // 2) + 45
+    box_top = 1480 - (total_h // 2) - 50
+    box_bottom = 1480 + (total_h // 2) + 42
     draw.rounded_rectangle([55, box_top, 1025, box_bottom], radius=24, fill=(12, 18, 32, 185), outline=(255, 215, 0, 230), width=3)
 
     b_font = load_font(27)
@@ -571,7 +616,7 @@ def create_transparent_quote_overlay(quote_text, topic_badge, overlay_path="over
     draw.rounded_rectangle([540 - bw // 2, box_top - 28, 540 + bw // 2, box_top + 26], radius=27, fill=(255, 215, 0, 255))
     draw.text(((1080 - (b_box[2] - b_box[0])) / 2, box_top - 20), topic_badge, font=b_font, fill=(10, 12, 18, 255))
 
-    y_text = 1460 - (total_h // 2)
+    y_text = 1480 - (total_h // 2)
     for i, line in enumerate(lines):
         bbox = draw.textbbox((0, 0), line, font=q_font)
         x_text = (1080 - (bbox[2] - bbox[0])) / 2
@@ -583,69 +628,123 @@ def create_transparent_quote_overlay(quote_text, topic_badge, overlay_path="over
     draw_compact_footer(overlay, draw, 1080, 1920, COLOR_PALETTES[0])
     overlay.save(overlay_path)
 
-def get_or_generate_moving_clips(scene_idx, count=3):
-    """১. লোকাল ক্লিপ বা ওপেন ভিডিও সার্ভার থেকে ডাউনলোড, ২. ব্যর্থ হলে ৩টি ভিন্ন লোকেশনের এআই দৃশ্যে ৩ রকম মোশন দিয়ে চলমান ক্লিপ তৈরি"""
+def try_generate_ai_lipsync_clip(avatar_img_path, audio_path, out_lipsync_path="lipsync_talk.mp4"):
+    """HuggingFace-এর ফ্রি Lip-Sync AI (SadTalker / Wav2Lip) ব্যবহার করে অডিওর সাথে তরুণীর ঠোঁট নাড়ানোর ভিডিও তৈরি"""
+    try:
+        from gradio_client import Client, handle_file
+        spaces = [
+            "vinthony/SadTalker",
+            "camenduru/Wav2Lip",
+            "fffiloni/SadTalker-Video-Lip-Sync"
+        ]
+        for sp in spaces:
+            try:
+                client = Client(sp)
+                res = client.predict(handle_file(avatar_img_path), handle_file(audio_path), fn_index=0)
+                vid_file = res[0] if isinstance(res, (list, tuple)) else res
+                if isinstance(vid_file, dict) and "video" in vid_file:
+                    vid_file = vid_file["video"]
+                if vid_file and os.path.exists(str(vid_file)):
+                    shutil.copy(str(vid_file), out_lipsync_path)
+                    print(f"Lip-Sync ভিডিও সফলভাবে তৈরি হয়েছে ({sp})")
+                    return out_lipsync_path
+            except Exception as inner_e:
+                print(f"Lip-Sync space {sp} চেষ্টা ব্যর্থ:", inner_e)
+    except Exception as e:
+        print("Gradio Lip-Sync স্কিপ করা হলো:", e)
+    return None
+
+def get_or_generate_moving_clips(scene_idx, audio_path, count=3):
+    """১. clips/ ফোল্ডারের Google Vids ভিডিও, ২. Lip-Sync AI + রিয়েল ওয়াকিং ভিডিও, ৩. মাল্টি-অ্যাঙ্গেল ডায়নামিক দৃশ্য"""
     clips = []
+
+    # ১. যদি ইউজার Google Vids প্রিমিয়াম থেকে clips/ ফোল্ডারে রিয়েল ভিডিও রাখেন
     local_clips = sorted(glob.glob("clips/*.mp4"))
     if local_clips:
         return [local_clips[(scene_idx + i) % len(local_clips)] for i in range(min(count, len(local_clips)))]
 
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
-        "Referer": "https://mixkit.co/"
-    }
+    # ২. ২১ বছরের বাংলাদেশি তরুণীর ফ্রন্ট পোর্ট্রেট তৈরি ও Lip-Sync AI দিয়ে ঠোঁট নাড়ানোর চেষ্টা
+    avatar_prompt = BD_TALKING_AVATAR_PROMPTS[scene_idx % len(BD_TALKING_AVATAR_PROMPTS)]
+    avatar_url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(avatar_prompt)}?width=1080&height=1920&seed={random.randint(100,99999)}&nologo=true&model=flux"
+    avatar_img = "avatar_face.jpg"
+    try:
+        r = requests.get(avatar_url, timeout=35)
+        if r.status_code == 200 and len(r.content) > 25000:
+            with open(avatar_img, "wb") as f:
+                f.write(r.content)
+            ls_clip = try_generate_ai_lipsync_clip(avatar_img, audio_path, "lipsync_talk.mp4")
+            if ls_clip and os.path.exists(ls_clip):
+                clips.append(ls_clip)
+    except Exception:
+        pass
 
-    # ১ম চেষ্টা: ওপেন-অ্যাক্সেস HD ভিডিও সার্ভার
+    # ৩. Pexels API দেওয়া থাকলে রিয়েল ওয়াকিং ভিডিও ডাউনলোড
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0"}
+    if PEXELS_API_KEY:
+        try:
+            r = requests.get(
+                "https://api.pexels.com/videos/search",
+                params={"query": "woman walking park nature", "orientation": "portrait", "per_page": 5},
+                headers={"Authorization": PEXELS_API_KEY},
+                timeout=25
+            ).json()
+            for v in r.get("videos", []):
+                for vf in v.get("video_files", []):
+                    if vf.get("width", 0) >= 720 and vf.get("link"):
+                        vp = f"pexels_{len(clips)}.mp4"
+                        vr = requests.get(vf["link"], headers=headers, timeout=35)
+                        if vr.status_code == 200 and len(vr.content) > 90000:
+                            with open(vp, "wb") as f:
+                                f.write(vr.content)
+                            clips.append(vp)
+                            break
+                if len(clips) >= count:
+                    return clips
+        except Exception:
+            pass
+
+    # ৪. আনব্লকড CDN থেকে রিয়েল ওয়াকিং ভিডিও ডাউনলোড
     for i in range(count):
-        url = OPEN_MOVING_VIDEO_URLS[(scene_idx + i) % len(OPEN_MOVING_VIDEO_URLS)]
-        v_path = f"raw_clip_{i}.mp4"
+        url = UNBLOCKED_WALKING_VIDEOS[(scene_idx + i) % len(UNBLOCKED_WALKING_VIDEOS)]
+        vp = f"cdn_walk_{i}.mp4"
         try:
             r = requests.get(url, headers=headers, timeout=30)
             if r.status_code == 200 and len(r.content) > 80000:
-                with open(v_path, "wb") as f:
+                with open(vp, "wb") as f:
                     f.write(r.content)
-                clips.append(v_path)
+                clips.append(vp)
         except Exception:
             pass
 
     if len(clips) >= 2:
         return clips
 
-    # ২য় চেষ্টা (১০০% গ্যারান্টিড মাল্টি-সিন ভিডিও জেনারেটর): ৩টি ভিন্ন লোকেশনের দৃশ্য তৈরি করে ৩টি ভিন্ন ক্যামেরা মোশন দেওয়া
+    # ৫. গ্যারান্টিড ব্যাকআপ: ৩টি ভিন্ন লোকেশনের দৃশ্য তৈরি ও মুভিং ক্যামেরা ইফেক্ট
     motion_filters = [
-        "scale=1280:2275,crop=1080:1920:'(in_w-out_w)*(t/9)':'(in_h-out_h)/2',fps=25",
-        "scale=1280:2275,crop=1080:1920:'(in_w-out_w)*(1-t/9)':'(in_h-out_h)*(t/9)',fps=25",
-        "scale=1080:1920,zoompan=z='min(zoom+0.0007,1.18)':d=225:x='iw/2-(iw/zoom/2)':y='ih/3-(ih/zoom/3)':s=1080x1920:fps=25"
+        "scale=1280:2275,crop=1080:1920:'(in_w-out_w)*(t/8)':'(in_h-out_h)/2',fps=25",
+        "scale=1280:2275,crop=1080:1920:'(in_w-out_w)*(1-t/8)':'(in_h-out_h)*(t/8)',fps=25",
+        "scale=1080:1920,zoompan=z='min(zoom+0.0008,1.20)':d=200:x='iw/2-(iw/zoom/2)':y='ih/3-(ih/zoom/3)':s=1080x1920:fps=25"
     ]
-
     for i in range(3):
-        prompt = BD_WOMAN_MULTI_SCENES[(scene_idx + i) % len(BD_WOMAN_MULTI_SCENES)]
-        seed = random.randint(1000, 999999)
-        img_url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt)}?width=1080&height=1920&seed={seed}&nologo=true&model=flux"
-        img_path = f"scene_img_{i}.jpg"
-        clip_out = f"gen_clip_{i}.mp4"
-
-        img_ok = False
+        p = BD_WALKING_SCENE_PROMPTS[(scene_idx + i) % len(BD_WALKING_SCENE_PROMPTS)]
+        u = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(p)}?width=1080&height=1920&seed={random.randint(1000,999999)}&nologo=true&model=flux"
+        ip, cp = f"walk_img_{i}.jpg", f"walk_gen_{i}.mp4"
+        ok = False
         try:
-            r = requests.get(img_url, timeout=40)
+            r = requests.get(u, timeout=35)
             if r.status_code == 200 and len(r.content) > 25000:
-                with open(img_path, "wb") as f:
+                with open(ip, "wb") as f:
                     f.write(r.content)
-                img_ok = True
+                ok = True
         except Exception:
             pass
-
-        if not img_ok:
-            pal = COLOR_PALETTES[(scene_idx + i) % len(COLOR_PALETTES)]
-            fallback_img = Image.new("RGB", (1080, 1920), pal["bg1"])
-            fallback_img.save(img_path)
-
+        if not ok:
+            Image.new("RGB", (1080, 1920), COLOR_PALETTES[i]["bg1"]).save(ip)
         subprocess.run([
-            "ffmpeg", "-y", "-loop", "1", "-i", img_path, "-t", "9",
-            "-vf", motion_filters[i % len(motion_filters)],
-            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", clip_out
+            "ffmpeg", "-y", "-loop", "1", "-i", ip, "-t", "8",
+            "-vf", motion_filters[i % 3], "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", cp
         ], check=True)
-        clips.append(clip_out)
+        clips.append(cp)
 
     return clips
 
@@ -656,20 +755,20 @@ async def create_female_voiceover(script_text, audio_path="voice.mp3"):
 
 def build_multi_scene_moving_reel(quote_text, topic_badge, scene_idx, audio_path="voice.mp3", output_video="reel.mp4"):
     create_transparent_quote_overlay(quote_text, topic_badge, "overlay.png")
-    clips = get_or_generate_moving_clips(scene_idx, count=3)
+    clips = get_or_generate_moving_clips(scene_idx, audio_path, count=3)
 
     norm_clips = []
     for idx, c_path in enumerate(clips):
         out_c = f"norm_{idx}.mp4"
         subprocess.run([
-            "ffmpeg", "-y", "-stream_loop", "-1", "-i", c_path, "-t", "9",
+            "ffmpeg", "-y", "-stream_loop", "-1", "-i", c_path, "-t", "8",
             "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25",
             "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", out_c
         ], check=True)
         norm_clips.append(out_c)
 
     with open("concat_list.txt", "w", encoding="utf-8") as f:
-        for _ in range(2):
+        for _ in range(3):
             for nc in norm_clips:
                 f.write(f"file '{nc}'\n")
 
@@ -700,45 +799,48 @@ def post_video_to_fb(page_id, token, video_path, description):
 async def main():
     page_id, token = get_valid_page_credentials(FB_PAGE_ID, FB_ACCESS_TOKEN)
     posted_set, past_headlines, recent_speakers, state = load_persistent_memory()
-    live_fb_texts = fetch_live_fb_history(page_id, token)
-    all_past_texts = past_headlines + live_fb_texts
+    live_fb_headlines = fetch_live_fb_history(page_id, token)
+    all_past_headlines = past_headlines + live_fb_headlines
 
-    live_speakers = [detect_speaker_entity(t) for t in live_fb_texts[:5] if detect_speaker_entity(t)]
-    blocked_speakers = set(recent_speakers[-3:] + live_speakers[:3])
+    live_speakers = [detect_speaker_entity(t) for t in live_fb_headlines[:4] if detect_speaker_entity(t)]
+    blocked_speakers = set(recent_speakers[-2:] + live_speakers[:2])
 
     next_pool_idx = (state["pool_idx"] + 1) % len(TOPIC_POOLS)
     next_layout_idx = (state["layout_idx"] + 1) % 6
     next_palette_idx = (state["palette_idx"] + 1) % len(COLOR_PALETTES)
-    next_scene_idx = (state.get("scene_idx", -1) + 1) % len(OPEN_MOVING_VIDEO_URLS)
+    next_scene_idx = (state.get("scene_idx", -1) + 1) % 10
 
     selected_pool = TOPIC_POOLS[next_pool_idx]
 
+    # ১. পারিবারিক ইস্যু, সফলতা ও আত্মউন্নয়ন রিলস
     if selected_pool["code"] == "woman_life_reel":
         chosen_quote = next(
-            (item for item in LIFE_QUOTES_BANK if item["id"] not in posted_set and not is_duplicate_topic(item["quote"], all_past_texts)),
+            (item for item in LIFE_QUOTES_BANK if item["id"] not in posted_set),
             random.choice(LIFE_QUOTES_BANK)
         )
         await create_female_voiceover(chosen_quote["voice_script"], "voice.mp3")
         build_multi_scene_moving_reel(chosen_quote["quote"], chosen_quote["topic"], next_scene_idx, "voice.mp3", "reel.mp4")
         if post_video_to_fb(page_id, token, "reel.mp4", chosen_quote["caption"]):
             save_persistent_memory(chosen_quote["id"], "", chosen_quote["quote"], "জীবনবোধ_রিলস", next_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
-        return
+            return
 
-    if selected_pool["code"] == "osman_hadi" and "ওসমান হাদী" not in blocked_speakers:
+    # ২. শহী/দ শরীফ ওসমান হাদীর বাণী
+    if selected_pool["code"] == "osman_hadi":
         for item in OSMAN_HADI_BANK:
-            if item["id"] not in posted_set and not is_duplicate_topic(item["quote"], all_past_texts):
+            if item["id"] not in posted_set and not is_duplicate_topic(item["quote"], all_past_headlines):
                 full_hl = f"{item['quote']}: {item['speaker']}"
                 create_diverse_photo_card(full_hl, selected_pool["badge"], next_layout_idx, next_palette_idx, "card.jpg")
                 if post_photo_to_fb(page_id, token, "card.jpg", item["caption"]):
                     save_persistent_memory(item["id"], "", full_hl, "ওসমান হাদী", next_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
-                return
+                    return
 
+    # ৩. জাতীয় ও আন্তর্জাতিক রাজনীতির ফটোকার্ড
     for offset in range(len(TOPIC_POOLS)):
         try_idx = (next_pool_idx + offset) % len(TOPIC_POOLS)
         pool = TOPIC_POOLS[try_idx]
         if pool["code"] == "woman_life_reel":
             continue
-        news_item = fetch_fresh_diverse_news(pool["queries"], posted_set, all_past_texts, blocked_speakers)
+        news_item = fetch_fresh_diverse_news(pool["queries"], posted_set, all_past_headlines, blocked_speakers)
         if news_item:
             content = generate_authentic_human_post(news_item["title"], news_item["snippet"], pool["code"])
             create_diverse_photo_card(content["headline"], pool["badge"], next_layout_idx, next_palette_idx, "card.jpg")
@@ -748,7 +850,14 @@ async def main():
                     content["headline"], news_item["speaker"] or detect_speaker_entity(content["headline"]),
                     try_idx, next_layout_idx, next_palette_idx, next_scene_idx
                 )
-            return
+                return
+
+    # ৪. ১০০% গ্যারান্টিড পোস্ট ফলব্যাক (যাতে কোনো রানই পোস্ট ছাড়া খালি না যায়)
+    fallback_item = random.choice(OSMAN_HADI_BANK)
+    full_hl = f"{fallback_item['quote']}: {fallback_item['speaker']}"
+    create_diverse_photo_card(full_hl, "সমসাময়িক রাজনীতি ও দেশপ্রেম", next_layout_idx, next_palette_idx, "card.jpg")
+    if post_photo_to_fb(page_id, token, "card.jpg", fallback_item["caption"]):
+        save_persistent_memory("", "", full_hl, "ওসমান হাদী", next_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
 
 if __name__ == "__main__":
     asyncio.run(main())
