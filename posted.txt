@@ -165,3 +165,11 @@ state:pool_idx=4
 state:layout_idx=0
 state:palette_idx=2
 state:scene_idx=3
+https://news.google.com/rss/articles/CBMihgFBVV95cUxORlBCVTlHVi1kbFgwVXRQb01OS1BpeDJBR0dvREp1eGFHa0RlLW1WUFptSzY2MU44UWxPdVVIY0JMQ19jR241UFRGbU5VRUE3SmxWdFpsWGlPQ0lCNkZYdkFiVmJmY1JTaWFScWdoZ1BWVkJsMFREM2tURHV0RDBXTGQwQ2V0dw?oc=5
+title:daebcef84c151a247f2c20e8cd9620ca
+hl_text:যেকোনো হামলায় ইরানের 'ধ্বংসাত্মক' জবাবের কড়া হুঁশিয়ারি
+speaker:ইরান
+state:pool_idx=5
+state:layout_idx=1
+state:palette_idx=3
+state:scene_idx=4
