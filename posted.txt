@@ -223,3 +223,10 @@ state:pool_idx=6
 state:layout_idx=2
 state:palette_idx=2
 state:scene_idx=11
+life_v6
+hl_text:পৃথিবীতে সবকিছু আবার নতুন করে অর্জন করা গেলেও মা-বাবার ছায়া একবার হারালে আর কখনো ফিরে পাওয়া যায় না।
+speaker:জীবনবোধ_রিলস
+state:pool_idx=0
+state:layout_idx=3
+state:palette_idx=3
+state:scene_idx=12
