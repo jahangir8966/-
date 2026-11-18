@@ -1,6 +1,7 @@
 import os
 import re
 import glob
+import shutil
 import base64
 import random
 import hashlib
@@ -51,7 +52,7 @@ def is_stance_acceptable(text):
     return not any(bad in clean for bad in NEGATIVE_BLOCKLIST)
 
 def call_gemini_auto(prompt):
-    """নির্দিষ্ট মডেলের নামের ওপর নির্ভর না করে গুগলের সার্ভার থেকে চালু থাকা লেটেস্ট মডেল স্বয়ংক্রিয়ভাবে খুঁজে ব্যবহার করবে"""
+    """গুগলের সার্ভার থেকে চালু থাকা লেটেস্ট মডেল স্বয়ংক্রিয়ভাবে খুঁজে ব্যবহার করবে"""
     if not GEMINI_API_KEY:
         return ""
     try:
@@ -88,7 +89,6 @@ def call_gemini_auto(prompt):
     return ""
 
 def call_free_ai_fallback(prompt):
-    """জেমিনি কী না থাকলে বা কাজ না করলে ৩টি ভিন্ন ফ্রি এআই সার্ভার থেকে উত্তর আনা"""
     for model_name in ["openai", "mistral", "llama"]:
         try:
             r = requests.post(
@@ -121,17 +121,10 @@ def call_free_ai_fallback(prompt):
         pass
     return ""
 
-UNBLOCKED_WALKING_VIDEOS = [
-    "https://cdn.pixabay.com/video/2023/10/15/185094-874643413_large.mp4",
-    "https://cdn.pixabay.com/video/2022/11/06/137928-767861047_large.mp4",
-    "https://cdn.pixabay.com/video/2023/04/23/160166-820389100_large.mp4",
-    "https://cdn.pixabay.com/video/2021/08/18/85474-589149059_large.mp4"
-]
-
-BD_WALKING_SCENE_PROMPTS = [
-    "Photorealistic vertical 9:16 full body shot of a 21 year old Bangladeshi Muslim woman in modest salwar kameez and hijab walking along a green lakeside path in Dhaka at golden hour, candid motion, DSLR",
-    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi Muslim woman in pastel kurti and hijab walking through a green tea garden in Sylhet in morning light, natural motion, 8k DSLR",
-    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi Muslim woman in modest outfit walking down a quiet university campus walkway in Bangladesh holding books, sunlit trees, DSLR"
+BD_SINGLE_AVATAR_PROMPTS = [
+    "Photorealistic front-facing portrait of a graceful 21 year old Bangladeshi Muslim woman in modest salwar kameez and hijab looking directly at camera, Dhaka park background, 85mm DSLR",
+    "Photorealistic front-facing portrait of a 21 year old Bangladeshi Muslim woman in pastel kurti and hijab sitting in a cafe looking directly at camera, warm lighting, 8k DSLR",
+    "Photorealistic front-facing portrait of a 21 year old Bangladeshi Muslim woman in modest outfit standing by a river looking directly at camera, sunset light, DSLR"
 ]
 
 LIFE_QUOTES_BANK = [
@@ -514,7 +507,7 @@ def generate_fresh_life_script(past_headlines):
 নিয়মাবলী:
 1. [TOPIC]: ২ থেকে ৩ শব্দের বিষয়।
 2. [QUOTE]: ভিডিওর স্ক্রিনে দেখানোর জন্য ১২ থেকে ১৮ শব্দের একটি বাস্তবসম্মত উক্তি।
-3. [VOICE]: ৩০ সেকেন্ডের ভয়েসওভারের জন্য ৬৫ থেকে ৮০ শব্দের স্বাভাবিক বাংলা স্ক্রিপ্ট ('আসসালামু আলাইকুম' দিয়ে শুরু করবে)।
+3. [VOICE]: ২০ থেকে ২৫ সেকেন্ডের ভয়েসওভারের জন্য ৫০ থেকে ৬৫ শব্দের স্বাভাবিক বাংলা স্ক্রিপ্ট ('আসসালামু আলাইকুম' দিয়ে শুরু করবে)।
 4. [CAPTION]: ফেসবুক রিলসের ক্যাপশনের জন্য ৩ বাক্যের একটি প্রাসঙ্গিক লেখা (QUOTE লাইনটি ক্যাপশনে হুবহু রিপিট করবে না)।
 
 ঠিক এই ফরম্যাটে উত্তর দাও:
@@ -542,7 +535,7 @@ def generate_fresh_life_script(past_headlines):
         voice = v_m.group(1).strip() if v_m else ""
         caption = c_m.group(1).strip() if c_m else ""
 
-        if quote and len(voice) > 40:
+        if quote and len(voice) > 35:
             uid = f"life_ai_{hashlib.md5(quote.encode('utf-8')).hexdigest()[:8]}"
             return {"id": uid, "topic": topic, "quote": quote, "voice_script": voice, "caption": caption or quote}
     return None
@@ -665,25 +658,25 @@ def create_diverse_photo_card(headline, badge_text, layout_idx, palette_idx, out
 def create_transparent_quote_overlay(quote_text, topic_badge, overlay_path="overlay.png"):
     overlay = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
-    for y in range(1140, 1920):
-        alpha = int(min(220, ((y - 1140) / 780.0) * 230))
+    for y in range(1180, 1920):
+        alpha = int(min(215, ((y - 1180) / 740.0) * 225))
         draw.line([(0, y), (1080, y)], fill=(8, 12, 22, alpha))
 
-    q_font = load_font(48)
+    q_font = load_font(46)
     lines = wrap_text_by_pixel_width(draw, f"“{quote_text}”", q_font, 860)
-    line_h = 68
+    line_h = 66
     total_h = len(lines) * line_h
-    box_top = 1480 - (total_h // 2) - 50
-    box_bottom = 1480 + (total_h // 2) + 42
-    draw.rounded_rectangle([55, box_top, 1025, box_bottom], radius=24, fill=(12, 18, 32, 185), outline=(255, 215, 0, 230), width=3)
+    box_top = 1500 - (total_h // 2) - 48
+    box_bottom = 1500 + (total_h // 2) + 40
+    draw.rounded_rectangle([55, box_top, 1025, box_bottom], radius=24, fill=(12, 18, 32, 180), outline=(255, 215, 0, 230), width=3)
 
-    b_font = load_font(27)
+    b_font = load_font(26)
     b_box = draw.textbbox((0, 0), topic_badge, font=b_font)
-    bw = (b_box[2] - b_box[0]) + 68
-    draw.rounded_rectangle([540 - bw // 2, box_top - 28, 540 + bw // 2, box_top + 26], radius=27, fill=(255, 215, 0, 255))
-    draw.text(((1080 - (b_box[2] - b_box[0])) / 2, box_top - 20), topic_badge, font=b_font, fill=(10, 12, 18, 255))
+    bw = (b_box[2] - b_box[0]) + 64
+    draw.rounded_rectangle([540 - bw // 2, box_top - 27, 540 + bw // 2, box_top + 25], radius=26, fill=(255, 215, 0, 255))
+    draw.text(((1080 - (b_box[2] - b_box[0])) / 2, box_top - 19), topic_badge, font=b_font, fill=(10, 12, 18, 255))
 
-    y_text = 1480 - (total_h // 2)
+    y_text = 1500 - (total_h // 2)
     for i, line in enumerate(lines):
         bbox = draw.textbbox((0, 0), line, font=q_font)
         x_text = (1080 - (bbox[2] - bbox[0])) / 2
@@ -696,7 +689,7 @@ def create_transparent_quote_overlay(quote_text, topic_badge, overlay_path="over
     overlay.save(overlay_path)
 
 async def create_female_voiceover(script_text, audio_path="voice.mp3"):
-    """গুগলের চালু থাকা যেকোনো TTS মডেল অটো-ডিটেক্ট করে ভয়েস তৈরি করবে, না থাকলে স্টুডিও নিউরাল ভয়েস ব্যবহার করবে"""
+    """Google Vids-এর ন্যাচারাল বাংলা নারী কণ্ঠ অথবা স্টুডিও নিউরাল ভয়েস তৈরি"""
     clean_speech = script_text.replace("/", "")
 
     if GEMINI_API_KEY:
@@ -728,7 +721,7 @@ async def create_female_voiceover(script_text, audio_path="voice.mp3"):
                     subprocess.run([
                         "ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1",
                         "-i", "raw_google_vids.pcm",
-                        "-af", "adelay=200|200,apad=pad_dur=0.8",
+                        "-af", "adelay=150|150,apad=pad_dur=0.5",
                         "-c:a", "libmp3lame", "-b:a", "192k", audio_path
                     ], check=True)
                     if os.path.exists(audio_path) and os.path.getsize(audio_path) > 10000:
@@ -741,14 +734,14 @@ async def create_female_voiceover(script_text, audio_path="voice.mp3"):
     await communicate.save(raw_tts)
     subprocess.run([
         "ffmpeg", "-y", "-i", raw_tts,
-        "-af", "equalizer=f=250:width_type=h:width=100:g=3,acompressor=threshold=-18dB:ratio=2.5:attack=15:release=200,apad=pad_dur=0.6",
+        "-af", "equalizer=f=250:width_type=h:width=100:g=3,acompressor=threshold=-18dB:ratio=2.5:attack=15:release=200,apad=pad_dur=0.5",
         "-c:a", "libmp3lame", "-b:a", "192k", audio_path
     ], check=True)
 
 def get_user_uploaded_clips():
-    """মূল ফোল্ডার (Root) এবং clips ফোল্ডার—উভয় জায়গা থেকেই আপনার আপলোড করা ভিডিও ফাইলগুলো খুঁজে বের করবে"""
+    """মূল ফোল্ডার এবং clips ফোল্ডার থেকে আপনার আপলোড করা ভিডিওগুলোর তালিকা"""
     all_mp4 = glob.glob("clips/*.mp4") + glob.glob("*.mp4")
-    excluded_prefixes = ("reel", "merged_", "norm_", "cdn_", "walk_", "raw_", "lipsync_", "pexels_", "gen_")
+    excluded_prefixes = ("reel", "merged_", "norm_", "cdn_", "walk_", "raw_", "lipsync_", "pexels_", "gen_", "pingpong_", "looped_")
     valid_clips = []
     seen = set()
     for f in sorted(all_mp4):
@@ -758,82 +751,111 @@ def get_user_uploaded_clips():
             seen.add(bname)
     return valid_clips
 
-def get_or_generate_moving_clips(scene_idx, count=3):
+def get_audio_duration(audio_path):
+    try:
+        out = subprocess.check_output([
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", audio_path
+        ], text=True).strip()
+        return float(out)
+    except Exception:
+        return 22.0
+
+def sync_lips_with_ai(video_or_img_path, audio_path, synced_out="lipsynced_raw.mp4"):
+    """Wav2Lip / SadTalker AI ইঞ্জিনের মাধ্যমে বাংলা অডিওর সাথে ভিডিওর নারীর ঠোঁটের নড়াচড়া মেলানো"""
+    try:
+        from gradio_client import Client, handle_file
+        lip_spaces = [
+            "camenduru/Wav2Lip",
+            "subhash25rawat/Wav2Lip",
+            "Nekochu/Wav2Lip",
+            "vinthony/SadTalker",
+            "fffiloni/SadTalker-Video-Lip-Sync"
+        ]
+        for sp in lip_spaces:
+            try:
+                print(f"AI Lip-Sync চেষ্টা চলছে ({sp})...")
+                client = Client(sp)
+                res = client.predict(handle_file(video_or_img_path), handle_file(audio_path), fn_index=0)
+                vid_res = res[0] if isinstance(res, (list, tuple)) else res
+                if isinstance(vid_res, dict) and "video" in vid_res:
+                    vid_res = vid_res["video"]
+                if vid_res and os.path.exists(str(vid_res)) and os.path.getsize(str(vid_res)) > 30000:
+                    shutil.copy(str(vid_res), synced_out)
+                    print(f"ঠোঁটের সাথে ভয়েস সফলভাবে লিপ-সিঙ্ক হয়েছে ({sp})!")
+                    return synced_out
+            except Exception as e:
+                print(f"{sp} লিপ-সিঙ্ক স্পেস ব্যস্ত:", e)
+    except Exception as e:
+        print("Gradio Lip-Sync মডিউল লোড স্কিপ:", e)
+    return None
+
+def build_single_scene_lipsync_reel(quote_text, topic_badge, scene_idx, audio_path="voice.mp3", output_video="reel.mp4"):
+    """৩টি ভিন্ন ভিডিও জোড়া না লাগিয়ে শুধুমাত্র ১টি ভিডিও ক্লিপ নিয়ে ঠোঁটের সাথে কথা মিলিয়ে রিলস তৈরি"""
+    create_transparent_quote_overlay(quote_text, topic_badge, "overlay.png")
+    audio_dur = get_audio_duration(audio_path)
     local_clips = get_user_uploaded_clips()
+
+    base_video = "single_base.mp4"
+
     if local_clips:
-        print(f"আপনার আপলোড করা {len(local_clips)}টি ভিডিও ক্লিপ পাওয়া গেছে!")
-        return [local_clips[(scene_idx + i) % len(local_clips)] for i in range(min(count, len(local_clips)))]
+        # শুধুমাত্র ১টি ভিডিও ক্লিপ বেছে নেওয়া (যাতে এক ভিডিওতে ৩ জন ভিন্ন নারী না আসে)
+        chosen_clip = local_clips[scene_idx % len(local_clips)]
+        print(f"নির্বাচিত সিঙ্গেল ভিডিও ক্লিপ: {chosen_clip}")
 
-    clips = []
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0"}
-    for i in range(count):
-        url = UNBLOCKED_WALKING_VIDEOS[(scene_idx + i) % len(UNBLOCKED_WALKING_VIDEOS)]
-        vp = f"cdn_walk_{i}.mp4"
-        try:
-            r = requests.get(url, headers=headers, timeout=30)
-            if r.status_code == 200 and len(r.content) > 80000:
-                with open(vp, "wb") as f:
-                    f.write(r.content)
-                clips.append(vp)
-        except Exception:
-            pass
+        # ভিডিওটি যেন ভয়েস চলাকালীন হঠাৎ জার্ক না করে সেজন্য ফরোয়ার্ড-রিভার্স (Ping-Pong) স্মুথ লুপ তৈরি
+        subprocess.run([
+            "ffmpeg", "-y", "-i", chosen_clip,
+            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25",
+            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "clean_single.mp4"
+        ], check=True)
 
-    if len(clips) >= 2:
-        return clips
+        subprocess.run([
+            "ffmpeg", "-y", "-i", "clean_single.mp4",
+            "-filter_complex", "[0:v]reverse[r];[0:v][r]concat=n=2:v=1:a=0[v]",
+            "-map", "[v]", "-c:v", "libx264", "-pix_fmt", "yuv420p", "pingpong_unit.mp4"
+        ], check=True)
 
-    motion_filters = [
-        "scale=1280:2275,crop=1080:1920:'(in_w-out_w)*(t/8)':'(in_h-out_h)/2',fps=25",
-        "scale=1280:2275,crop=1080:1920:'(in_w-out_w)*(1-t/8)':'(in_h-out_h)*(t/8)',fps=25",
-        "scale=1080:1920,zoompan=z='min(zoom+0.0008,1.20)':d=200:x='iw/2-(iw/zoom/2)':y='ih/3-(ih/zoom/3)':s=1080x1920:fps=25"
-    ]
-    for i in range(3):
-        p = BD_WALKING_SCENE_PROMPTS[(scene_idx + i) % len(BD_WALKING_SCENE_PROMPTS)]
+        subprocess.run([
+            "ffmpeg", "-y", "-stream_loop", "-1", "-i", "pingpong_unit.mp4",
+            "-t", str(audio_dur + 0.5),
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", base_video
+        ], check=True)
+    else:
+        # লোকাল ক্লিপ না থাকলে ১টি ফ্রন্ট-ফেসিং পোর্ট্রেট তৈরি করা
+        p = BD_SINGLE_AVATAR_PROMPTS[scene_idx % len(BD_SINGLE_AVATAR_PROMPTS)]
         u = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(p)}?width=1080&height=1920&seed={random.randint(1000,999999)}&nologo=true&model=flux"
-        ip, cp = f"walk_img_{i}.jpg", f"walk_gen_{i}.mp4"
-        ok = False
+        ip = "single_avatar.jpg"
         try:
             r = requests.get(u, timeout=35)
             if r.status_code == 200 and len(r.content) > 25000:
                 with open(ip, "wb") as f:
                     f.write(r.content)
-                ok = True
+            else:
+                Image.new("RGB", (1080, 1920), COLOR_PALETTES[0]["bg1"]).save(ip)
         except Exception:
-            pass
-        if not ok:
-            Image.new("RGB", (1080, 1920), COLOR_PALETTES[i]["bg1"]).save(ip)
+            Image.new("RGB", (1080, 1920), COLOR_PALETTES[0]["bg1"]).save(ip)
+
         subprocess.run([
-            "ffmpeg", "-y", "-loop", "1", "-i", ip, "-t", "8",
-            "-vf", motion_filters[i % 3], "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", cp
+            "ffmpeg", "-y", "-loop", "1", "-i", ip, "-t", str(audio_dur + 0.5),
+            "-vf", "scale=1080:1920,zoompan=z='min(zoom+0.0004,1.10)':d=750:x='iw/2-(iw/zoom/2)':y='ih/3-(ih/zoom/3)':s=1080x1920:fps=25",
+            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", base_video
         ], check=True)
-        clips.append(cp)
-    return clips
 
-def build_multi_scene_moving_reel(quote_text, topic_badge, scene_idx, audio_path="voice.mp3", output_video="reel.mp4"):
-    """আপলোড করা ভিডিওগুলোর আগের ভয়েস মুছে (-an) নতুন ভয়েস ও উক্তি বসিয়ে রিলস তৈরি"""
-    create_transparent_quote_overlay(quote_text, topic_badge, "overlay.png")
-    clips = get_or_generate_moving_clips(scene_idx, count=3)
+    # AI Lip-Sync ইঞ্জিন দিয়ে বাংলা ডায়লগের সাথে ভিডিওর নারীর ঠোঁট মেলানো
+    synced_vid = sync_lips_with_ai(base_video, audio_path, "lipsynced_raw.mp4")
+    final_visual_source = synced_vid if (synced_vid and os.path.exists(synced_vid)) else base_video
 
-    norm_clips = []
-    for idx, c_path in enumerate(clips):
-        out_c = f"norm_{idx}.mp4"
-        subprocess.run([
-            "ffmpeg", "-y", "-stream_loop", "-1", "-i", c_path, "-t", "9",
-            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25",
-            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", out_c
-        ], check=True)
-        norm_clips.append(out_c)
-
-    with open("concat_list.txt", "w", encoding="utf-8") as f:
-        for _ in range(3):
-            for nc in norm_clips:
-                f.write(f"file '{nc}'\n")
-
-    subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "concat_list.txt", "-c", "copy", "merged_moving.mp4"], check=True)
+    # নিচে উক্তি ও ফুটার ওভারলে বসিয়ে ফাইনাল রিলস রেন্ডার
     subprocess.run([
-        "ffmpeg", "-y", "-i", "merged_moving.mp4", "-i", "overlay.png", "-i", audio_path,
-        "-filter_complex", "[0:v][1:v]overlay=0:0[outv]",
+        "ffmpeg", "-y",
+        "-i", final_visual_source,
+        "-i", "overlay.png",
+        "-i", audio_path,
+        "-filter_complex", "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25[bg];[bg][1:v]overlay=0:0[outv]",
         "-map", "[outv]", "-map", "2:a:0",
-        "-c:v", "libx264", "-c:a", "aac", "-b:a", "192k", "-pix_fmt", "yuv420p", "-shortest", output_video
+        "-c:v", "libx264", "-c:a", "aac", "-b:a", "192k",
+        "-pix_fmt", "yuv420p", "-shortest", output_video
     ], check=True)
 
 def post_photo_to_fb(page_id, token, image_path, caption):
@@ -864,7 +886,7 @@ async def main():
     next_pool_idx = (state["pool_idx"] + 1) % len(TOPIC_POOLS)
     next_layout_idx = (state["layout_idx"] + 1) % 6
     next_palette_idx = (state["palette_idx"] + 1) % len(COLOR_PALETTES)
-    next_scene_idx = (state.get("scene_idx", -1) + 1) % 20
+    next_scene_idx = (state.get("scene_idx", -1) + 1) % 50
 
     selected_pool = TOPIC_POOLS[next_pool_idx]
 
@@ -877,7 +899,7 @@ async def main():
             chosen_quote = generate_fresh_life_script(all_past_headlines) or random.choice(LIFE_QUOTES_BANK)
 
         await create_female_voiceover(chosen_quote["voice_script"], "voice.mp3")
-        build_multi_scene_moving_reel(chosen_quote["quote"], chosen_quote["topic"], next_scene_idx, "voice.mp3", "reel.mp4")
+        build_single_scene_lipsync_reel(chosen_quote["quote"], chosen_quote["topic"], next_scene_idx, "voice.mp3", "reel.mp4")
         if post_video_to_fb(page_id, token, "reel.mp4", chosen_quote["caption"]):
             save_persistent_memory(chosen_quote["id"], "", chosen_quote["quote"], "জীবনবোধ_রিলস", next_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
             return
