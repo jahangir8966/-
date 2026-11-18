@@ -180,3 +180,10 @@ state:pool_idx=6
 state:layout_idx=2
 state:palette_idx=4
 state:scene_idx=5
+life_v1
+hl_text:পকেট ভর্তি টাকা থাকলে পুরো দুনিয়া চেনে, আর পকেট খালি হলে নিজের মানুষগুলোও অচেনা হয়ে যায়।
+speaker:জীবনবোধ_রিলস
+state:pool_idx=0
+state:layout_idx=3
+state:palette_idx=5
+state:scene_idx=6
