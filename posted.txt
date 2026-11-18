@@ -173,3 +173,10 @@ state:pool_idx=5
 state:layout_idx=1
 state:palette_idx=3
 state:scene_idx=4
+https://news.google.com/rss/articles/CBMiaEFVX3lxTFBBZWhoQmRjMjJ6OEpYckZDX2xVcXRBbXE2c05iX1R1VkV5d0hJS3U1TTdyUTRGTUVMTkVmd3dzaFFJZ0xpVVIxLTUtTVB3SEh5SG9PclhSVHlzYkZZRWpVYVlwc1g0a05w?oc=5
+title:8c13e542f2a84d0b32a7a029568ccea5
+hl_text:স্বরাষ্ট্র, গোয়েন্দা, প্রশাসনের ভূমিকা প্রশ্নবিদ্ধ: সরকারকে কাঠগড়ায় দাঁড় করালেন মিয়া পরওয়ার
+state:pool_idx=6
+state:layout_idx=2
+state:palette_idx=4
+state:scene_idx=5
