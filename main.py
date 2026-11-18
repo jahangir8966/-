@@ -1,7 +1,7 @@
 import os
 import re
 import glob
-import shutil
+import base64
 import random
 import hashlib
 import asyncio
@@ -50,29 +50,91 @@ def is_stance_acceptable(text):
     clean = (text or "").replace("/", "")
     return not any(bad in clean for bad in NEGATIVE_BLOCKLIST)
 
-# গিটহাব সার্ভার থেকে ব্লক হয় না এমন ওপেন CDN চলমান ভিডিও লিংক (Wikimedia / Archive / GitHub Raw)
+def call_gemini_auto(prompt):
+    """নির্দিষ্ট মডেলের নামের ওপর নির্ভর না করে গুগলের সার্ভার থেকে চালু থাকা লেটেস্ট মডেল স্বয়ংক্রিয়ভাবে খুঁজে ব্যবহার করবে"""
+    if not GEMINI_API_KEY:
+        return ""
+    try:
+        list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
+        r_list = requests.get(list_url, timeout=15)
+        active_models = []
+        if r_list.status_code == 200:
+            for m in r_list.json().get("models", []):
+                name = m.get("name", "")
+                methods = m.get("supportedGenerationMethods", [])
+                if "generateContent" in methods and "gemini" in name.lower():
+                    if not any(skip in name.lower() for skip in ("tts", "image", "vision", "embedding", "aqa")):
+                        active_models.append(name)
+
+        if not active_models:
+            active_models = [
+                "models/gemini-flash-latest",
+                "models/gemini-2.0-flash",
+                "models/gemini-pro-latest",
+                "models/gemini-1.5-flash-latest"
+            ]
+        else:
+            active_models.sort(key=lambda x: (0 if "flash" in x.lower() else 1))
+
+        for model_path in active_models[:4]:
+            url = f"https://generativelanguage.googleapis.com/v1beta/{model_path}:generateContent?key={GEMINI_API_KEY}"
+            r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=30)
+            if r.status_code == 200:
+                candidates = r.json().get("candidates", [])
+                if candidates:
+                    print(f"ব্যবহৃত জেমিনি মডেল: {model_path}")
+                    return candidates[0]["content"]["parts"][0]["text"]
+    except Exception as e:
+        print("Gemini Auto-Model চেক ব্যর্থ:", e)
+    return ""
+
+def call_free_ai_fallback(prompt):
+    """জেমিনি কী না থাকলে বা কাজ না করলে ৩টি ভিন্ন ফ্রি এআই সার্ভার থেকে উত্তর আনা"""
+    for model_name in ["openai", "mistral", "llama"]:
+        try:
+            r = requests.post(
+                "https://text.pollinations.ai/openai",
+                json={
+                    "model": model_name,
+                    "messages": [
+                        {"role": "system", "content": "You are an authentic Bangladeshi journalist and writer. Write natural, engaging Bengali."},
+                        {"role": "user", "content": prompt}
+                    ]
+                },
+                timeout=35
+            )
+            if r.status_code == 200:
+                res_json = r.json()
+                if "choices" in res_json and res_json["choices"]:
+                    return res_json["choices"][0]["message"]["content"]
+        except Exception:
+            pass
+
+    try:
+        r = requests.post(
+            "https://text.pollinations.ai/",
+            json={"messages": [{"role": "user", "content": prompt}]},
+            timeout=30
+        )
+        if r.status_code == 200 and len(r.text) > 40:
+            return r.text
+    except Exception:
+        pass
+    return ""
+
 UNBLOCKED_WALKING_VIDEOS = [
-    "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/ Woman_walking_in_park.webm/Woman_walking_in_park.webm.720p.vp9.webm",
     "https://cdn.pixabay.com/video/2023/10/15/185094-874643413_large.mp4",
     "https://cdn.pixabay.com/video/2022/11/06/137928-767861047_large.mp4",
     "https://cdn.pixabay.com/video/2023/04/23/160166-820389100_large.mp4",
     "https://cdn.pixabay.com/video/2021/08/18/85474-589149059_large.mp4"
 ]
 
-# ঠোঁট নাড়ানোর (Lip-Sync) জন্য ২১ বছরের বাংলাদেশি তরুণীর ফ্রন্ট-ফেসিং পোর্ট্রেট ও হাঁটার দৃশ্য
-BD_TALKING_AVATAR_PROMPTS = [
-    "Photorealistic front-facing portrait of a graceful 21 year old Bangladeshi woman in modest salwar kameez looking directly at camera with a calm natural expression, outdoor Dhaka park background, 85mm DSLR, clear face for lip sync",
-    "Photorealistic front-facing portrait of a beautiful 21 year old Bangladeshi woman in pastel kurti sitting in a Dhaka cafe looking directly at camera, warm lighting, natural face, 8k DSLR",
-    "Photorealistic front-facing portrait of a 21 year old Bangladeshi woman in modest cotton saree standing on a riverbank in Bangladesh looking directly at camera, soft sunset light, DSLR"
-]
-
 BD_WALKING_SCENE_PROMPTS = [
-    "Photorealistic vertical 9:16 full body shot of a 21 year old Bangladeshi woman in modest salwar kameez walking along a green lakeside path in Dhaka at golden hour, candid motion, DSLR",
-    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman walking through a green tea garden in Sylhet in morning light, natural motion, 8k DSLR",
-    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi woman walking down a quiet university campus walkway in Bangladesh holding books, sunlit trees, DSLR"
+    "Photorealistic vertical 9:16 full body shot of a 21 year old Bangladeshi Muslim woman in modest salwar kameez and hijab walking along a green lakeside path in Dhaka at golden hour, candid motion, DSLR",
+    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi Muslim woman in pastel kurti and hijab walking through a green tea garden in Sylhet in morning light, natural motion, 8k DSLR",
+    "Photorealistic vertical 9:16 shot of a 21 year old Bangladeshi Muslim woman in modest outfit walking down a quiet university campus walkway in Bangladesh holding books, sunlit trees, DSLR"
 ]
 
-# পারিবারিক ইস্যু, সফলতা ও আত্মউন্নয়ন নিয়ে সমৃদ্ধ উক্তি ও ভয়েস স্ক্রিপ্ট ভাণ্ডার
 LIFE_QUOTES_BANK = [
     {
         "id": "life_v1",
@@ -115,24 +177,9 @@ LIFE_QUOTES_BANK = [
         "quote": "পৃথিবীতে সবকিছু আবার নতুন করে অর্জন করা গেলেও মা-বাবার ছায়া একবার হারালে আর কখনো ফিরে পাওয়া যায় না।",
         "voice_script": "আসসালামু আলাইকুম। জীবন ও জীবিকার ব্যস্ততায় আমরা প্রায়ই ভুলে যাই যে আমাদের আজকের অবস্থানের পেছনে সবচেয়ে বড় অবদান আমাদের মা-বাবার। আমাদের বয়স বাড়ার সাথে সাথে তাঁদের বয়সও কিন্তু ফুরিয়ে আসছে। তাই শত ব্যস্ততার মাঝেও মা-বাবার সেবা করুন।",
         "caption": "পৃথিবীর সবচেয়ে নিঃস্বার্থ ভালোবাসার নাম মা-বাবা। তাঁরা বেঁচে থাকতেই তাঁদের কদর করুন, কারণ মা-বাবার সন্তুষ্টি ও দোয়াই জীবনের সবচেয়ে বড় বরকত।"
-    },
-    {
-        "id": "life_v7",
-        "topic": "মানসিক প্রশান্তি",
-        "quote": "সব তর্কে জিততে নেই, কিছু মানুষের ভুল ভাঙানোর চেয়ে নীরব থেকে নিজের মানসিক শান্তি বাঁচানো অনেক ভালো।",
-        "voice_script": "আসসালামু আলাইকুম। বয়স ও অভিজ্ঞতা বাড়ার সাথে সাথে আপনি বুঝতে পারবেন, পৃথিবীর সব তর্কে জেতার প্রয়োজন নেই। যারা আপনাকে ভুল বোঝার জন্য আগে থেকেই মনস্থির করে রেখেছে, তাদের হাজারটা যুক্তি দিয়েও বোঝানো যাবে না। তাই মৃদু হেসে নিজের মানসিক শান্তিকে গুরুত্ব দিন।",
-        "caption": "নীরবতা সবসময় দুর্বলতা নয়, অনেক সময় এটি সবচেয়ে বড় পরিণতবোধের পরিচয়। নিজের মানসিক শান্তি নষ্ট করে অযথা তর্কে জড়াবেন না।"
-    },
-    {
-        "id": "life_v8",
-        "topic": "আত্মউন্নয়ন ও লক্ষ্য",
-        "quote": "অন্যের সাজানো জীবন দেখে হতাশ হবেন না, আপনার প্রতিযোগিতা হোক গতকালের আপনার সাথে।",
-        "voice_script": "আসসালামু আলাইকুম। সোশ্যাল মিডিয়ায় অন্যের চাকচিক্যময় জীবন দেখে নিজের জীবনকে কখনো ছোট মনে করবেন না। প্রতিটি মানুষের জীবনযাত্রা ও সময়ের ঘড়ি আলাদা। অন্যের সাথে পাল্লা না দিয়ে প্রতিদিন নিজেকে গতকালের চেয়ে একটু হলেও উন্নত করার চেষ্টা করুন।",
-        "caption": "প্রতিদিন একটু একটু করে নিজেকে গড়ে তুলুন। অন্যের সাথে তুলনা কেবল হতাশা বাড়ায়, আর নিজের ওপর মনোযোগ দিলে আসে কাঙ্ক্ষিত সফলতা।"
     }
 ]
 
-# শহী/দ শরীফ ওসমান হাদীর প্রামাণ্য বক্তব্যের বর্ধিত ভাণ্ডার
 OSMAN_HADI_BANK = [
     {
         "id": "hadi_q1",
@@ -163,18 +210,6 @@ OSMAN_HADI_BANK = [
         "quote": "যতক্ষণ পর্যন্ত বুকে বা মাথায় গু/লি না লাগবে ততক্ষণ আমরা অতিরিক্ত নিরাপত্তা নেব না, তবে বিচার যেন নিশ্চিত করা হয়।",
         "speaker": "শহী/দ শরীফ ওসমান হাদী",
         "caption": "শাহাদাতের মাত্র কিছুদিন আগে দেওয়া শহী/দ শরীফ ওসমান হাদীর এই বক্তব্যটি আজও যেকোনো মানুষের চোখ ভিজিয়ে দেয়। নিজের নিরাপত্তার চেয়েও দেশের মানুষের মুক্তি ও ন্যায়বিচারকে তিনি সবার ওপরে স্থান দিয়েছিলেন।"
-    },
-    {
-        "id": "hadi_q6",
-        "quote": "প্রতীক দেখে নয়, যোগ্য ও সৎ মানুষ দেখে নেতা নির্বাচন করবেন। একজন ভালো মানুষ নির্বাচিত হলে পুরো সমাজ নিরাপদ থাকে।",
-        "speaker": "শহী/দ শরীফ ওসমান হাদী",
-        "caption": "অন্ধ দলীয় আনুগত্যের বাইরে এসে সৎ ও দেশপ্রেমিক নেতৃত্ব বেছে নেওয়ার জন্য সাধারণ মানুষকে সবসময় এভাবেই সচেতন করতেন শহী/দ শরীফ ওসমান হাদী।"
-    },
-    {
-        "id": "hadi_q7",
-        "quote": "দাসত্বই যে জমিনের নিশ্চল নিয়তি, ইনসাফ ও সার্বভৌমত্বের জন্য লড়াই-ই সেখানে সর্বোত্তম ইবাদত।",
-        "speaker": "শহী/দ শরীফ ওসমান হাদী",
-        "caption": "বিদেশি আধিপত্যবাদের বিরুদ্ধে দাঁড়িয়ে বাংলাদেশের স্বাধীনতা ও সার্বভৌমত্ব রক্ষায় শহী/দ শরীফ ওসমান হাদীর এই বাণী তরুণ সমাজকে চিরকাল পথ দেখাবে।"
     }
 ]
 
@@ -201,7 +236,6 @@ def detect_speaker_entity(text):
             return sp
     return ""
 
-# সাধারণ রাজনৈতিক শব্দগুলো স্টপওয়ার্ডে রাখা হয়েছে যাতে নতুন খবর ভুলবশত ডুপ্লিকেট হিসেবে বাদ না পড়ে
 BN_STOPWORDS = {
     "ও", "এবং", "বা", "কিন্তু", "থেকে", "করে", "করা", "করার", "হয়", "হয়েছে", "হয়েছে",
     "হবে", "না", "নিয়ে", "নিয়ে", "জন্য", "সাথে", "সঙ্গে", "বলেছেন", "বললেন", "কোনো",
@@ -219,7 +253,6 @@ def normalize_bn_word(w):
 def extract_significant_words(text):
     if not text:
         return set()
-    # শুধুমাত্র প্রথম ১৫টি শব্দ নেওয়া হচ্ছে যাতে পুরো ক্যাপশনের সাথে তুলনা হয়ে নতুন খবর ব্লক না হয়
     short_text = " ".join(text.replace("/", "").split()[:15])
     words = re.findall(r'[\u0980-\u09FF]+', short_text)
     return {normalize_bn_word(w) for w in words if len(w) > 2 and w not in BN_STOPWORDS}
@@ -316,9 +349,7 @@ def fetch_live_fb_history(page_id, token):
             r = requests.get(url, params={"fields": fld, "limit": 15, "access_token": token}, timeout=20).json()
             for item in r.get("data", []):
                 if fld in item and item[fld]:
-                    # শুধুমাত্র প্রথম লাইনটি নেওয়া হচ্ছে যাতে পুরো প্যারাগ্রাফের কারণে নতুন খবর ব্লক না হয়
-                    first_line = item[fld].splitlines()[0].strip()
-                    texts.append(first_line)
+                    texts.append(item[fld].splitlines()[0].strip())
         except Exception:
             pass
     return texts
@@ -440,30 +471,9 @@ def generate_authentic_human_post(title, snippet, pool_code):
 [CAPTION]
 এখানে ক্যাপশন
 """
-    raw_response = ""
-    if GEMINI_API_KEY:
-        try:
-            g_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
-            r = requests.post(g_url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=30)
-            if r.status_code == 200:
-                raw_response = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-        except Exception:
-            pass
-
+    raw_response = call_gemini_auto(prompt)
     if "[CAPTION]" not in raw_response:
-        for mod in ["openai", "mistral"]:
-            try:
-                r = requests.post(
-                    "https://text.pollinations.ai/openai",
-                    json={"model": mod, "messages": [{"role": "user", "content": prompt}]},
-                    timeout=35
-                )
-                if r.status_code == 200:
-                    raw_response = r.json()["choices"][0]["message"]["content"]
-                    if "[CAPTION]" in raw_response:
-                        break
-            except Exception:
-                pass
+        raw_response = call_free_ai_fallback(prompt)
 
     if "[HEADLINE]" in raw_response and "[CAPTION]" in raw_response:
         hl_m = re.search(r'\[HEADLINE\]\s*(.*?)\s*\[CAPTION\]', raw_response, re.DOTALL)
@@ -472,13 +482,57 @@ def generate_authentic_human_post(title, snippet, pool_code):
         cap = cap_m.group(1).strip() if cap_m else ""
         if hl and len(cap) > 35 and "চলমান পরিস্থিতির প্রেক্ষাপটে" not in cap:
             if cap.startswith(hl):
-                cap = cap[len(hl):].lstrip("।., -—\n")
+                cap = cap[len(hl):].lstrip("।., -\n")
             return {"headline": hl, "caption": cap}
 
     clean_snip = snippet.strip() if snippet and len(snippet) > 25 else ""
     if clean_snip and clean_snip != title:
         return {"headline": title, "caption": clean_snip}
     return {"headline": title, "caption": f"{title}।"}
+
+def generate_fresh_life_script(past_headlines):
+    recent_samples = "\n".join(past_headlines[-8:])
+    prompt = f"""
+তুমি বাংলাদেশের একজন জনপ্রিয় লাইফ কোচ ও স্ক্রিপ্ট রাইটার। পারিবারিক বাস্তবতা, মধ্যবিত্তের সংগ্রাম, মা-বাবার গুরুত্ব, আত্মসম্মান বা সফলতা নিয়ে সম্পূর্ণ নতুন একটি রিলস কন্টেন্ট তৈরি করো।
+
+আগের পোস্ট করা বিষয়গুলো (এগুলোর পুনরাবৃত্তি করবে না):
+{recent_samples}
+
+নিয়মাবলী:
+1. [TOPIC]: ২ থেকে ৩ শব্দের বিষয়।
+2. [QUOTE]: ভিডিওর স্ক্রিনে দেখানোর জন্য ১২ থেকে ১৮ শব্দের একটি বাস্তবসম্মত উক্তি।
+3. [VOICE]: ৩০ সেকেন্ডের ভয়েসওভারের জন্য ৬৫ থেকে ৮০ শব্দের স্বাভাবিক বাংলা স্ক্রিপ্ট ('আসসালামু আলাইকুম' দিয়ে শুরু করবে)।
+4. [CAPTION]: ফেসবুক রিলসের ক্যাপশনের জন্য ৩ বাক্যের একটি প্রাসঙ্গিক লেখা (QUOTE লাইনটি ক্যাপশনে হুবহু রিপিট করবে না)।
+
+ঠিক এই ফরম্যাটে উত্তর দাও:
+[TOPIC]
+...
+[QUOTE]
+...
+[VOICE]
+...
+[CAPTION]
+...
+"""
+    raw_out = call_gemini_auto(prompt)
+    if "[VOICE]" not in raw_out:
+        raw_out = call_free_ai_fallback(prompt)
+
+    if "[QUOTE]" in raw_out and "[VOICE]" in raw_out:
+        t_m = re.search(r'\[TOPIC\]\s*(.*?)\s*\[QUOTE\]', raw_out, re.DOTALL)
+        q_m = re.search(r'\[QUOTE\]\s*(.*?)\s*\[VOICE\]', raw_out, re.DOTALL)
+        v_m = re.search(r'\[VOICE\]\s*(.*?)\s*\[CAPTION\]', raw_out, re.DOTALL)
+        c_m = re.search(r'\[CAPTION\]\s*(.*)', raw_out, re.DOTALL)
+
+        topic = t_m.group(1).strip() if t_m else "জীবনবোধ ও আত্মউন্নয়ন"
+        quote = q_m.group(1).strip().strip('“”"') if q_m else ""
+        voice = v_m.group(1).strip() if v_m else ""
+        caption = c_m.group(1).strip() if c_m else ""
+
+        if quote and len(voice) > 40:
+            uid = f"life_ai_{hashlib.md5(quote.encode('utf-8')).hexdigest()[:8]}"
+            return {"id": uid, "topic": topic, "quote": quote, "voice_script": voice, "caption": caption or quote}
+    return None
 
 def wrap_text_by_pixel_width(draw, text, font, max_pixel_width):
     words = text.split()
@@ -628,82 +682,63 @@ def create_transparent_quote_overlay(quote_text, topic_badge, overlay_path="over
     draw_compact_footer(overlay, draw, 1080, 1920, COLOR_PALETTES[0])
     overlay.save(overlay_path)
 
-def try_generate_ai_lipsync_clip(avatar_img_path, audio_path, out_lipsync_path="lipsync_talk.mp4"):
-    """HuggingFace-এর ফ্রি Lip-Sync AI (SadTalker / Wav2Lip) ব্যবহার করে অডিওর সাথে তরুণীর ঠোঁট নাড়ানোর ভিডিও তৈরি"""
-    try:
-        from gradio_client import Client, handle_file
-        spaces = [
-            "vinthony/SadTalker",
-            "camenduru/Wav2Lip",
-            "fffiloni/SadTalker-Video-Lip-Sync"
-        ]
-        for sp in spaces:
-            try:
-                client = Client(sp)
-                res = client.predict(handle_file(avatar_img_path), handle_file(audio_path), fn_index=0)
-                vid_file = res[0] if isinstance(res, (list, tuple)) else res
-                if isinstance(vid_file, dict) and "video" in vid_file:
-                    vid_file = vid_file["video"]
-                if vid_file and os.path.exists(str(vid_file)):
-                    shutil.copy(str(vid_file), out_lipsync_path)
-                    print(f"Lip-Sync ভিডিও সফলভাবে তৈরি হয়েছে ({sp})")
-                    return out_lipsync_path
-            except Exception as inner_e:
-                print(f"Lip-Sync space {sp} চেষ্টা ব্যর্থ:", inner_e)
-    except Exception as e:
-        print("Gradio Lip-Sync স্কিপ করা হলো:", e)
-    return None
+async def create_female_voiceover(script_text, audio_path="voice.mp3"):
+    """গুগলের চালু থাকা যেকোনো TTS মডেল অটো-ডিটেক্ট করে ভয়েস তৈরি করবে, না থাকলে স্টুডিও নিউরাল ভয়েস ব্যবহার করবে"""
+    clean_speech = script_text.replace("/", "")
 
-def get_or_generate_moving_clips(scene_idx, audio_path, count=3):
-    """১. clips/ ফোল্ডারের Google Vids ভিডিও, ২. Lip-Sync AI + রিয়েল ওয়াকিং ভিডিও, ৩. মাল্টি-অ্যাঙ্গেল ডায়নামিক দৃশ্য"""
+    if GEMINI_API_KEY:
+        try:
+            list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
+            r_list = requests.get(list_url, timeout=15)
+            tts_models = []
+            if r_list.status_code == 200:
+                for m in r_list.json().get("models", []):
+                    if "tts" in m.get("name", "").lower():
+                        tts_models.append(m["name"])
+            if not tts_models:
+                tts_models = ["models/gemini-2.5-flash-preview-tts", "models/gemini-2.0-flash-exp"]
+
+            for tm in tts_models[:2]:
+                tts_url = f"https://generativelanguage.googleapis.com/v1beta/{tm}:generateContent?key={GEMINI_API_KEY}"
+                payload = {
+                    "contents": [{"parts": [{"text": f"স্পষ্ট ও স্বাভাবিক বাংলাদেশি তরুণীর কণ্ঠে বলো: {clean_speech}"}]}],
+                    "generationConfig": {
+                        "responseModalities": ["AUDIO"],
+                        "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Aoede"}}}
+                    }
+                }
+                r = requests.post(tts_url, json=payload, timeout=40)
+                if r.status_code == 200:
+                    b64_audio = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
+                    with open("raw_google_vids.pcm", "wb") as f:
+                        f.write(base64.b64decode(b64_audio))
+                    subprocess.run([
+                        "ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1",
+                        "-i", "raw_google_vids.pcm",
+                        "-af", "adelay=200|200,apad=pad_dur=0.8",
+                        "-c:a", "libmp3lame", "-b:a", "192k", audio_path
+                    ], check=True)
+                    if os.path.exists(audio_path) and os.path.getsize(audio_path) > 10000:
+                        return
+        except Exception as e:
+            print("Gemini TTS চেষ্টা ব্যর্থ, স্টুডিও ভয়েস ব্যবহৃত হচ্ছে:", e)
+
+    raw_tts = "raw_edge.mp3"
+    communicate = edge_tts.Communicate(clean_speech, "bn-BD-NabanitaNeural", rate="-4%", pitch="+1Hz")
+    await communicate.save(raw_tts)
+    subprocess.run([
+        "ffmpeg", "-y", "-i", raw_tts,
+        "-af", "equalizer=f=250:width_type=h:width=100:g=3,acompressor=threshold=-18dB:ratio=2.5:attack=15:release=200,apad=pad_dur=0.6",
+        "-c:a", "libmp3lame", "-b:a", "192k", audio_path
+    ], check=True)
+
+def get_or_generate_moving_clips(scene_idx, count=3):
     clips = []
-
-    # ১. যদি ইউজার Google Vids প্রিমিয়াম থেকে clips/ ফোল্ডারে রিয়েল ভিডিও রাখেন
     local_clips = sorted(glob.glob("clips/*.mp4"))
     if local_clips:
         return [local_clips[(scene_idx + i) % len(local_clips)] for i in range(min(count, len(local_clips)))]
 
-    # ২. ২১ বছরের বাংলাদেশি তরুণীর ফ্রন্ট পোর্ট্রেট তৈরি ও Lip-Sync AI দিয়ে ঠোঁট নাড়ানোর চেষ্টা
-    avatar_prompt = BD_TALKING_AVATAR_PROMPTS[scene_idx % len(BD_TALKING_AVATAR_PROMPTS)]
-    avatar_url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(avatar_prompt)}?width=1080&height=1920&seed={random.randint(100,99999)}&nologo=true&model=flux"
-    avatar_img = "avatar_face.jpg"
-    try:
-        r = requests.get(avatar_url, timeout=35)
-        if r.status_code == 200 and len(r.content) > 25000:
-            with open(avatar_img, "wb") as f:
-                f.write(r.content)
-            ls_clip = try_generate_ai_lipsync_clip(avatar_img, audio_path, "lipsync_talk.mp4")
-            if ls_clip and os.path.exists(ls_clip):
-                clips.append(ls_clip)
-    except Exception:
-        pass
-
-    # ৩. Pexels API দেওয়া থাকলে রিয়েল ওয়াকিং ভিডিও ডাউনলোড
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0"}
-    if PEXELS_API_KEY:
-        try:
-            r = requests.get(
-                "https://api.pexels.com/videos/search",
-                params={"query": "woman walking park nature", "orientation": "portrait", "per_page": 5},
-                headers={"Authorization": PEXELS_API_KEY},
-                timeout=25
-            ).json()
-            for v in r.get("videos", []):
-                for vf in v.get("video_files", []):
-                    if vf.get("width", 0) >= 720 and vf.get("link"):
-                        vp = f"pexels_{len(clips)}.mp4"
-                        vr = requests.get(vf["link"], headers=headers, timeout=35)
-                        if vr.status_code == 200 and len(vr.content) > 90000:
-                            with open(vp, "wb") as f:
-                                f.write(vr.content)
-                            clips.append(vp)
-                            break
-                if len(clips) >= count:
-                    return clips
-        except Exception:
-            pass
-
-    # ৪. আনব্লকড CDN থেকে রিয়েল ওয়াকিং ভিডিও ডাউনলোড
     for i in range(count):
         url = UNBLOCKED_WALKING_VIDEOS[(scene_idx + i) % len(UNBLOCKED_WALKING_VIDEOS)]
         vp = f"cdn_walk_{i}.mp4"
@@ -719,7 +754,6 @@ def get_or_generate_moving_clips(scene_idx, audio_path, count=3):
     if len(clips) >= 2:
         return clips
 
-    # ৫. গ্যারান্টিড ব্যাকআপ: ৩টি ভিন্ন লোকেশনের দৃশ্য তৈরি ও মুভিং ক্যামেরা ইফেক্ট
     motion_filters = [
         "scale=1280:2275,crop=1080:1920:'(in_w-out_w)*(t/8)':'(in_h-out_h)/2',fps=25",
         "scale=1280:2275,crop=1080:1920:'(in_w-out_w)*(1-t/8)':'(in_h-out_h)*(t/8)',fps=25",
@@ -745,23 +779,17 @@ def get_or_generate_moving_clips(scene_idx, audio_path, count=3):
             "-vf", motion_filters[i % 3], "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", cp
         ], check=True)
         clips.append(cp)
-
     return clips
-
-async def create_female_voiceover(script_text, audio_path="voice.mp3"):
-    clean_speech = script_text.replace("/", "")
-    communicate = edge_tts.Communicate(clean_speech, "bn-BD-NabanitaNeural", rate="-2%", pitch="+2Hz")
-    await communicate.save(audio_path)
 
 def build_multi_scene_moving_reel(quote_text, topic_badge, scene_idx, audio_path="voice.mp3", output_video="reel.mp4"):
     create_transparent_quote_overlay(quote_text, topic_badge, "overlay.png")
-    clips = get_or_generate_moving_clips(scene_idx, audio_path, count=3)
+    clips = get_or_generate_moving_clips(scene_idx, count=3)
 
     norm_clips = []
     for idx, c_path in enumerate(clips):
         out_c = f"norm_{idx}.mp4"
         subprocess.run([
-            "ffmpeg", "-y", "-stream_loop", "-1", "-i", c_path, "-t", "8",
+            "ffmpeg", "-y", "-stream_loop", "-1", "-i", c_path, "-t", "9",
             "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25",
             "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", out_c
         ], check=True)
@@ -808,23 +836,24 @@ async def main():
     next_pool_idx = (state["pool_idx"] + 1) % len(TOPIC_POOLS)
     next_layout_idx = (state["layout_idx"] + 1) % 6
     next_palette_idx = (state["palette_idx"] + 1) % len(COLOR_PALETTES)
-    next_scene_idx = (state.get("scene_idx", -1) + 1) % 10
+    next_scene_idx = (state.get("scene_idx", -1) + 1) % 15
 
     selected_pool = TOPIC_POOLS[next_pool_idx]
 
-    # ১. পারিবারিক ইস্যু, সফলতা ও আত্মউন্নয়ন রিলস
     if selected_pool["code"] == "woman_life_reel":
         chosen_quote = next(
-            (item for item in LIFE_QUOTES_BANK if item["id"] not in posted_set),
-            random.choice(LIFE_QUOTES_BANK)
+            (item for item in LIFE_QUOTES_BANK if item["id"] not in posted_set and not is_duplicate_topic(item["quote"], all_past_headlines)),
+            None
         )
+        if not chosen_quote:
+            chosen_quote = generate_fresh_life_script(all_past_headlines) or random.choice(LIFE_QUOTES_BANK)
+
         await create_female_voiceover(chosen_quote["voice_script"], "voice.mp3")
         build_multi_scene_moving_reel(chosen_quote["quote"], chosen_quote["topic"], next_scene_idx, "voice.mp3", "reel.mp4")
         if post_video_to_fb(page_id, token, "reel.mp4", chosen_quote["caption"]):
             save_persistent_memory(chosen_quote["id"], "", chosen_quote["quote"], "জীবনবোধ_রিলস", next_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
             return
 
-    # ২. শহী/দ শরীফ ওসমান হাদীর বাণী
     if selected_pool["code"] == "osman_hadi":
         for item in OSMAN_HADI_BANK:
             if item["id"] not in posted_set and not is_duplicate_topic(item["quote"], all_past_headlines):
@@ -834,7 +863,6 @@ async def main():
                     save_persistent_memory(item["id"], "", full_hl, "ওসমান হাদী", next_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
                     return
 
-    # ৩. জাতীয় ও আন্তর্জাতিক রাজনীতির ফটোকার্ড
     for offset in range(len(TOPIC_POOLS)):
         try_idx = (next_pool_idx + offset) % len(TOPIC_POOLS)
         pool = TOPIC_POOLS[try_idx]
@@ -852,7 +880,6 @@ async def main():
                 )
                 return
 
-    # ৪. ১০০% গ্যারান্টিড পোস্ট ফলব্যাক (যাতে কোনো রানই পোস্ট ছাড়া খালি না যায়)
     fallback_item = random.choice(OSMAN_HADI_BANK)
     full_hl = f"{fallback_item['quote']}: {fallback_item['speaker']}"
     create_diverse_photo_card(full_hl, "সমসাময়িক রাজনীতি ও দেশপ্রেম", next_layout_idx, next_palette_idx, "card.jpg")
