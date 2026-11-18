@@ -194,3 +194,10 @@ state:pool_idx=2
 state:layout_idx=4
 state:palette_idx=6
 state:scene_idx=7
+life_v5
+hl_text:রক্তের সম্পর্কগুলো কখনো ইগো বা জেদের কাছে হেরে যেতে দেবেন না, কারণ দিনশেষে পরিবারই আমাদের শেষ আশ্রয়।
+speaker:জীবনবোধ_রিলস
+state:pool_idx=3
+state:layout_idx=5
+state:palette_idx=7
+state:scene_idx=8
