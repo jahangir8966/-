@@ -237,3 +237,11 @@ state:pool_idx=1
 state:layout_idx=4
 state:palette_idx=4
 state:scene_idx=13
+life_v7
+hl_text:সব তর্কে জিততে নেই, কিছু মানুষের ভুল ভাঙানোর চেয়ে নীরব থেকে নিজের মানসিক শান্তি বাঁচানো অনেক ভালো।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-19:reel
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=5
+state:scene_idx=14
