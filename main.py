@@ -8,6 +8,8 @@ import hashlib
 import asyncio
 import subprocess
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
+from datetime import datetime, timezone, timedelta
 import feedparser
 import requests
 import edge_tts
@@ -52,7 +54,6 @@ def is_stance_acceptable(text):
     return not any(bad in clean for bad in NEGATIVE_BLOCKLIST)
 
 def call_gemini_auto(prompt):
-    """গুগলের সার্ভার থেকে চালু থাকা লেটেস্ট মডেল স্বয়ংক্রিয়ভাবে খুঁজে ব্যবহার করবে"""
     if not GEMINI_API_KEY:
         return ""
     try:
@@ -68,24 +69,19 @@ def call_gemini_auto(prompt):
                         active_models.append(name)
 
         if not active_models:
-            active_models = [
-                "models/gemini-2.0-flash",
-                "models/gemini-1.5-flash-latest",
-                "models/gemini-pro-latest"
-            ]
+            active_models = ["models/gemini-2.0-flash", "models/gemini-1.5-flash-latest", "models/gemini-pro-latest"]
         else:
             active_models.sort(key=lambda x: (0 if "flash" in x.lower() else 1))
 
         for model_path in active_models[:4]:
             url = f"https://generativelanguage.googleapis.com/v1beta/{model_path}:generateContent?key={GEMINI_API_KEY}"
-            r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=30)
+            r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=25)
             if r.status_code == 200:
                 candidates = r.json().get("candidates", [])
                 if candidates:
-                    print(f"ব্যবহৃত জেমিনি মডেল: {model_path}")
                     return candidates[0]["content"]["parts"][0]["text"]
-    except Exception as e:
-        print("Gemini Auto-Model চেক ব্যর্থ:", e)
+    except Exception:
+        pass
     return ""
 
 def call_free_ai_fallback(prompt):
@@ -96,11 +92,11 @@ def call_free_ai_fallback(prompt):
                 json={
                     "model": model_name,
                     "messages": [
-                        {"role": "system", "content": "You are an authentic Bangladeshi journalist and writer. Write natural, engaging Bengali."},
+                        {"role": "system", "content": "You are an authentic Bangladeshi journalist and writer. Write natural, engaging Bengali without em-dashes."},
                         {"role": "user", "content": prompt}
                     ]
                 },
-                timeout=35
+                timeout=30
             )
             if r.status_code == 200:
                 res_json = r.json()
@@ -108,13 +104,8 @@ def call_free_ai_fallback(prompt):
                     return res_json["choices"][0]["message"]["content"]
         except Exception:
             pass
-
     try:
-        r = requests.post(
-            "https://text.pollinations.ai/",
-            json={"messages": [{"role": "user", "content": prompt}]},
-            timeout=30
-        )
+        r = requests.post("https://text.pollinations.ai/", json={"messages": [{"role": "user", "content": prompt}]}, timeout=25)
         if r.status_code == 200 and len(r.text) > 40:
             return r.text
     except Exception:
@@ -296,15 +287,13 @@ def build_search_feeds(query):
         f"https://news.google.com/rss/search?q={enc}+when:4d&hl=bn&gl=BD&ceid=BD:bn"
     ]
 
-TOPIC_POOLS = [
-    {"code": "woman_life_reel", "badge": "জীবনবোধ ও আত্মউন্নয়ন", "queries": []},
-    {"code": "ncp_leaders", "badge": "জাতীয় রাজনীতি ও তরুণ নেতৃত্ব", "queries": build_search_feeds('"নাহিদ ইসলাম" OR "হাসনাত আব্দুল্লাহ" OR "সারজিস আলম" OR "নাসীরুদ্দীন পাটওয়ারী" OR "এনসিপি"')},
+CARD_POOLS = [
+    {"code": "jamaat_ncp", "badge": "জাতীয় রাজনীতি ও শীর্ষ নেতৃত্বের বক্তব্য", "queries": build_search_feeds('"ডা. শফিকুর রহমান" OR "জামায়াতে ইসলামী" OR "নাহিদ ইসলাম" OR "হাসনাত আব্দুল্লাহ" OR "সারজিস আলম" OR "এনসিপি"')},
     {"code": "analyst_fb", "badge": "বিশ্লেষক ও ফেসবুক প্রতিক্রিয়া", "queries": build_search_feeds('"পিনাকী ভট্টাচার্য" OR "আসিফ নজরুল" OR "মাহফুজ আলম" OR "তাসনিম জারা" OR "আহমাদুল্লাহ" OR "আজহারী"')},
-    {"code": "woman_life_reel", "badge": "পারিবারিক শিক্ষা ও সফলতা", "queries": []},
-    {"code": "osman_hadi", "badge": "শহী/দ শরীফ ওসমান হাদীর অমর বাণী", "queries": build_search_feeds('"ওসমান হাদি" OR "শরীফ ওসমান হাদী" OR "ইনকিলাব মঞ্চ"')},
-    {"code": "middle_east_war", "badge": "আন্তর্জাতিক ও মধ্যপ্রাচ্য বিশ্লেষণ", "queries": build_search_feeds('"ইরান" OR "হুতি" OR "খামেনি" OR "ইয়েমেন" OR "লোহিত সাগর"')},
-    {"code": "jamaat_islami", "badge": "সমসাময়িক রাজনীতি ও বক্তব্য", "queries": build_search_feeds('"ডা. শফিকুর রহমান" OR "জামায়াতে ইসলামী" OR "গোলাম পরওয়ার" OR "সৈয়দ আবদুল্লাহ মোহাম্মদ তাহের"')}
+    {"code": "osman_hadi", "badge": "শহী/দ শরীফ ওসমান হাদীর অমর বাণী", "queries": build_search_feeds('"ওসমান হাদি" OR "শরীফ ওসমান হাদী" OR "ইনকিলাব মঞ্চ"')}
 ]
+
+TEXT_POST_QUERIES = build_search_feeds('"ইরান" OR "হুতি" OR "খামেনি" OR "ইয়েমেন" OR "লোহিত সাগর" OR "ডা. শফিকুর রহমান" OR "পিনাকী ভট্টাচার্য"')
 
 def ensure_bangla_font():
     if os.path.exists(FONT_FILE) and os.path.getsize(FONT_FILE) > 40000:
@@ -362,7 +351,10 @@ def fetch_live_fb_history(page_id, token):
 
 def load_persistent_memory():
     posted_set, past_headlines, recent_speakers = set(), [], []
-    state = {"pool_idx": -1, "layout_idx": -1, "palette_idx": -1, "scene_idx": -1}
+    state = {"card_pool_idx": -1, "layout_idx": -1, "palette_idx": -1, "scene_idx": -1}
+    daily_counts = {"reel": 0, "text": 0, "card": 0}
+    bd_today = datetime.now(timezone(timedelta(hours=6))).strftime("%Y-%m-%d")
+
     if os.path.exists(POSTED_FILE):
         with open(POSTED_FILE, "r", encoding="utf-8") as f:
             for raw in f:
@@ -374,15 +366,19 @@ def load_persistent_memory():
                     past_headlines.append(line.replace("hl_text:", "", 1))
                 elif line.startswith("speaker:"):
                     recent_speakers.append(line.replace("speaker:", "", 1))
+                elif line.startswith(f"daily:{bd_today}:"):
+                    ptype = line.split(":")[-1]
+                    if ptype in daily_counts:
+                        daily_counts[ptype] += 1
                 elif line.startswith("state:"):
                     try:
                         k, v = line.replace("state:", "", 1).split("=")
                         state[k] = int(v)
                     except Exception:
                         pass
-    return posted_set, past_headlines, recent_speakers, state
+    return posted_set, past_headlines, recent_speakers, state, daily_counts, bd_today
 
-def save_persistent_memory(link_key, title_key, headline_text, speaker_name, pool_idx, layout_idx, palette_idx, scene_idx=0):
+def save_persistent_memory(link_key, title_key, headline_text, speaker_name, post_type, bd_today, card_pool_idx, layout_idx, palette_idx, scene_idx):
     clean_hl = re.sub(r'\s+', ' ', headline_text).strip()
     with open(POSTED_FILE, "a", encoding="utf-8") as f:
         if link_key:
@@ -393,10 +389,49 @@ def save_persistent_memory(link_key, title_key, headline_text, speaker_name, poo
             f.write(f"hl_text:{clean_hl}\n")
         if speaker_name:
             f.write(f"speaker:{speaker_name}\n")
-        f.write(f"state:pool_idx={pool_idx}\n")
+        f.write(f"daily:{bd_today}:{post_type}\n")
+        f.write(f"state:card_pool_idx={card_pool_idx}\n")
         f.write(f"state:layout_idx={layout_idx}\n")
         f.write(f"state:palette_idx={palette_idx}\n")
         f.write(f"state:scene_idx={scene_idx}\n")
+
+def decide_scheduled_post_type(daily_counts):
+    """
+    বাংলাদেশ সময় অনুযায়ী ডেইলি ৩টি রিলস, ১টি টেক্সট পোস্ট এবং ৩টি ফটোকার্ড শিডিউল:
+    - সকাল ৭:৩০ (hour 6-8)   -> card (ফটোকার্ড ১)
+    - সকাল ১০:০০ (hour 9-11) -> reel (রিলস ১)
+    - দুপুর ১২:৩০ (hour 12-13)-> text (টেক্সট পোস্ট ১)
+    - বিকাল ৩:৩০ (hour 14-16) -> reel (রিলস ২)
+    - বিকাল ৫:৩০ (hour 17-18) -> card (ফটোকার্ড ২)
+    - রাত ৮:০০ (hour 19-20)  -> reel (রিলস ৩)
+    - রাত ১০:০০ (hour 21-23) -> card (ফটোকার্ড ৩)
+    """
+    bd_hour = datetime.now(timezone(timedelta(hours=6))).hour
+    if 6 <= bd_hour <= 8:
+        preferred = "card"
+    elif 9 <= bd_hour <= 11:
+        preferred = "reel"
+    elif 12 <= bd_hour <= 13:
+        preferred = "text"
+    elif 14 <= bd_hour <= 16:
+        preferred = "reel"
+    elif 17 <= bd_hour <= 18:
+        preferred = "card"
+    elif 19 <= bd_hour <= 20:
+        preferred = "reel"
+    elif 21 <= bd_hour <= 23:
+        preferred = "card"
+    else:
+        preferred = "card"
+
+    quotas = {"reel": 3, "text": 1, "card": 3}
+    if daily_counts.get(preferred, 0) < quotas[preferred]:
+        return preferred
+
+    for fallback_type in ["reel", "card", "text"]:
+        if daily_counts.get(fallback_type, 0) < quotas[fallback_type]:
+            return fallback_type
+    return preferred
 
 def clean_news_title(raw_title):
     return re.sub(r'\s*[-|]\s*[^-|]+$', '', raw_title or "").strip()
@@ -468,7 +503,7 @@ def generate_authentic_human_post(title, snippet, pool_code):
 1. [HEADLINE]: ফটোকার্ডে বসানোর জন্য ৮ থেকে ১৪ শব্দের একটি স্পষ্ট ও শক্তিশালী বাংলা হেডলাইন বা উক্তি।
 2. [CAPTION]: ফেসবুক পোস্টের জন্য ৩ থেকে ৪ বাক্যের একটি সম্পূর্ণ ইউনিক ও তথ্যবহুল ক্যাপশন।
    - প্রথম বাক্যেই সরাসরি ওই সংবাদের মূল ঘটনা দিয়ে একটি প্রাকৃতিক হুক লিখবে।
-   - কখনোই "চলমান পরিস্থিতির প্রেক্ষাপটে", "সামাজিক যোগাযোগমাধ্যমে নানা বিশ্লেষণ চলছে", কিংবা "আজকের অন্যতম আলোচিত এই বিষয়টি" জাতীয় মুখস্থ বাক্য ব্যবহার করবে না!
+   - কখনোই কোনো ড্যাশ চিহ্ন বা মুখস্থ গৎবাঁধা বাক্য ব্যবহার করবে না।
    - ফটোকার্ডের HEADLINE লাইনটি ক্যাপশনে হুবহু রিপিট করবে না।
 
 ফরমেট:
@@ -486,7 +521,7 @@ def generate_authentic_human_post(title, snippet, pool_code):
         cap_m = re.search(r'\[CAPTION\]\s*(.*)', raw_response, re.DOTALL)
         hl = hl_m.group(1).strip().strip('"') if hl_m else title
         cap = cap_m.group(1).strip() if cap_m else ""
-        if hl and len(cap) > 35 and "চলমান পরিস্থিতির প্রেক্ষাপটে" not in cap:
+        if hl and len(cap) > 35:
             if cap.startswith(hl):
                 cap = cap[len(hl):].lstrip("।., -\n")
             return {"headline": hl, "caption": cap}
@@ -495,6 +530,24 @@ def generate_authentic_human_post(title, snippet, pool_code):
     if clean_snip and clean_snip != title:
         return {"headline": title, "caption": clean_snip}
     return {"headline": title, "caption": f"{title}।"}
+
+def generate_human_text_status(title, snippet):
+    prompt = f"""
+বিষয়: {title}
+তথ্য: {snippet}
+
+তুমি বাংলাদেশের একজন জনপ্রিয় রাজনৈতিক ও আন্তর্জাতিক বিশ্লেষক। উপরের বিষয়টি নিয়ে ফেসবুকে পোস্ট করার জন্য ৪ থেকে ৫ বাক্যের একটি অত্যন্ত প্রাকৃতিক, চিন্তাশীল ও পাঠকপ্রিয় বাংলা স্ট্যাটাস লেখো।
+নিয়মাবলী:
+- প্রথম বাক্যেই সরাসরি মূল বিষয়টি নিয়ে পাঠকের আগ্রহ তৈরি করবে।
+- ইরান ও হুতিদের প্রতিরোধ এবং বাংলাদেশের সার্বভৌমত্ব ও ইনসাফের পক্ষে ইতিবাচক ও প্রাজ্ঞ দৃষ্টিভঙ্গি রাখবে।
+- কোনো ড্যাশ চিহ্ন বা রোবটিক শব্দ ব্যবহার করবে না।
+"""
+    out = call_gemini_auto(prompt)
+    if len(out.strip()) < 50:
+        out = call_free_ai_fallback(prompt)
+    if len(out.strip()) >= 50:
+        return out.strip()
+    return f"{title}।\n\n{snippet}" if snippet else f"{title}।"
 
 def generate_fresh_life_script(past_headlines):
     recent_samples = "\n".join(past_headlines[-8:])
@@ -689,21 +742,14 @@ def create_transparent_quote_overlay(quote_text, topic_badge, overlay_path="over
     overlay.save(overlay_path)
 
 async def create_female_voiceover(script_text, audio_path="voice.mp3"):
-    """Google Vids-এর ন্যাচারাল বাংলা নারী কণ্ঠ অথবা স্টুডিও নিউরাল ভয়েস তৈরি"""
     clean_speech = script_text.replace("/", "")
-
     if GEMINI_API_KEY:
         try:
             list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
             r_list = requests.get(list_url, timeout=15)
-            tts_models = []
-            if r_list.status_code == 200:
-                for m in r_list.json().get("models", []):
-                    if "tts" in m.get("name", "").lower():
-                        tts_models.append(m["name"])
+            tts_models = [m["name"] for m in r_list.json().get("models", []) if "tts" in m.get("name", "").lower()] if r_list.status_code == 200 else []
             if not tts_models:
                 tts_models = ["models/gemini-2.5-flash-preview-tts", "models/gemini-2.0-flash-exp"]
-
             for tm in tts_models[:2]:
                 tts_url = f"https://generativelanguage.googleapis.com/v1beta/{tm}:generateContent?key={GEMINI_API_KEY}"
                 payload = {
@@ -713,7 +759,7 @@ async def create_female_voiceover(script_text, audio_path="voice.mp3"):
                         "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Aoede"}}}
                     }
                 }
-                r = requests.post(tts_url, json=payload, timeout=40)
+                r = requests.post(tts_url, json=payload, timeout=30)
                 if r.status_code == 200:
                     b64_audio = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
                     with open("raw_google_vids.pcm", "wb") as f:
@@ -726,8 +772,8 @@ async def create_female_voiceover(script_text, audio_path="voice.mp3"):
                     ], check=True)
                     if os.path.exists(audio_path) and os.path.getsize(audio_path) > 10000:
                         return
-        except Exception as e:
-            print("Gemini TTS চেষ্টা ব্যর্থ, স্টুডিও ভয়েস ব্যবহৃত হচ্ছে:", e)
+        except Exception:
+            pass
 
     raw_tts = "raw_edge.mp3"
     communicate = edge_tts.Communicate(clean_speech, "bn-BD-NabanitaNeural", rate="-4%", pitch="+1Hz")
@@ -739,11 +785,9 @@ async def create_female_voiceover(script_text, audio_path="voice.mp3"):
     ], check=True)
 
 def get_user_uploaded_clips():
-    """মূল ফোল্ডার এবং clips ফোল্ডার থেকে আপনার আপলোড করা ভিডিওগুলোর তালিকা"""
     all_mp4 = glob.glob("clips/*.mp4") + glob.glob("*.mp4")
-    excluded_prefixes = ("reel", "merged_", "norm_", "cdn_", "walk_", "raw_", "lipsync_", "pexels_", "gen_", "pingpong_", "looped_")
-    valid_clips = []
-    seen = set()
+    excluded_prefixes = ("reel", "merged_", "norm_", "cdn_", "walk_", "raw_", "lipsync_", "pexels_", "gen_", "pingpong_", "looped_", "clean_", "single_")
+    valid_clips, seen = [], set()
     for f in sorted(all_mp4):
         bname = os.path.basename(f)
         if not bname.startswith(excluded_prefixes) and bname not in seen:
@@ -759,75 +803,66 @@ def get_audio_duration(audio_path):
         ], text=True).strip()
         return float(out)
     except Exception:
-        return 22.0
+        return 20.0
 
-def sync_lips_with_ai(video_or_img_path, audio_path, synced_out="lipsynced_raw.mp4"):
-    """Wav2Lip / SadTalker AI ইঞ্জিনের মাধ্যমে বাংলা অডিওর সাথে ভিডিওর নারীর ঠোঁটের নড়াচড়া মেলানো"""
+def _run_lipsync_worker(video_path, audio_path, synced_out):
+    from gradio_client import Client, handle_file
+    for sp in ["camenduru/Wav2Lip", "subhash25rawat/Wav2Lip", "vinthony/SadTalker"]:
+        try:
+            client = Client(sp)
+            res = client.predict(handle_file(video_path), handle_file(audio_path), fn_index=0)
+            vid_res = res[0] if isinstance(res, (list, tuple)) else res
+            if isinstance(vid_res, dict) and "video" in vid_res:
+                vid_res = vid_res["video"]
+            if vid_res and os.path.exists(str(vid_res)) and os.path.getsize(str(vid_res)) > 30000:
+                shutil.copy(str(vid_res), synced_out)
+                return synced_out
+        except Exception:
+            continue
+    return None
+
+def sync_lips_with_timeout(video_path, audio_path, synced_out="lipsynced_raw.mp4", max_seconds=65):
+    """সর্বোচ্চ ৬৫ সেকেন্ডের মধ্যে Lip-Sync চেষ্টা করবে, যাতে কখনোই ১১ মিনিট আটকে না থাকে"""
     try:
-        from gradio_client import Client, handle_file
-        lip_spaces = [
-            "camenduru/Wav2Lip",
-            "subhash25rawat/Wav2Lip",
-            "Nekochu/Wav2Lip",
-            "vinthony/SadTalker",
-            "fffiloni/SadTalker-Video-Lip-Sync"
-        ]
-        for sp in lip_spaces:
-            try:
-                print(f"AI Lip-Sync চেষ্টা চলছে ({sp})...")
-                client = Client(sp)
-                res = client.predict(handle_file(video_or_img_path), handle_file(audio_path), fn_index=0)
-                vid_res = res[0] if isinstance(res, (list, tuple)) else res
-                if isinstance(vid_res, dict) and "video" in vid_res:
-                    vid_res = vid_res["video"]
-                if vid_res and os.path.exists(str(vid_res)) and os.path.getsize(str(vid_res)) > 30000:
-                    shutil.copy(str(vid_res), synced_out)
-                    print(f"ঠোঁটের সাথে ভয়েস সফলভাবে লিপ-সিঙ্ক হয়েছে ({sp})!")
-                    return synced_out
-            except Exception as e:
-                print(f"{sp} লিপ-সিঙ্ক স্পেস ব্যস্ত:", e)
-    except Exception as e:
-        print("Gradio Lip-Sync মডিউল লোড স্কিপ:", e)
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            future = executor.submit(_run_lipsync_worker, video_path, audio_path, synced_out)
+            return future.result(timeout=max_seconds)
+    except FuturesTimeoutError:
+        print("Lip-Sync সার্ভার ব্যস্ত থাকায় ৬৫ সেকেন্ড পর স্কিপ করা হলো।")
+    except Exception:
+        pass
     return None
 
 def build_single_scene_lipsync_reel(quote_text, topic_badge, scene_idx, audio_path="voice.mp3", output_video="reel.mp4"):
-    """৩টি ভিন্ন ভিডিও জোড়া না লাগিয়ে শুধুমাত্র ১টি ভিডিও ক্লিপ নিয়ে ঠোঁটের সাথে কথা মিলিয়ে রিলস তৈরি"""
     create_transparent_quote_overlay(quote_text, topic_badge, "overlay.png")
     audio_dur = get_audio_duration(audio_path)
     local_clips = get_user_uploaded_clips()
-
     base_video = "single_base.mp4"
 
     if local_clips:
-        # শুধুমাত্র ১টি ভিডিও ক্লিপ বেছে নেওয়া (যাতে এক ভিডিওতে ৩ জন ভিন্ন নারী না আসে)
         chosen_clip = local_clips[scene_idx % len(local_clips)]
         print(f"নির্বাচিত সিঙ্গেল ভিডিও ক্লিপ: {chosen_clip}")
-
-        # ভিডিওটি যেন ভয়েস চলাকালীন হঠাৎ জার্ক না করে সেজন্য ফরোয়ার্ড-রিভার্স (Ping-Pong) স্মুথ লুপ তৈরি
         subprocess.run([
             "ffmpeg", "-y", "-i", chosen_clip,
             "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25",
             "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "clean_single.mp4"
         ], check=True)
-
         subprocess.run([
             "ffmpeg", "-y", "-i", "clean_single.mp4",
             "-filter_complex", "[0:v]reverse[r];[0:v][r]concat=n=2:v=1:a=0[v]",
             "-map", "[v]", "-c:v", "libx264", "-pix_fmt", "yuv420p", "pingpong_unit.mp4"
         ], check=True)
-
         subprocess.run([
             "ffmpeg", "-y", "-stream_loop", "-1", "-i", "pingpong_unit.mp4",
             "-t", str(audio_dur + 0.5),
             "-c:v", "libx264", "-pix_fmt", "yuv420p", base_video
         ], check=True)
     else:
-        # লোকাল ক্লিপ না থাকলে ১টি ফ্রন্ট-ফেসিং পোর্ট্রেট তৈরি করা
         p = BD_SINGLE_AVATAR_PROMPTS[scene_idx % len(BD_SINGLE_AVATAR_PROMPTS)]
         u = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(p)}?width=1080&height=1920&seed={random.randint(1000,999999)}&nologo=true&model=flux"
         ip = "single_avatar.jpg"
         try:
-            r = requests.get(u, timeout=35)
+            r = requests.get(u, timeout=30)
             if r.status_code == 200 and len(r.content) > 25000:
                 with open(ip, "wb") as f:
                     f.write(r.content)
@@ -842,21 +877,22 @@ def build_single_scene_lipsync_reel(quote_text, topic_badge, scene_idx, audio_pa
             "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", base_video
         ], check=True)
 
-    # AI Lip-Sync ইঞ্জিন দিয়ে বাংলা ডায়লগের সাথে ভিডিওর নারীর ঠোঁট মেলানো
-    synced_vid = sync_lips_with_ai(base_video, audio_path, "lipsynced_raw.mp4")
-    final_visual_source = synced_vid if (synced_vid and os.path.exists(synced_vid)) else base_video
+    synced_vid = sync_lips_with_timeout(base_video, audio_path, "lipsynced_raw.mp4", max_seconds=65)
+    final_visual = synced_vid if (synced_vid and os.path.exists(synced_vid)) else base_video
 
-    # নিচে উক্তি ও ফুটার ওভারলে বসিয়ে ফাইনাল রিলস রেন্ডার
     subprocess.run([
-        "ffmpeg", "-y",
-        "-i", final_visual_source,
-        "-i", "overlay.png",
-        "-i", audio_path,
+        "ffmpeg", "-y", "-i", final_visual, "-i", "overlay.png", "-i", audio_path,
         "-filter_complex", "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25[bg];[bg][1:v]overlay=0:0[outv]",
         "-map", "[outv]", "-map", "2:a:0",
-        "-c:v", "libx264", "-c:a", "aac", "-b:a", "192k",
-        "-pix_fmt", "yuv420p", "-shortest", output_video
+        "-c:v", "libx264", "-c:a", "aac", "-b:a", "192k", "-pix_fmt", "yuv420p", "-shortest", output_video
     ], check=True)
+
+def post_text_to_fb(page_id, token, message):
+    url = f"https://graph.facebook.com/v19.0/{page_id}/feed"
+    r = requests.post(url, data={"message": apply_fb_safe_filter(message), "access_token": token, "published": "true"}, timeout=40)
+    res = r.json()
+    print("Text Post Response:", res)
+    return "id" in res
 
 def post_photo_to_fb(page_id, token, image_path, caption):
     url = f"https://graph.facebook.com/v19.0/{page_id}/photos"
@@ -876,21 +912,23 @@ def post_video_to_fb(page_id, token, video_path, description):
 
 async def main():
     page_id, token = get_valid_page_credentials(FB_PAGE_ID, FB_ACCESS_TOKEN)
-    posted_set, past_headlines, recent_speakers, state = load_persistent_memory()
+    posted_set, past_headlines, recent_speakers, state, daily_counts, bd_today = load_persistent_memory()
     live_fb_headlines = fetch_live_fb_history(page_id, token)
     all_past_headlines = past_headlines + live_fb_headlines
 
     live_speakers = [detect_speaker_entity(t) for t in live_fb_headlines[:4] if detect_speaker_entity(t)]
     blocked_speakers = set(recent_speakers[-2:] + live_speakers[:2])
 
-    next_pool_idx = (state["pool_idx"] + 1) % len(TOPIC_POOLS)
-    next_layout_idx = (state["layout_idx"] + 1) % 6
-    next_palette_idx = (state["palette_idx"] + 1) % len(COLOR_PALETTES)
+    next_card_pool_idx = (state.get("card_pool_idx", -1) + 1) % len(CARD_POOLS)
+    next_layout_idx = (state.get("layout_idx", -1) + 1) % 6
+    next_palette_idx = (state.get("palette_idx", -1) + 1) % len(COLOR_PALETTES)
     next_scene_idx = (state.get("scene_idx", -1) + 1) % 50
 
-    selected_pool = TOPIC_POOLS[next_pool_idx]
+    post_type = decide_scheduled_post_type(daily_counts)
+    print(f"আজকের হিসাব ({bd_today}): {daily_counts} | এখন পোস্ট হবে: {post_type}")
 
-    if selected_pool["code"] == "woman_life_reel":
+    # ১. রিলস ভিডিও (ডেইলি ৩টি)
+    if post_type == "reel":
         chosen_quote = next(
             (item for item in LIFE_QUOTES_BANK if item["id"] not in posted_set and not is_duplicate_topic(item["quote"], all_past_headlines)),
             None
@@ -901,23 +939,38 @@ async def main():
         await create_female_voiceover(chosen_quote["voice_script"], "voice.mp3")
         build_single_scene_lipsync_reel(chosen_quote["quote"], chosen_quote["topic"], next_scene_idx, "voice.mp3", "reel.mp4")
         if post_video_to_fb(page_id, token, "reel.mp4", chosen_quote["caption"]):
-            save_persistent_memory(chosen_quote["id"], "", chosen_quote["quote"], "জীবনবোধ_রিলস", next_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
+            save_persistent_memory(chosen_quote["id"], "", chosen_quote["quote"], "জীবনবোধ_রিলস", "reel", bd_today, next_card_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
             return
 
-    if selected_pool["code"] == "osman_hadi":
-        for item in OSMAN_HADI_BANK:
-            if item["id"] not in posted_set and not is_duplicate_topic(item["quote"], all_past_headlines):
-                full_hl = f"{item['quote']}: {item['speaker']}"
-                create_diverse_photo_card(full_hl, selected_pool["badge"], next_layout_idx, next_palette_idx, "card.jpg")
-                if post_photo_to_fb(page_id, token, "card.jpg", item["caption"]):
-                    save_persistent_memory(item["id"], "", full_hl, "ওসমান হাদী", next_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
-                    return
+    # ২. টেক্সট স্ট্যাটাস পোস্ট (ডেইলি ১টি)
+    if post_type == "text":
+        news_item = fetch_fresh_diverse_news(TEXT_POST_QUERIES, posted_set, all_past_headlines, set())
+        if news_item:
+            status_text = generate_human_text_status(news_item["title"], news_item["snippet"])
+            if post_text_to_fb(page_id, token, status_text):
+                save_persistent_memory(news_item["link_key"], news_item["title_key"], news_item["title"], news_item["speaker"], "text", bd_today, next_card_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
+                return
+        # টেক্সট পোস্ট ফলব্যাক
+        fb_hadi = random.choice(OSMAN_HADI_BANK)
+        status_fallback = f"“{fb_hadi['quote']}”\n- {fb_hadi['speaker']}\n\n{fb_hadi['caption']}"
+        if post_text_to_fb(page_id, token, status_fallback):
+            save_persistent_memory("", "", fb_hadi["quote"], "ওসমান হাদী", "text", bd_today, next_card_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
+            return
 
-    for offset in range(len(TOPIC_POOLS)):
-        try_idx = (next_pool_idx + offset) % len(TOPIC_POOLS)
-        pool = TOPIC_POOLS[try_idx]
-        if pool["code"] == "woman_life_reel":
-            continue
+    # ৩. ফটোকার্ড পোস্ট (ডেইলি ৩টি: জামায়াত/এনসিপি, বিশ্লেষক ফেসবুক পোস্ট, ওসমান হাদী)
+    for offset in range(len(CARD_POOLS)):
+        try_idx = (next_card_pool_idx + offset) % len(CARD_POOLS)
+        pool = CARD_POOLS[try_idx]
+
+        if pool["code"] == "osman_hadi":
+            for item in OSMAN_HADI_BANK:
+                if item["id"] not in posted_set and not is_duplicate_topic(item["quote"], all_past_headlines):
+                    full_hl = f"{item['quote']}: {item['speaker']}"
+                    create_diverse_photo_card(full_hl, pool["badge"], next_layout_idx, next_palette_idx, "card.jpg")
+                    if post_photo_to_fb(page_id, token, "card.jpg", item["caption"]):
+                        save_persistent_memory(item["id"], "", full_hl, "ওসমান হাদী", "card", bd_today, try_idx, next_layout_idx, next_palette_idx, next_scene_idx)
+                        return
+
         news_item = fetch_fresh_diverse_news(pool["queries"], posted_set, all_past_headlines, blocked_speakers)
         if news_item:
             content = generate_authentic_human_post(news_item["title"], news_item["snippet"], pool["code"])
@@ -926,15 +979,16 @@ async def main():
                 save_persistent_memory(
                     news_item["link_key"], news_item["title_key"],
                     content["headline"], news_item["speaker"] or detect_speaker_entity(content["headline"]),
-                    try_idx, next_layout_idx, next_palette_idx, next_scene_idx
+                    "card", bd_today, try_idx, next_layout_idx, next_palette_idx, next_scene_idx
                 )
                 return
 
+    # গ্যারান্টিড ফটোকার্ড ফলব্যাক (যাতে কোনো শিডিউলই খালি না যায়)
     fallback_item = random.choice(OSMAN_HADI_BANK)
     full_hl = f"{fallback_item['quote']}: {fallback_item['speaker']}"
     create_diverse_photo_card(full_hl, "সমসাময়িক রাজনীতি ও দেশপ্রেম", next_layout_idx, next_palette_idx, "card.jpg")
     if post_photo_to_fb(page_id, token, "card.jpg", fallback_item["caption"]):
-        save_persistent_memory("", "", full_hl, "ওসমান হাদী", next_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
+        save_persistent_memory("", "", full_hl, "ওসমান হাদী", "card", bd_today, next_card_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
 
 if __name__ == "__main__":
     asyncio.run(main())
