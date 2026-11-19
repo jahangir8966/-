@@ -2,8 +2,14 @@ name: Auto Facebook Poster
 
 on:
   schedule:
-    # বাংলাদেশ সময় (UTC+6): সকাল ৭:১৮, ১০:১৮, দুপুর ১২:১৮, বিকাল ৩:১৮, ৫:১৮, রাত ৮:১৮ এবং ১০:১৮
-    - cron: '18 1,4,6,9,11,14,16 * * *'
+    # বাংলাদেশ সময় (UTC+6): সকাল ৭:৩০, ১০:০০, দুপুর ১২:৩০, বিকাল ৩:৩০, ৫:৩০, রাত ৮:০০ এবং ১০:০০
+    - cron: '30 1 * * *'
+    - cron: '0 4 * * *'
+    - cron: '30 6 * * *'
+    - cron: '30 9 * * *'
+    - cron: '30 11 * * *'
+    - cron: '0 14 * * *'
+    - cron: '0 16 * * *'
   workflow_dispatch:
 
 permissions:
@@ -33,12 +39,14 @@ jobs:
         run: |
           pip install --upgrade pip
           pip install -r requirements.txt
+          pip install gradio_client
 
       - name: Run Automation Script
         env:
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: python main.py
 
       - name: Save Posted Links (Prevent Duplicates)
