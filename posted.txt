@@ -254,3 +254,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=6
 state:scene_idx=15
+hadi_q4
+hl_text:আমরা কেবল ক্ষমতা বদলের রাজনীতি করতে আসিনি, রাজনীতির পুরো গতিপথ পরিবর্তনের জন্য এসেছি।: শহী/দ শরীফ ওসমান হাদী
+speaker:ওসমান হাদী
+daily:2026-11-20:card
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=7
+state:scene_idx=16
