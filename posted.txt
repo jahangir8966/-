@@ -262,3 +262,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=7
 state:scene_idx=16
+https://news.google.com/rss/articles/CBMiWkFVX3lxTFBzTXQtbVJlSXJ0LWtCekt6V2s2OFRBODVtcjZZMjVWeS1UNGtVUUMzNzlrbmF6eTF5aTZjUElMT1ZUSC1JV2pXTXVMNnlPaVBIMDcxU1pqUERiZ9IBZ0FVX3lxTFBKN2NDTUQxM0s2dXhHZ2RVOGZfM1VzSi1RZUNZU0o0emJVcnJtdkxoNTEySlNyS3NqaXJtSko5MjVfQWRaUVdFTjlYZU42a3R4bmF3N0ZZVXBCcVcyOHpOajRaRDVKTjA?oc=5
+title:aa6daa1b38abed3e8232adcea771116f
+hl_text:আ.লীগের বিরুদ্ধে মাঠে নামছে এনসিপি, রাজপথ দখলের হুংকার
+daily:2026-11-20:card
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=0
+state:scene_idx=17
