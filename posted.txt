@@ -245,3 +245,12 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=5
 state:scene_idx=14
+https://news.google.com/rss/articles/CBMiTEFVX3lxTE9DUmZtY2NFUlRNU1VtdnFhZmdfZ1NLT0hWVzRpVjFRSmJkU0l0OWN2bzRXaTlFaWs1Qk9TcmlWVy1pRnlpc29PSVN0TTM?oc=5
+title:e8b5ff37953fc1df2d521d174dc4b902
+hl_text:ভিসা পেতে আমার বিরুদ্ধে লিখেছেন মাহফুজ: ফরহাদ মজহারের বিস্ফোরক দাবি
+speaker:মাহফুজ আলম
+daily:2026-11-19:card
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=6
+state:scene_idx=15
