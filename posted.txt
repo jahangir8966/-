@@ -279,3 +279,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=1
 state:scene_idx=18
+life_v8
+hl_text:অন্যের সাজানো জীবন দেখে হতাশ হবেন না, আপনার প্রতিযোগিতা হোক গতকালের আপনার সাথে।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-20:reel
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=2
+state:scene_idx=19
