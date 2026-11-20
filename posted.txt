@@ -312,3 +312,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=5
 state:scene_idx=22
+https://news.google.com/rss/articles/CBMiWkFVX3lxTE5NU0cwTVZmYXdXUGFRUURCeFRFclFVaUdGNkNxTnNPd1lwYWdrWnpRODVCOWtPSHNJYVp0U3BTNGFzS3dqbDBfek9LNnFQZThEMFk0QXAwaHA5UdIBZ0FVX3lxTFBLSXY5V1dCZG8zTkRMWGRjZXZKN1dLSE9PbGtZVnhkbWt1M1AyTjU5emV4cEtWZ3VVTFFBeUVOMURMbGlpZ2F2NVF1VWRZbXRYOENETG5TeGZ5VEdXRmc0T3ZyRU0wczA?oc=5
+title:8b65cf3f122fb70c53316deee703158a
+hl_text:নেতাদের উপর হামলা! এনসিপি এবার 'সিরিয়াস', সর্বশক্তি নিয়ে প্রত্যাঘাতের পথে
+daily:2026-11-20:card
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=6
+state:scene_idx=23
