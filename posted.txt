@@ -329,3 +329,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=7
 state:scene_idx=24
+hadi_q5
+hl_text:যতক্ষণ পর্যন্ত বুকে বা মাথায় গু/লি না লাগবে ততক্ষণ আমরা অতিরিক্ত নিরাপত্তা নেব না, তবে বিচার যেন নিশ্চিত করা হয়।: শহী/দ শরীফ ওসমান হাদী
+speaker:ওসমান হাদী
+daily:2026-11-21:card
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=0
+state:scene_idx=25
