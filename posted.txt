@@ -337,3 +337,12 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=0
 state:scene_idx=25
+https://news.google.com/rss/articles/CBMiV0FVX3lxTE55UXM1TGl3MHFTcGJnd0tsVzMtX2RnQ3N6V3MybUJhQ0NHSUlUQUFGQ3RaSUYwM1VrMmQ3ckNqNGF5V1ViSHQxcmZvelAyR04xWFFORUFLcw?oc=5
+title:e3c104f95f39ac3e187b884d69f17781
+hl_text:সারজিস আলম: ডিসেম্বর নিয়ে শেখ হাসিনার চেয়েও বেশি আত্মবিশ্বাসী কিছু লোক, চিনুন এদের।
+speaker:সারজিস আলম
+daily:2026-11-21:card
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=1
+state:scene_idx=26
