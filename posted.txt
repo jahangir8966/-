@@ -295,3 +295,11 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=3
 state:scene_idx=20
+life_ai_344d120e
+hl_text:মধ্যবিত্তের জীবন মানেই নীরব ত্যাগ, যেখানে স্বপ্নগুলো আগলে রাখা হয় আত্মসম্মানের চাদরে।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-20:reel
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=4
+state:scene_idx=21
