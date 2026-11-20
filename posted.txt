@@ -287,3 +287,11 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=2
 state:scene_idx=19
+life_ai_1bcb0310
+hl_text:মা-বাবার ত্যাগ, মধ্যবিত্তের সংগ্রাম আর আত্মসম্মান — এরাই সফলতার আসল ভিত।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-20:reel
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=3
+state:scene_idx=20
