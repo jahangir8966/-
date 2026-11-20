@@ -303,3 +303,12 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=4
 state:scene_idx=21
+https://news.google.com/rss/articles/CBMiVEFVX3lxTE5Xal9BdXRGNEVxczNwTXBkaVJONWtvOHU1QUlwX2RvQTRjYVRPYzlFVDgwaTJReHNfR3A1VlVFelluNVpFQUl5eHJxZzVBdldJRktrdQ?oc=5
+title:3cd50be2ffa2579032c70f9228c23740
+hl_text:ইরানে হামলা ‘অনিবার্য’ বলছেন নেতানিয়াহু, ট্রাম্পের সিদ্ধান্তের অপেক্ষায় ইসরায়েল
+speaker:ইরান
+daily:2026-11-20:text
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=5
+state:scene_idx=22
