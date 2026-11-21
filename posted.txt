@@ -362,3 +362,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=3
 state:scene_idx=28
+life_ai_c6fe8de6
+hl_text:সফলতা কেবল বড় মঞ্চে নয়, আপনার প্রতিদিনের ছোট প্রচেষ্টার নামান্তর।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-21:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=4
+state:scene_idx=29
