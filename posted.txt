@@ -395,3 +395,12 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=7
 state:scene_idx=32
+https://news.google.com/rss/articles/CBMimgFBVV95cUxQcTJPSTNSaWRkM2VYMHJVYmxrS2Q0c01IX1UwcHY3aFJIVktpUUN4TElKYjd5RDVPQ3hHV1l5QWI2c0hfbDluSVdEeTJ0dXFsRi1tXzUwWDBnY2pQRV82cGJjamduYmxBV21hT1BGNmF6cFFZYW1HYk5abUNBNlQyenBFNjY4YU1uMmlfTE44LXQzdm93UVFjR3ln?oc=5
+title:724450be177ff719abd72942bcccf484
+hl_text:সন্ত্রাস ত্যাগ ছাড়া রিকনসিলিয়েশন অসম্ভব: মাহফুজ আলমের কড়া শর্ত।
+speaker:মাহফুজ আলম
+daily:2026-11-22:card
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=0
+state:scene_idx=33
