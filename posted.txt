@@ -387,3 +387,11 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=6
 state:scene_idx=31
+https://news.google.com/rss/articles/CBMiWkFVX3lxTE9CZUVtWExaOXBXa3ZfV0gyZ3d3OEhVUlh2ZEhnTmJkRFNoNTFUZFRORGpGdFVweWRGOWVBWVpDdU44NFVqZThZMmxyMUZEVUNrdVo3VzNhRDdJUdIBZ0FVX3lxTE10cEozQzRoQ1hLRnNKdHhvck14eTJzZWZnd3NhSzY5M2owZk1TWkR5OEwyZlNXSmVXUlpkQWF2M0ZGWlE0aXBXNXp6VnR0aE9tMU85Wnl2QWM0alZ3aGRwb0YzNmFJSjA?oc=5
+title:a7b4d51a2feb1a4ae2c8752f3b0b59b6
+hl_text:এনসিপি: প্রধানমন্ত্রীর আহ্বান স্বাগত, তবে শর্তহীন ঐক্যে রাজি নয়
+daily:2026-11-22:card
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=7
+state:scene_idx=32
