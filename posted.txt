@@ -379,3 +379,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=5
 state:scene_idx=30
+https://news.google.com/rss/articles/CBMia0FVX3lxTE1CYnJkaTEyZ3M0RXhJdUNHb1c2SzAybjZwOGttclgtRXZFT3Z3MHduR0RzVkZlQnpNQk1VanFZTjFRYnp4OVpPVDNPSEdGSExxZlBhTDM5MURPLWhVelZFMHFTNWJOV2xSRE9F0gFwQVVfeXFMTWgwUFFsME42Q2xZNW9CVnhUNUhiUkV4TW9iODBXZDBfUlZaOXRidERJVk9hMzN1OWVIWmxUNDE1ZlhiQW1DNlQySEFRZUtibjlqaGtlcW1iaS1ZMFNBUjV4M3dpcHpzS19ocE1XX0cxUQ?oc=5
+title:cc4e7c045578f3436fb943b294ed8f0c
+hl_text:হাদি হত্যার বিচার চেয়ে সংসদে মাসুদের অশ্রুসিক্ত আবেদন
+daily:2026-11-22:card
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=6
+state:scene_idx=31
