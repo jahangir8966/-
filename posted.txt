@@ -370,3 +370,12 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=4
 state:scene_idx=29
+https://news.google.com/rss/articles/CBMiVkFVX3lxTE9LQ3lNODhLNzhiZm9nREFlNnhZTXhpSjVnYkpNR0R6dmVJWXo3QlJwVTlBTlczYTlmOThYNnhuZ0FtbG9GenIzQ1VUQlFFUW1HWElHdS1R0gFjQVVfeXFMUFZiU2ZpUmt2WjlOUnhtNUJZYmdhVG00LWtiLVJKbUxWMmRNMG55ODMxUDlKSWZ5MjFyTWgyaGNlbkwyMnJTdzAwb0h4RlhsaFVlRnhiZ29EbENYZkhiSm5YWlFZ?oc=5
+title:cc1e919a3fa399645bd788c49fa6ec2b
+hl_text:ইরানের ‘মিসাইল সিটির’ ভিডিও প্রকাশ, দীর্ঘ সুড়ঙ্গে শত শত ক্ষেপণাস্ত্র
+speaker:ইরান
+daily:2026-11-21:text
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=5
+state:scene_idx=30
