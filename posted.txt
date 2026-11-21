@@ -354,3 +354,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=2
 state:scene_idx=27
+life_ai_a0e00407
+hl_text:জীবন জয়ের মানে শুধু বড় অর্জন নয়, নিজের নীতিতে অবিচল থাকা আর পরিবারের পাশে দাঁড়ানো।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-21:reel
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=3
+state:scene_idx=28
