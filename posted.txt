@@ -346,3 +346,11 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=1
 state:scene_idx=26
+life_ai_edc38d7c
+hl_text:মা-বাবার নীরব আত্মত্যাগই আমাদের জীবনের সবচেয়ে মজবুত ভিত্তি ও অদেখা আশীর্বাদ।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-21:reel
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=2
+state:scene_idx=27
