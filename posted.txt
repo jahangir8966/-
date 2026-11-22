@@ -428,3 +428,12 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=3
 state:scene_idx=36
+https://news.google.com/rss/articles/CBMiXEFVX3lxTE5LejUwOWdoMnRLdFhZM190UG9NWWVVMGh0bE5HVERJaXBtY1AzU1NJRXlDUU5oU2pKNkQwNHZuUUtNWkd0MnpyQlZyN0JOQl8weUdrS1BmY0ZaaTd0?oc=5
+title:d5e7a6851a4145cefc117a35efaf07b5
+hl_text:হুতিদের হুমকি এখন আন্তর্জাতিক নিরাপত্তার জন্যও ঝুঁকি: ইয়েমেন সরকার
+speaker:হুতি
+daily:2026-11-22:text
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=4
+state:scene_idx=37
