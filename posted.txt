@@ -446,3 +446,12 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=5
 state:scene_idx=38
+https://news.google.com/rss/articles/CBMiowFBVV95cUxOSTlUcTlsYmxfSDVFN2o2eEVkRDJYTk5jTS1XcnZGTUxyaFgzSXUtaDY2Vjl2SEN1cV81a19yY3p4bHVCRG1KbFV3Qy1xa2ZYUmNvNEc1RlVPcmszTUFNY0VWcmNmM2JweU1uTnFsNlJHQlN4Y2syU0tWSS1OcnhaY052d2JpRGhOSmpFSU9IT0RDeWhrcXBhV1NWRk1lY2s4aG04?oc=5
+title:f225e8a4b19b5aa7f82230ace264a896
+hl_text:অতীতের প্রেম আঁকড়ে বসে থাকা বোকামি: শায়খ আহমাদুল্লাহ
+speaker:আহমাদুল্লাহ
+daily:2026-11-23:card
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=6
+state:scene_idx=39
