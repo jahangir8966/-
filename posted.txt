@@ -412,3 +412,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=1
 state:scene_idx=34
+life_ai_16eb0309
+hl_text:স্বপ্নগুলো বেঁচে থাকুক আত্মমর্যাদার সাথে; সফলতার ভিত্তি যেন হয় সততা ও নিজের মূল্যবোধ।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-22:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=2
+state:scene_idx=35
