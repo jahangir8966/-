@@ -437,3 +437,12 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=4
 state:scene_idx=37
+https://news.google.com/rss/articles/CBMieEFVX3lxTFBlRkthWGRwcEtBdnFBNEJEWTI3dHNObW5yVjlPWTd4Z2hZRHp5VUxLVUx0SFcyZl9jXzJPbmZJaGhCdnQzYWlhcnJNLUhlNC12RkFUQUVqR1E4ZDU1cnZCcDdLVWYxYndUemhjaXMtVUozcmhKc0FhOQ?oc=5
+title:711ca4cb97c16f86f099ba3a7e73aa3e
+hl_text:জাতীয় ঐক্য চাইলে সংবিধান সংশোধন কমিটি বাতিল করুন: নাহিদ ইসলাম।
+speaker:নাহিদ ইসলাম
+daily:2026-11-23:card
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=5
+state:scene_idx=38
