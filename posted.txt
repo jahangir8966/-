@@ -420,3 +420,11 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=2
 state:scene_idx=35
+life_ai_938635db
+hl_text:মধ্যবিত্তের নীরব সংগ্রাম কেবল টিকে থাকার নয়, আত্মমর্যাদা ধরে রাখারও।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-22:reel
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=3
+state:scene_idx=36
