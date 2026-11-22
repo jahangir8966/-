@@ -404,3 +404,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=0
 state:scene_idx=33
+life_ai_e23d94a1
+hl_text:** "বাবা-মায়ের শেখানো মূল্যবোধ আর আত্মসম্মানই আমাদের প্রকৃত পুঁজি, যা সাফল্যের সঠিক পথ দেখায়।" **
+speaker:জীবনবোধ_রিলস
+daily:2026-11-22:reel
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=1
+state:scene_idx=34
