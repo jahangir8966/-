@@ -498,3 +498,12 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=3
 state:scene_idx=44
+https://news.google.com/rss/articles/CBMieEFVX3lxTFBVc04ydms4a1BUSFM3bzVwT0pYQlE0N3cwWTNuOVdxdWIwSDZBNE44bGl6Tm9rbzlvSDN5Q21IVFVyMXJWOEZTdGtDUjZZMnJ3VkVDZWdLUkNDRnBZWGxiWF93VF9XRFR5RHZMT0ZoclRRcTdwNmZZaw?oc=5
+title:eb74a68e6622bad3926c4caa0466ab8f
+hl_text:মিজানুর রহমান আজহারীর আহ্বান: 'আসুন, দেখা হবে, কথা হবে'
+speaker:আজহারী
+daily:2026-11-24:card
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=4
+state:scene_idx=45
