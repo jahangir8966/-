@@ -464,3 +464,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=7
 state:scene_idx=40
+life_ai_b019a984
+hl_text:মধ্যবিত্ত মানে শুধু হিসেব করে চলা নয়, এটা আত্মসম্মান বাঁচিয়ে স্বপ্ন পূরণের এক নীরব প্রতিজ্ঞা।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-23:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=0
+state:scene_idx=41
