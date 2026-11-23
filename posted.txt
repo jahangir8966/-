@@ -480,3 +480,12 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=1
 state:scene_idx=42
+https://news.google.com/rss/articles/CBMixwNBVV95cUxOZXVSMkZ2azhyREo0TnprVDAwTjNGaTdLMWxkMnN3a19hNUp4SmdRMWpXU19JZ1hMM0ZzY2JDQ1l5ZTA1dHJtdmdqTWc2bm0tU1ZoOXYwY29talhXc2JhbC1BeXZtQmlkSzdPUDB4V0F6cVhZWWdDZlhBdXRSdkhUbVZrUExuVXIxSl9uM0FyQUl3WmlBQkFjbzlHSkFNemk1UnhoaVBCaEZ4Y3lzV0oyRTdkMl9jTFBBaTA0ZVhjeEZVVndJNmdWcElTRmR3ZXhxTEJaT09Pa25rc1hZMl8zdGx0cktFTFU1enZTYWxHOW9EUUpnbC1UWFhOSlIzY2pUeXRGRnhjYkI3RURlb3VUQ3RINzM3MVBjdWVOdW1fWmVoaE1nVWM1b05ndkFvS3ZraU9BNS1yVE00VERRZGFNaFk3MjJRUDJhUUVxNGZWWTJneEZBTkFJUk5FVktBdmlfWURsRHNJd1ZHRmxCODVNYW9MbGJkYURzRE1OeUplS2Fzano1QmdhdDFIMFgxbFU5bnVTUmZYWXhJVmJyc0IyN1B1T295bG5NdGNweE9kRnhrNkRyUUVtUTFta3U1cHhhRVB3OG5Naw?oc=5
+title:8b2844526773aa1f679e853a925e1541
+hl_text:তারেক রহমান গর্তে পড়েছেন, তাকে পড়তে দাও: নাসীরুদ্দীন পাটওয়ারী
+speaker:নাসীরুদ্দীন পাটওয়ারী
+daily:2026-11-24:card
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=2
+state:scene_idx=43
