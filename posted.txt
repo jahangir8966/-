@@ -472,3 +472,11 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=0
 state:scene_idx=41
+life_ai_fdcf2db3
+hl_text:মধ্যবিত্তের ঘরে স্বপ্নগুলো উচ্চস্বরে বলা হয় না, সেগুলো নিরবে লালিত হয়।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-23:reel
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=1
+state:scene_idx=42
