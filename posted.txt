@@ -489,3 +489,12 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=2
 state:scene_idx=43
+https://news.google.com/rss/articles/CBMiWkFVX3lxTFBRTHpoNkpTRmFrcFlJMGFVWm56SFpnZm5yX2JXT1F0WGRaSWNzUzVVWHh3elZkekZDWnR3dTJ2V21KQVBDMVJNaXVLMEgyWEN4SFEzaGhZcEsyZ9IBZ0FVX3lxTE1KYUU1QzRkaGtPellMcEJYelkyR3BiTjQ0M0U2LVVqY1MtRGxBemQzODFwb3p4TlFpZ2JPV3NJMlU1eGpiY2Jlam02My1RMWo5RGVlU0tZcEFyWGJCd0llMDFLMTZITUE?oc=5
+title:0c83f3c4f0ea11d05be4782ec52ccdd7
+hl_text:আওয়ামী লীগ ও ভারত ইস্যু মোকাবিলায় প্রধানমন্ত্রীর রোডম্যাপ চাইলেন নাহিদ ইসলাম
+speaker:নাহিদ ইসলাম
+daily:2026-11-24:card
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=3
+state:scene_idx=44
