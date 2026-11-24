@@ -531,3 +531,12 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=7
 state:scene_idx=48
+https://news.google.com/rss/articles/CBMiWkFVX3lxTFBzNU52QXRGX0RxQmZIcXBGOUJmME10YXVabW9Tc0sxSndnd0wtOTVNZmhGYVY1YTFwdzVaWmJEU2E1T3FYa2dGS05JWW1Kb0h1amFIV1VUd19fZw?oc=5
+title:6e5b37c8076889d316b2ec8331255be4
+hl_text:সাত শর্ত পূরণ না হলে যুক্তরাষ্ট্রের সঙ্গে আলোচনা নয়: ইরান
+speaker:ইরান
+daily:2026-11-24:text
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=0
+state:scene_idx=49
