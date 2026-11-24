@@ -565,3 +565,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=3
 state:scene_idx=2
+life_ai_47258381
+hl_text:মধ্যবিত্ত পরিবারে বাবার নীরব ত্যাগই সন্তানের আত্মমর্যাদা আর সফলতার প্রথম পাঠ।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-25:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=4
+state:scene_idx=3
