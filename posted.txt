@@ -540,3 +540,11 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=0
 state:scene_idx=49
+https://news.google.com/rss/articles/CBMieEFVX3lxTE5WdzV1NDkwdnpiamNsekRGV1NPLUNSbkxKTUNiaDlHeUZqcTB3R3FfTTQ0YTI4S1lncF8yR1ZMaXNMcDN3Zk91SzdVeXVyZVNoWlVmaWRESFZ5RDRhaWdBVzZ5R0xpVXdKU1d6R2V2Wm5CcFZuX28tSQ?oc=5
+title:025ee8089c4d3b5024710af147d09266
+hl_text:আ. লীগের 'নৈরাজ্য' ঠেকাতে কাল ঢাকায় এনসিপি'র প্রতিবাদী মোটরসাইকেল র‍্যালি
+daily:2026-11-25:card
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=1
+state:scene_idx=0
