@@ -507,3 +507,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=4
 state:scene_idx=45
+life_ai_1bd05095
+hl_text:বাবা-মায়ের অপূর্ণ স্বপ্নগুলোই সন্তানের সফলতার আসল অনুপ্রেরণা।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-24:reel
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=5
+state:scene_idx=46
