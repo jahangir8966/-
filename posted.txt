@@ -515,3 +515,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=5
 state:scene_idx=46
+life_ai_cbbfea76
+hl_text:জীবনের সত্যিকারের সফলতা মানে বিশাল কিছু অর্জন নয়, বরং ছোট ছোট প্রাপ্তি আর মনের শান্তি।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-24:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=6
+state:scene_idx=47
