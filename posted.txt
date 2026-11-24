@@ -523,3 +523,11 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=6
 state:scene_idx=47
+life_ai_47c90ea8
+hl_text:মা-বাবার নীরব প্রার্থনা আর নিজের আত্মমর্যাদা, এটাই আমাদের সফলতার আসল পথ দেখায়।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-24:reel
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=7
+state:scene_idx=48
