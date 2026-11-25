@@ -624,3 +624,12 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=2
 state:scene_idx=9
+https://news.google.com/rss/articles/CBMiXEFVX3lxTFBDOFhrTFg4UzJkamxaV1hpakZOdmhSRHVXZmlZVlFfcUVVQ2RtYVNpakF2NVB6ZWtRTkhZWGtJN2dTSmo4YWNpX3JPNmNtejRDeVhRUHh1dzJCOTNP?oc=5
+title:72654522c425baa0396d97a67a8e4c64
+hl_text:ড. ইউনূস ৪৫ বছর ধরে গ্রামীণ ব্যাংকে অন্তঃক্রিয়াহীন
+speaker:আসিফ নজরুল
+daily:2026-11-26:card
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=3
+state:scene_idx=10
