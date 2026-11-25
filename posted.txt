@@ -589,3 +589,12 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=6
 state:scene_idx=5
+https://news.google.com/rss/articles/CBMiV0FVX3lxTE9vaHNCWGYwb0pnUllJM1FOWFR5bV95eFN4bmpjYVVPRGcxdi1SUklEZTRrcFVUN1FpdkdBUVlsby1GVDhBQV9ORDA5UDh6MEpobDVmLUFUYw?oc=5
+title:e269a36c89b5f1f5c8ba9c8a17d80c5e
+hl_text:‘শর্তের তোয়াক্কা না করে’ ইরান যুদ্ধ এখনই বন্ধ চায় অধিকাংশ মার্কিন ভোটার
+speaker:ইরান
+daily:2026-11-25:text
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=7
+state:scene_idx=6
