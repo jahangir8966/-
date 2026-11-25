@@ -581,3 +581,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=5
 state:scene_idx=4
+life_ai_58a32b45
+hl_text:মধ্যবিত্তের ঘরে মায়ের প্রতিটি ত্যাগ, সন্তানের আত্মসম্মান আর ভবিষ্যতের ভিত গড়ে দেয়।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-25:reel
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=6
+state:scene_idx=5
