@@ -598,3 +598,12 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=7
 state:scene_idx=6
+https://news.google.com/rss/articles/CBMiYkFVX3lxTE1ranBBTG1PeWtjOUJ1SXdVdDl5azkyZDRSa1MyZ1ZBZWV2Tk5BUF9nTlVKQjNIRTB6dXZwaXBNZGdFSVBDSlZQLXhjanBYMldmWlhxOHB3NzU0VEVYMGIyNEdB?oc=5
+title:fe4862f4f96c7c7e964cf86a0c420cf0
+hl_text:হেল্পলাইন কেবল নামেই, সুবিধার চেয়ে সমস্যাই বেশি
+speaker:তাসনিম জারা
+daily:2026-11-25:card
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=0
+state:scene_idx=7
