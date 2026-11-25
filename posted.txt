@@ -573,3 +573,11 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=4
 state:scene_idx=3
+life_ai_6e1579b2
+hl_text:মায়ের দোয়ায়, বাবার পরিশ্রমে যে অর্জন, তার চেয়ে বড় কোনো সফলতা নেই।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-25:reel
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=5
+state:scene_idx=4
