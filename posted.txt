@@ -633,3 +633,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=3
 state:scene_idx=10
+life_ai_a37f54d9
+hl_text:মধ্যবিত্তের আত্মমর্যাদা কোনো বিলাসিতা নয়, এটি টিকে থাকার লড়াইয়ের নীরব শক্তি।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-26:reel
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=4
+state:scene_idx=11
