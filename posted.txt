@@ -666,3 +666,12 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=7
 state:scene_idx=14
+https://news.google.com/rss/articles/CBMiWkFVX3lxTE1HeFFhbUVmMDVMVzJrWGFBMVJlbFFXeWhvNFU5ekpuNlhrNTVPTmtYYmdWd0hmNjdpWnNKdW4tMzBVZm15eEtZOERMWnpyTTJPUFl6dE9SQU12Z9IBZ0FVX3lxTE9JbnBnSWl4U2lWQVpwWUNFZ2gzeVlpNGdITGRXRFNmVTlITUNoaHRvME5qR09sbDBZRnpRY3lxTGROd2JIXzZJYXFCZnZwMTI3aW5DWldpWGUwLWliMVhGTGFCQVZDMEE?oc=5
+title:e0e5a89bebfba52f5e631b9fa0ae7f30
+hl_text:সংলাপ নিয়ে সরকারের সঙ্গে জামায়াতের যোগাযোগ রয়েছে: মিয়া গোলাম পরওয়ার
+speaker:গোলাম পরওয়ার
+daily:2026-11-27:card
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=0
+state:scene_idx=15
