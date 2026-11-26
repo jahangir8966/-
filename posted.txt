@@ -649,3 +649,11 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=5
 state:scene_idx=12
+life_ai_6f02ad06
+hl_text:নিজের মূল্য কি শুধু অন্যের চোখে? তোমার আত্মসম্মান তোমার নিজের গড়া পথের অবিরাম যাত্রায়।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-26:reel
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=6
+state:scene_idx=13
