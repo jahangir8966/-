@@ -684,3 +684,12 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=1
 state:scene_idx=16
+https://news.google.com/rss/articles/CBMiXEFVX3lxTE5kYzU3MGwyUXFUdjRUdTlUQ3V5WHJYSjZ4OVVIaFZfVnpzYkxZbGd4S2lDYWw3Vks3Rk5ILUp6M2dKQjBiS2dPUnFDSHlJUlBIekJlLVdVT0dvSFpV?oc=5
+title:374eeffbbcf60df8c1c3ae57a89bb924
+hl_text:ওসমান হাদীর স্মৃতিতে: বিবেকের মৃতদেহ বয়ে চলছি আজও আমরা সকলে।
+speaker:ওসমান হাদী
+daily:2026-11-27:card
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=2
+state:scene_idx=17
