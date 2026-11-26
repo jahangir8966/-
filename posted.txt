@@ -657,3 +657,12 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=6
 state:scene_idx=13
+https://news.google.com/rss/articles/CBMiVEFVX3lxTE51V1NwMTM4NU8tOG5zMDhJQ0FYa21xUzhzU2NxRTBGSWRpQmlZZ2szWkhHWjljOWVxQmVDaTNxV3RjU29MTW5OeU55Z1l4WmZGN2pYWA?oc=5
+title:80b910e3c99825bdb309bee6ef280e5a
+hl_text:হরমুজ প্রণালি ইরানের ‘সম্পূর্ণ নিয়ন্ত্রণে’ রয়েছে : আইআরজিসি
+speaker:ইরান
+daily:2026-11-26:text
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=7
+state:scene_idx=14
