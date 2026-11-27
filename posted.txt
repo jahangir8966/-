@@ -735,3 +735,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=7
 state:scene_idx=22
+https://news.google.com/rss/articles/CBMiV0FVX3lxTFBFc1hPT3F3dkpaLUY1WENXaDZ0WU84RlFGMDJZcEVWNThnUzVkYmdBQ3Z0a2ZKNVdINU0wSjUyeVlFdkRnOFA3ZGZ6a3pHNm9CYmNDWUtmTQ?oc=5
+title:d99aa284c23fdde5bf5f22bd8fcc24cf
+hl_text:গোপালগঞ্জ নিয়ে হাদির আশঙ্কা সত্যি প্রমাণ: আবদুল্লাহ আল জাবের
+daily:2026-11-28:card
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=0
+state:scene_idx=23
