@@ -701,3 +701,11 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=3
 state:scene_idx=18
+life_ai_85cf8924
+hl_text:মধ্যবিত্তের আত্মসম্মান কোনো বাহ্যিক প্রাচুর্যে নয়, বরং নীরব সংগ্রাম আর আত্মবিশ্বাসের দৃঢ়তায় গড়ে ওঠে।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-27:reel
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=4
+state:scene_idx=19
