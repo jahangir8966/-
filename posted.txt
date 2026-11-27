@@ -726,3 +726,12 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=6
 state:scene_idx=21
+https://news.google.com/rss/articles/CBMiVEFVX3lxTFBaQWhmSEdSZkVHT2Z0cmpuQktFMnBsZHhMZDBXN2pSMENlOUtrb1loa0JGNXNNWmZla09EeTNOTU42S1pXbXdMbnZEbGJYZUZheUVQVg?oc=5
+title:5f7864dce7438bd4790ced57c249836f
+hl_text:আসিফ নজরুল: গোপালগঞ্জে সম্মিলিত শাস্তি অমানবিক ও বিপজ্জনক
+speaker:আসিফ নজরুল
+daily:2026-11-28:card
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=7
+state:scene_idx=22
