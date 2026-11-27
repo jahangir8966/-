@@ -717,3 +717,12 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=5
 state:scene_idx=20
+https://news.google.com/rss/articles/CBMiYkFVX3lxTE1yUkY0Vml3eGQ3OTgtZHZyWnk3VEdTNjZpTmtxajBrRDBncW5SbXlXM2xlTVMtUnBDVENXQXQ5RWU2NEMzLVIzMk5MZHNUMnJBZkxkY2czUGkxRU1wVERGZzBn?oc=5
+title:8e3e1cedb82c573e56a3fa149ce74dc0
+hl_text:ইরান ও হুতি: যুদ্ধবিরতি নয়, দরকার দীর্ঘমেয়াদি কূটনীতি
+speaker:ইরান
+daily:2026-11-27:text
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=6
+state:scene_idx=21
