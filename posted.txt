@@ -693,3 +693,11 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=2
 state:scene_idx=17
+life_ai_0c07c46c
+hl_text:মধ্যবিত্তের ঘরে জন্ম, সীমাবদ্ধতা নয়; অদম্য শক্তির উৎস। ভিতরের জোরটাই সবচেয়ে বড় পুঁজি।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-27:reel
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=3
+state:scene_idx=18
