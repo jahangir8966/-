@@ -768,3 +768,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=3
 state:scene_idx=26
+life_ai_013a2f53
+hl_text:মা-বাবার নীরব আত্মত্যাগই আমাদের সফলতার অদৃশ্য ভিত্তি; যা আত্মসম্মান ও দায়িত্ববোধ শেখায়।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-28:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=4
+state:scene_idx=27
