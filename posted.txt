@@ -760,3 +760,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=2
 state:scene_idx=25
+life_ai_1b4e173a
+hl_text:বাবার পুরোনো জুতার ভেতরেও সন্তানের নতুন স্বপ্নের জন্য জায়গা থাকে।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-28:reel
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=3
+state:scene_idx=26
