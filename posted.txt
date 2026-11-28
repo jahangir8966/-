@@ -802,3 +802,12 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=7
 state:scene_idx=30
+https://news.google.com/rss/articles/CBMiVkFVX3lxTE9fQ01fUG5GLWR4dHdNWGpiUVpuMWpXYVBkYnppaU9xLUpaelUwTy1OZ3VwcXp5Q1hZYlpKM2dBYWljdTQ1STFrU21VUUwtV2RFVFNDY1ZB?oc=5
+title:4a84bf6dddfb9245f6fdb4de96539458
+hl_text:রাজশাহী থেকে শিক্ষা নেওয়ার আছে দেশের ৬৩ জেলার: আজহারী
+speaker:আজহারী
+daily:2026-11-29:card
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=0
+state:scene_idx=31
