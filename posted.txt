@@ -752,3 +752,11 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=1
 state:scene_idx=24
+life_ai_8135b5a8
+hl_text:বাবা-মা শুধু অন্ন জোগায় না, আত্মসম্মান আর মূল্যবোধের অদৃশ্য উত্তরাধিকারও রেখে যায়।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-28:reel
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=2
+state:scene_idx=25
