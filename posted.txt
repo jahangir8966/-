@@ -811,3 +811,12 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=0
 state:scene_idx=31
+https://news.google.com/rss/articles/CBMiVEFVX3lxTE84OWtldFNhQ3ZGWEY1OUtqZmduS21DWHJtN1d1SWtwYlJZSmszSVRNQ0tlb1c4NklNMjg1ME9ZYXluSm9PXy1LX3ZTR3ZtbnRvcEk1ZQ?oc=5
+title:1ea0705e26f4152036ef969cea54ebbd
+hl_text:ডিসেম্বরে ওসমান হাদির মতো হত্যার আশঙ্কা করছি: ব্যারিস্টার ফুয়াদ
+speaker:ওসমান হাদী
+daily:2026-11-29:card
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=1
+state:scene_idx=32
