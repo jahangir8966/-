@@ -776,3 +776,12 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=4
 state:scene_idx=27
+https://news.google.com/rss/articles/CBMiVEFVX3lxTFAtTXNnQklXc1JJdWxBZ3d0UW1FNnpYSGU0SEp0Sm9GeWpNcl9Yb1FOWThGMlBzRWNfcU1wVUtDaWVVSWJ5QWV0U1Aza3FEMGdQSlEzVg?oc=5
+title:d378fc26844d2a16f63f170775c885b3
+hl_text:ইরানে চাহিদার অধিকাংশ ওষুধ মজুত রয়েছে: স্বাস্থ্য কর্মকর্তা
+speaker:ইরান
+daily:2026-11-28:text
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=5
+state:scene_idx=28
