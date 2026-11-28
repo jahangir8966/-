@@ -793,3 +793,12 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=6
 state:scene_idx=29
+https://news.google.com/rss/articles/CBMiTEFVX3lxTE5mcnk3SnNvRGZNYk03b0k5YktrQWsxX1pMS09PejRVYmt4emVMUUxIbkpMUHEtVGRMU1MtSnJPSEtiTW13cVh2SVgxZXo?oc=5
+title:868f18c4676acebef19b5a4a30fed983
+hl_text:ছাত্রলীগের রক্তচক্ষু উপেক্ষা করে বৈধ সিট নিশ্চিত করেছিলেন হাসনাত আব্দুল্লাহ ও আমি।
+speaker:হাসনাত আব্দুল্লাহ
+daily:2026-11-29:card
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=7
+state:scene_idx=30
