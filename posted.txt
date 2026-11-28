@@ -785,3 +785,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=5
 state:scene_idx=28
+https://news.google.com/rss/articles/CBMiWkFVX3lxTE5YS014YnZGTW9YY09VU0dRcTVtbmxOVW00VFFWVDMzTlEwMDlwdW9ZZlNuMFRXUDVHOGdnTXFqV3dkWVZ0UGFrelBiLVlMUkJobFlCOGFVcWEtZw?oc=5
+title:659ae08cfd97b37ba33c032c0b95c827
+hl_text:ভারতের নিরাপত্তা নিশ্চিত করতে বাংলাদেশের শান্তি অত্যাবশ্যক: পাটওয়ারী
+daily:2026-11-28:card
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=6
+state:scene_idx=29
