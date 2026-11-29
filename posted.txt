@@ -820,3 +820,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=1
 state:scene_idx=32
+life_ai_394c362d
+hl_text:মধ্যবিত্তের সংগ্রাম শুধু টিকে থাকা নয়, নিজের মূল্যবোধে অটল থেকে স্বকীয়তা অর্জনের এক নীরব যুদ্ধ।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-29:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=2
+state:scene_idx=33
