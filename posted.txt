@@ -828,3 +828,11 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=2
 state:scene_idx=33
+life_ai_9de97899
+hl_text:ছেঁড়া ফাটা নয়, মধ্যবিত্তের গায়ে হাসিমুখে জড়ানো থাকে অতীতের শত শত না বলা সংগ্রামের ইতিহাস।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-29:reel
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=3
+state:scene_idx=34
