@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 FB_PAGE_ID = os.environ.get("FB_PAGE_ID", "").strip()
 FB_ACCESS_TOKEN = os.environ.get("FB_ACCESS_TOKEN", "").strip()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-PEXELS_API_KEY = os.environ.get("PEXELS_API_KEY", "").strip()
+HF_TOKEN = os.environ.get("HF_TOKEN", "").strip()
 
 POSTED_FILE = "posted.txt"
 FONT_FILE = "HindSiliguri-Bold.ttf"
@@ -113,9 +113,9 @@ def call_free_ai_fallback(prompt):
     return ""
 
 BD_SINGLE_AVATAR_PROMPTS = [
-    "Photorealistic front-facing portrait of a graceful 21 year old Bangladeshi Muslim woman in modest salwar kameez and hijab looking directly at camera, Dhaka park background, 85mm DSLR",
-    "Photorealistic front-facing portrait of a 21 year old Bangladeshi Muslim woman in pastel kurti and hijab sitting in a cafe looking directly at camera, warm lighting, 8k DSLR",
-    "Photorealistic front-facing portrait of a 21 year old Bangladeshi Muslim woman in modest outfit standing by a river looking directly at camera, sunset light, DSLR"
+    "Photorealistic medium close-up portrait from chest up of a graceful 21 year old Bangladeshi Muslim woman in modest salwar kameez and hijab looking directly at camera, Dhaka park background, 85mm DSLR",
+    "Photorealistic medium close-up portrait of a 21 year old Bangladeshi Muslim woman in pastel kurti and hijab sitting in a cafe looking directly at camera, warm lighting, 8k DSLR",
+    "Photorealistic medium close-up portrait of a 21 year old Bangladeshi Muslim woman in modest outfit standing by a river looking directly at camera, sunset light, DSLR"
 ]
 
 LIFE_QUOTES_BANK = [
@@ -123,56 +123,56 @@ LIFE_QUOTES_BANK = [
         "id": "life_v1",
         "topic": "পারিবারিক বাস্তবতা",
         "quote": "পকেট ভর্তি টাকা থাকলে পুরো দুনিয়া চেনে, আর পকেট খালি হলে নিজের মানুষগুলোও অচেনা হয়ে যায়।",
-        "voice_script": "আসসালামু আলাইকুম। জীবনের খুব কঠিন কিন্তু সত্যি একটি বাস্তবতা হলো, আপনার সুসময়ে চারপাশে মানুষের অভাব হবে না। কিন্তু পকেট যখন খালি থাকবে, তখন দেখবেন সবচেয়ে কাছের মানুষগুলোও কেমন যেন দূরত্ব বজায় রাখছে। তাই অন্যের করুণার ওপর ভরসা না করে নিজের পায়ে দাঁড়াতে শিখুন।",
+        "voice_script": "আসসালামু আলাইকুম। জীবনের কঠিন একটি বাস্তবতা হলো, আপনার সুসময়ে চারপাশে মানুষের অভাব হবে না। কিন্তু পকেট খালি থাকলে সবচেয়ে কাছের মানুষগুলোও দূরত্ব বজায় রাখে। তাই অন্যের ওপর ভরসা না করে নিজের পায়ে দাঁড়াতে শিখুন।",
         "caption": "বাস্তবতা বড়ই অদ্ভুত। সুসময়ে যারা ছায়ার মতো পাশে থাকে, একটু দুঃসময় এলেই তাদের খুঁজে পাওয়া কঠিন হয়ে পড়ে। তাই কারো ওপর অভিমান না করে নীরবে নিজের ক্যারিয়ার ও অবস্থান তৈরি করুন।"
     },
     {
         "id": "life_v2",
         "topic": "দায়িত্ব ও মধ্যবিত্ত জীবন",
         "quote": "পরিবারের দায়িত্ব কাঁধে তুলে নেওয়া মানুষগুলো নিজের হাজারো শখ হাসিমুখে মাটিচাপা দিয়ে দেয়।",
-        "voice_script": "আসসালামু আলাইকুম। আমাদের চারপাশে এমন অনেক মানুষ আছে, যারা পরিবারের সবার মুখে হাসি ফোটাতে গিয়ে নিজের শখ আর স্বপ্নগুলোকে নীরবে বিসর্জন দেয়। মাস শেষে সবার আবদার পূরণ করার পর নিজের জন্য আর কিছুই অবশিষ্ট থাকে না। তবুও প্রিয়জনদের মুখের হাসিটাই তাদের বেঁচে থাকার শক্তি।",
+        "voice_script": "আসসালামু আলাইকুম। আমাদের চারপাশে এমন অনেক মানুষ আছে, যারা পরিবারের সবার মুখে হাসি ফোটাতে গিয়ে নিজের শখ আর স্বপ্নগুলোকে নীরবে বিসর্জন দেয়। মাস শেষে সবার আবদার পূরণ করার পর নিজের জন্য আর কিছুই বাকি থাকে না।",
         "caption": "নিজের শখ বিসর্জন দিয়ে যারা দিনরাত পরিবারের জন্য লড়ে যান, তারা কখনো নিজেদের ক্লান্তির গল্প কাউকে বলেন না। প্রতিটি পরিবারের এমন নীরব যোদ্ধাদের প্রতি রইল গভীর শ্রদ্ধা।"
     },
     {
         "id": "life_v3",
         "topic": "আত্মসম্মান ও ব্যক্তিত্ব",
         "quote": "যেখানে আপনার উপস্থিতির কোনো মূল্য নেই, সেখানে জোর করে থেকে নিজের আত্মসম্মান নষ্ট করবেন না।",
-        "voice_script": "আসসালামু আলাইকুম। কোনো সম্পর্ক বা কোনো আড্ডায় যদি বুঝতে পারেন আপনার কথার কিংবা আপনার উপস্থিতির কোনো গুরুত্ব নেই, তবে সেখান থেকে নীরবে সরে আসাই সবচেয়ে বুদ্ধিমানের কাজ। জোর করে হয়তো কারো সাথে যোগাযোগ রাখা যায়, কিন্তু কখনোই সম্মান পাওয়া যায় না।",
+        "voice_script": "আসসালামু আলাইকুম। কোনো সম্পর্ক বা আড্ডায় যদি বুঝতে পারেন আপনার কথার কিংবা উপস্থিতির কোনো গুরুত্ব নেই, তবে সেখান থেকে নীরবে সরে আসাই বুদ্ধিমানের কাজ। জোর করে কারো সাথে থাকা যায়, কিন্তু সম্মান পাওয়া যায় না।",
         "caption": "জোর করে কখনো কারো প্রিয় হওয়া যায় না। জীবনে মানসিক প্রশান্তি ধরে রাখতে চাইলে কোথায় কথা বলতে হবে আর কোথা থেকে নীরবে সরে আসতে হবে, তা বুঝতে শেখাটা জরুরি।"
     },
     {
         "id": "life_v4",
         "topic": "সফলতা ও ধৈর্য",
         "quote": "মানুষ আপনার সংগ্রামের দিনগুলো মনে রাখবে না, তারা শুধু আপনার সফলতার ফলাফলটুকুই দেখবে।",
-        "voice_script": "আসসালামু আলাইকুম। আজ আপনি কত রাত না ঘুমিয়ে পরিশ্রম করছেন, কতবার ব্যর্থ হয়ে আবার নতুন করে ঘুরে দাঁড়ানোর চেষ্টা করছেন, তার খবর কেউ রাখবে না। সমাজ শুধু আপনার শেষ সফলতাটুকুই বিচার করবে। তাই সমালোচনায় কান না দিয়ে নিজের লক্ষ্যে অবিচল থাকুন।",
+        "voice_script": "আসসালামু আলাইকুম। আজ আপনি কত রাত না ঘুমিয়ে পরিশ্রম করছেন, কতবার ব্যর্থ হয়ে আবার ঘুরে দাঁড়ানোর চেষ্টা করছেন, তার খবর কেউ রাখবে না। সমাজ শুধু আপনার শেষ সফলতাটুকুই বিচার করবে। তাই নিজের লক্ষ্যে অবিচল থাকুন।",
         "caption": "আজ যারা আপনার ব্যর্থতা দেখে বাঁকা হাসি হাসছে, আগামীকাল আপনার সফলতাই তাদের সব কথার জবাব দেবে। মানুষের কথায় মনোবল না হারিয়ে নিজের কাজে ডুবে থাকুন।"
     },
     {
         "id": "life_v5",
         "topic": "পারিবারিক বন্ধন",
         "quote": "রক্তের সম্পর্কগুলো কখনো ইগো বা জেদের কাছে হেরে যেতে দেবেন না, কারণ দিনশেষে পরিবারই আমাদের শেষ আশ্রয়।",
-        "voice_script": "আসসালামু আলাইকুম। সামান্য অভিমান বা ক্ষণিকের রাগের মাথায় আমরা অনেক সময় নিজের ভাইবোন বা পরিবারের মানুষগুলোর সাথে কথা বলা বন্ধ করে দিই। অথচ জীবনের বড় কোনো বিপদে বাইরের সবাই যখন সরে দাঁড়ায়, তখন এই পরিবারের মানুষগুলোই সবার আগে পাশে এসে দাঁড়ায়।",
+        "voice_script": "আসসালামু আলাইকুম। সামান্য অভিমান বা রাগের মাথায় আমরা অনেক সময় নিজের পরিবারের মানুষগুলোর সাথে কথা বলা বন্ধ করে দিই। অথচ জীবনের বড় কোনো বিপদে বাইরের সবাই সরে দাঁড়ালেও পরিবারই সবার আগে পাশে এসে দাঁড়ায়।",
         "caption": "জেদ আর অহংকার মানুষের সম্পর্কগুলোকে ভেতর থেকে নষ্ট করে দেয়। বাইরের হাজারটা চাকচিক্যের ভিড়েও দিনশেষে নিজের পরিবারই মানুষের সবচেয়ে নিরাপদ আশ্রয়স্থল।"
     },
     {
         "id": "life_v6",
         "topic": "মা-বাবার দোয়া",
         "quote": "পৃথিবীতে সবকিছু আবার নতুন করে অর্জন করা গেলেও মা-বাবার ছায়া একবার হারালে আর কখনো ফিরে পাওয়া যায় না।",
-        "voice_script": "আসসালামু আলাইকুম। জীবন ও জীবিকার ব্যস্ততায় আমরা প্রায়ই ভুলে যাই যে আমাদের আজকের অবস্থানের পেছনে সবচেয়ে বড় অবদান আমাদের মা-বাবার। আমাদের বয়স বাড়ার সাথে সাথে তাঁদের বয়সও কিন্তু ফুরিয়ে আসছে। তাই শত ব্যস্ততার মাঝেও মা-বাবার সেবা করুন।",
+        "voice_script": "আসসালামু আলাইকুম। জীবিকার ব্যস্ততায় আমরা প্রায়ই ভুলে যাই যে আমাদের আজকের অবস্থানের পেছনে সবচেয়ে বড় অবদান আমাদের মা-বাবার। তাই শত ব্যস্ততার মাঝেও প্রতিদিন অন্তত কিছুক্ষণ মা-বাবার খোঁজ নিন, তাঁদের সেবা করুন।",
         "caption": "পৃথিবীর সবচেয়ে নিঃস্বার্থ ভালোবাসার নাম মা-বাবা। তাঁরা বেঁচে থাকতেই তাঁদের কদর করুন, কারণ মা-বাবার সন্তুষ্টি ও দোয়াই জীবনের সবচেয়ে বড় বরকত।"
     },
     {
         "id": "life_v7",
         "topic": "মানসিক প্রশান্তি",
         "quote": "সব তর্কে জিততে নেই, কিছু মানুষের ভুল ভাঙানোর চেয়ে নীরব থেকে নিজের মানসিক শান্তি বাঁচানো অনেক ভালো।",
-        "voice_script": "আসসালামু আলাইকুম। বয়স ও অভিজ্ঞতা বাড়ার সাথে সাথে আপনি বুঝতে পারবেন, পৃথিবীর সব তর্কে জেতার প্রয়োজন নেই। যারা আপনাকে ভুল বোঝার জন্য আগে থেকেই মনস্থির করে রেখেছে, তাদের হাজারটা যুক্তি দিয়েও বোঝানো যাবে না। তাই মৃদু হেসে নিজের মানসিক শান্তিকে গুরুত্ব দিন।",
+        "voice_script": "আসসালামু আলাইকুম। বয়স বাড়ার সাথে সাথে আপনি বুঝতে পারবেন, পৃথিবীর সব তর্কে জেতার প্রয়োজন নেই। যারা আপনাকে ভুল বোঝার জন্য আগেই মনস্থির করে রেখেছে, তাদের যুক্তি দিয়ে বোঝানো যাবে না। তাই নিজের মানসিক শান্তিকে গুরুত্ব দিন।",
         "caption": "নীরবতা সবসময় দুর্বলতা নয়, অনেক সময় এটি সবচেয়ে বড় পরিণতবোধের পরিচয়। নিজের মানসিক শান্তি নষ্ট করে অযথা তর্কে জড়াবেন না।"
     },
     {
         "id": "life_v8",
         "topic": "আত্মউন্নয়ন ও লক্ষ্য",
         "quote": "অন্যের সাজানো জীবন দেখে হতাশ হবেন না, আপনার প্রতিযোগিতা হোক গতকালের আপনার সাথে।",
-        "voice_script": "আসসালামু আলাইকুম। সোশ্যাল মিডিয়ায় অন্যের চাকচিক্যময় জীবন দেখে নিজের জীবনকে কখনো ছোট মনে করবেন না। প্রতিটি মানুষের জীবনযাত্রা ও সময়ের ঘড়ি আলাদা। অন্যের সাথে পাল্লা না দিয়ে প্রতিদিন নিজেকে গতকালের চেয়ে একটু হলেও উন্নত করার চেষ্টা করুন।",
+        "voice_script": "আসসালামু আলাইকুম। সোশ্যাল মিডিয়ায় অন্যের চাকচিক্যময় জীবন দেখে নিজের জীবনকে কখনো ছোট মনে করবেন না। অন্যের সাথে পাল্লা না দিয়ে প্রতিদিন নিজেকে গতকালের চেয়ে একটু হলেও উন্নত করার চেষ্টা করুন।",
         "caption": "প্রতিদিন একটু একটু করে নিজেকে গড়ে তুলুন। অন্যের সাথে তুলনা কেবল হতাশা বাড়ায়, আর নিজের ওপর মনোযোগ দিলে আসে কাঙ্ক্ষিত সফলতা।"
     }
 ]
@@ -397,29 +397,29 @@ def save_persistent_memory(link_key, title_key, headline_text, speaker_name, pos
 
 def decide_scheduled_post_type(daily_counts):
     """
-    বাংলাদেশ সময় অনুযায়ী ডেইলি ৩টি রিলস, ১টি টেক্সট পোস্ট এবং ৩টি ফটোকার্ড শিডিউল:
-    - সকাল ৭:৩০ (hour 6-8)   -> card (ফটোকার্ড ১)
-    - সকাল ১০:০০ (hour 9-11) -> reel (রিলস ১)
-    - দুপুর ১২:৩০ (hour 12-13)-> text (টেক্সট পোস্ট ১)
-    - বিকাল ৩:৩০ (hour 14-16) -> reel (রিলস ২)
-    - বিকাল ৫:৩০ (hour 17-18) -> card (ফটোকার্ড ২)
-    - রাত ৮:০০ (hour 19-20)  -> reel (রিলস ৩)
-    - রাত ১০:০০ (hour 21-23) -> card (ফটোকার্ড ৩)
+    বাংলাদেশ প্রাইম টাইম স্লট:
+    - সকাল ৮:২৫ (hour 7-9)   -> card (ফটোকার্ড ১)
+    - সকাল ১০:৫৫ (hour 10-12)-> reel (রিলস ১)
+    - দুপুর ১:২৫ (hour 13-14) -> text (টেক্সট স্ট্যাটাস ১)
+    - বিকাল ৪:২৫ (hour 15-17) -> reel (রিলস ২)
+    - সন্ধ্যা ৬:৪০ (hour 18-19)-> card (ফটোকার্ড ২)
+    - রাত ৮:২৫ (hour 20-21)  -> reel (রিলস ৩)
+    - রাত ১০:১০ (hour 22-23) -> card (ফটোকার্ড ৩)
     """
     bd_hour = datetime.now(timezone(timedelta(hours=6))).hour
-    if 6 <= bd_hour <= 8:
+    if 7 <= bd_hour <= 9:
         preferred = "card"
-    elif 9 <= bd_hour <= 11:
+    elif 10 <= bd_hour <= 12:
         preferred = "reel"
-    elif 12 <= bd_hour <= 13:
+    elif 13 <= bd_hour <= 14:
         preferred = "text"
-    elif 14 <= bd_hour <= 16:
+    elif 15 <= bd_hour <= 17:
         preferred = "reel"
-    elif 17 <= bd_hour <= 18:
+    elif 18 <= bd_hour <= 19:
         preferred = "card"
-    elif 19 <= bd_hour <= 20:
+    elif 20 <= bd_hour <= 21:
         preferred = "reel"
-    elif 21 <= bd_hour <= 23:
+    elif 22 <= bd_hour <= 23:
         preferred = "card"
     else:
         preferred = "card"
@@ -559,8 +559,8 @@ def generate_fresh_life_script(past_headlines):
 
 নিয়মাবলী:
 1. [TOPIC]: ২ থেকে ৩ শব্দের বিষয়।
-2. [QUOTE]: ভিডিওর স্ক্রিনে দেখানোর জন্য ১২ থেকে ১৮ শব্দের একটি বাস্তবসম্মত উক্তি।
-3. [VOICE]: ২০ থেকে ২৫ সেকেন্ডের ভয়েসওভারের জন্য ৫০ থেকে ৬৫ শব্দের স্বাভাবিক বাংলা স্ক্রিপ্ট ('আসসালামু আলাইকুম' দিয়ে শুরু করবে)।
+2. [QUOTE]: ভিডিওর স্ক্রিনে দেখানোর জন্য ১২ থেকে ১৬ শব্দের একটি বাস্তবসম্মত উক্তি।
+3. [VOICE]: ১৩ থেকে ১৬ সেকেন্ডের ভয়েসওভারের জন্য ৩৫ থেকে ৪৫ শব্দের স্বাভাবিক বাংলা স্ক্রিপ্ট ('আসসালামু আলাইকুম' দিয়ে শুরু করবে)।
 4. [CAPTION]: ফেসবুক রিলসের ক্যাপশনের জন্য ৩ বাক্যের একটি প্রাসঙ্গিক লেখা (QUOTE লাইনটি ক্যাপশনে হুবহু রিপিট করবে না)।
 
 ঠিক এই ফরম্যাটে উত্তর দাও:
@@ -588,7 +588,7 @@ def generate_fresh_life_script(past_headlines):
         voice = v_m.group(1).strip() if v_m else ""
         caption = c_m.group(1).strip() if c_m else ""
 
-        if quote and len(voice) > 35:
+        if quote and len(voice) > 30:
             uid = f"life_ai_{hashlib.md5(quote.encode('utf-8')).hexdigest()[:8]}"
             return {"id": uid, "topic": topic, "quote": quote, "voice_script": voice, "caption": caption or quote}
     return None
@@ -767,7 +767,7 @@ async def create_female_voiceover(script_text, audio_path="voice.mp3"):
                     subprocess.run([
                         "ffmpeg", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1",
                         "-i", "raw_google_vids.pcm",
-                        "-af", "adelay=150|150,apad=pad_dur=0.5",
+                        "-af", "adelay=150|150,apad=pad_dur=0.4",
                         "-c:a", "libmp3lame", "-b:a", "192k", audio_path
                     ], check=True)
                     if os.path.exists(audio_path) and os.path.getsize(audio_path) > 10000:
@@ -776,11 +776,11 @@ async def create_female_voiceover(script_text, audio_path="voice.mp3"):
             pass
 
     raw_tts = "raw_edge.mp3"
-    communicate = edge_tts.Communicate(clean_speech, "bn-BD-NabanitaNeural", rate="-4%", pitch="+1Hz")
+    communicate = edge_tts.Communicate(clean_speech, "bn-BD-NabanitaNeural", rate="-3%", pitch="+1Hz")
     await communicate.save(raw_tts)
     subprocess.run([
         "ffmpeg", "-y", "-i", raw_tts,
-        "-af", "equalizer=f=250:width_type=h:width=100:g=3,acompressor=threshold=-18dB:ratio=2.5:attack=15:release=200,apad=pad_dur=0.5",
+        "-af", "equalizer=f=250:width_type=h:width=100:g=3,acompressor=threshold=-18dB:ratio=2.5:attack=15:release=200,apad=pad_dur=0.4",
         "-c:a", "libmp3lame", "-b:a", "192k", audio_path
     ], check=True)
 
@@ -795,67 +795,84 @@ def get_user_uploaded_clips():
             seen.add(bname)
     return valid_clips
 
-def get_audio_duration(audio_path):
+def get_media_duration(media_path):
     try:
         out = subprocess.check_output([
             "ffprobe", "-v", "error", "-show_entries", "format=duration",
-            "-of", "default=noprint_wrappers=1:nokey=1", audio_path
+            "-of", "default=noprint_wrappers=1:nokey=1", media_path
         ], text=True).strip()
         return float(out)
     except Exception:
-        return 20.0
+        return 10.0
 
-def _run_lipsync_worker(video_path, audio_path, synced_out):
-    from gradio_client import Client, handle_file
-    for sp in ["camenduru/Wav2Lip", "subhash25rawat/Wav2Lip", "vinthony/SadTalker"]:
+def _connect_gradio_space(space_name):
+    from gradio_client import Client
+    if HF_TOKEN:
         try:
-            client = Client(sp)
-            res = client.predict(handle_file(video_path), handle_file(audio_path), fn_index=0)
+            return Client(space_name, hf_token=HF_TOKEN)
+        except TypeError:
+            return Client(space_name, token=HF_TOKEN)
+    return Client(space_name)
+
+def _run_modern_lipsync_worker(video_path, audio_path, synced_out):
+    from gradio_client import handle_file
+    modern_spaces = [
+        "fffiloni/LatentSync",
+        "ymo2017/latentsync-16-zero",
+        "ByteDance/LatentSync-1.5",
+        "TMElyralab/MuseTalk",
+        "henrybit/musetalk-1-5"
+    ]
+    for sp in modern_spaces:
+        try:
+            print(f"Modern Lip-Sync চেষ্টা চলছে ({sp})...")
+            client = _connect_gradio_space(sp)
+            try:
+                res = client.predict(handle_file(video_path), handle_file(audio_path), api_name="/predict")
+            except Exception:
+                res = client.predict(handle_file(video_path), handle_file(audio_path), fn_index=0)
+
             vid_res = res[0] if isinstance(res, (list, tuple)) else res
             if isinstance(vid_res, dict) and "video" in vid_res:
                 vid_res = vid_res["video"]
             if vid_res and os.path.exists(str(vid_res)) and os.path.getsize(str(vid_res)) > 30000:
                 shutil.copy(str(vid_res), synced_out)
+                print(f"সফলভাবে লিপ-সিঙ্ক সম্পন্ন হয়েছে ({sp})")
                 return synced_out
-        except Exception:
+        except Exception as e:
+            print(f"{sp} স্পেস ব্যস্ত বা অনুপলব্ধ: {e}")
             continue
     return None
 
-def sync_lips_with_timeout(video_path, audio_path, synced_out="lipsynced_raw.mp4", max_seconds=65):
-    """সর্বোচ্চ ৬৫ সেকেন্ডের মধ্যে Lip-Sync চেষ্টা করবে, যাতে কখনোই ১১ মিনিট আটকে না থাকে"""
+def sync_lips_with_timeout(video_path, audio_path, synced_out="lipsynced_raw.mp4", max_seconds=85):
     try:
         with ThreadPoolExecutor(max_workers=1) as executor:
-            future = executor.submit(_run_lipsync_worker, video_path, audio_path, synced_out)
+            future = executor.submit(_run_modern_lipsync_worker, video_path, audio_path, synced_out)
             return future.result(timeout=max_seconds)
     except FuturesTimeoutError:
-        print("Lip-Sync সার্ভার ব্যস্ত থাকায় ৬৫ সেকেন্ড পর স্কিপ করা হলো।")
+        print("Lip-Sync সার্ভার ব্যস্ত থাকায় ৮৫ সেকেন্ড পর পরবর্তী ধাপে যাচ্ছে।")
     except Exception:
         pass
     return None
 
 def build_single_scene_lipsync_reel(quote_text, topic_badge, scene_idx, audio_path="voice.mp3", output_video="reel.mp4"):
     create_transparent_quote_overlay(quote_text, topic_badge, "overlay.png")
-    audio_dur = get_audio_duration(audio_path)
+    audio_dur = get_media_duration(audio_path)
     local_clips = get_user_uploaded_clips()
     base_video = "single_base.mp4"
 
     if local_clips:
         chosen_clip = local_clips[scene_idx % len(local_clips)]
-        print(f"নির্বাচিত সিঙ্গেল ভিডিও ক্লিপ: {chosen_clip}")
+        print(f"নির্বাচিত ভিডিও ক্লিপ: {chosen_clip}")
+        clip_dur = max(4.0, get_media_duration(chosen_clip))
+        target_dur = audio_dur + 0.4
+        speed_factor = min(1.55, max(1.0, target_dur / clip_dur))
+
         subprocess.run([
-            "ffmpeg", "-y", "-i", chosen_clip,
-            "-vf", "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25",
-            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", "clean_single.mp4"
-        ], check=True)
-        subprocess.run([
-            "ffmpeg", "-y", "-i", "clean_single.mp4",
-            "-filter_complex", "[0:v]reverse[r];[0:v][r]concat=n=2:v=1:a=0[v]",
-            "-map", "[v]", "-c:v", "libx264", "-pix_fmt", "yuv420p", "pingpong_unit.mp4"
-        ], check=True)
-        subprocess.run([
-            "ffmpeg", "-y", "-stream_loop", "-1", "-i", "pingpong_unit.mp4",
-            "-t", str(audio_dur + 0.5),
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", base_video
+            "ffmpeg", "-y", "-stream_loop", "-1", "-i", chosen_clip,
+            "-t", str(target_dur),
+            "-vf", f"setpts={speed_factor}*PTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25",
+            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", base_video
         ], check=True)
     else:
         p = BD_SINGLE_AVATAR_PROMPTS[scene_idx % len(BD_SINGLE_AVATAR_PROMPTS)]
@@ -872,12 +889,12 @@ def build_single_scene_lipsync_reel(quote_text, topic_badge, scene_idx, audio_pa
             Image.new("RGB", (1080, 1920), COLOR_PALETTES[0]["bg1"]).save(ip)
 
         subprocess.run([
-            "ffmpeg", "-y", "-loop", "1", "-i", ip, "-t", str(audio_dur + 0.5),
-            "-vf", "scale=1080:1920,zoompan=z='min(zoom+0.0004,1.10)':d=750:x='iw/2-(iw/zoom/2)':y='ih/3-(ih/zoom/3)':s=1080x1920:fps=25",
+            "ffmpeg", "-y", "-loop", "1", "-i", ip, "-t", str(audio_dur + 0.4),
+            "-vf", "scale=1080:1920,zoompan=z='min(zoom+0.0004,1.08)':d=750:x='iw/2-(iw/zoom/2)':y='ih/3-(ih/zoom/3)':s=1080x1920:fps=25",
             "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", base_video
         ], check=True)
 
-    synced_vid = sync_lips_with_timeout(base_video, audio_path, "lipsynced_raw.mp4", max_seconds=65)
+    synced_vid = sync_lips_with_timeout(base_video, audio_path, "lipsynced_raw.mp4", max_seconds=85)
     final_visual = synced_vid if (synced_vid and os.path.exists(synced_vid)) else base_video
 
     subprocess.run([
@@ -927,7 +944,6 @@ async def main():
     post_type = decide_scheduled_post_type(daily_counts)
     print(f"আজকের হিসাব ({bd_today}): {daily_counts} | এখন পোস্ট হবে: {post_type}")
 
-    # ১. রিলস ভিডিও (ডেইলি ৩টি)
     if post_type == "reel":
         chosen_quote = next(
             (item for item in LIFE_QUOTES_BANK if item["id"] not in posted_set and not is_duplicate_topic(item["quote"], all_past_headlines)),
@@ -942,7 +958,6 @@ async def main():
             save_persistent_memory(chosen_quote["id"], "", chosen_quote["quote"], "জীবনবোধ_রিলস", "reel", bd_today, next_card_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
             return
 
-    # ২. টেক্সট স্ট্যাটাস পোস্ট (ডেইলি ১টি)
     if post_type == "text":
         news_item = fetch_fresh_diverse_news(TEXT_POST_QUERIES, posted_set, all_past_headlines, set())
         if news_item:
@@ -950,14 +965,12 @@ async def main():
             if post_text_to_fb(page_id, token, status_text):
                 save_persistent_memory(news_item["link_key"], news_item["title_key"], news_item["title"], news_item["speaker"], "text", bd_today, next_card_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
                 return
-        # টেক্সট পোস্ট ফলব্যাক
         fb_hadi = random.choice(OSMAN_HADI_BANK)
         status_fallback = f"“{fb_hadi['quote']}”\n- {fb_hadi['speaker']}\n\n{fb_hadi['caption']}"
         if post_text_to_fb(page_id, token, status_fallback):
             save_persistent_memory("", "", fb_hadi["quote"], "ওসমান হাদী", "text", bd_today, next_card_pool_idx, next_layout_idx, next_palette_idx, next_scene_idx)
             return
 
-    # ৩. ফটোকার্ড পোস্ট (ডেইলি ৩টি: জামায়াত/এনসিপি, বিশ্লেষক ফেসবুক পোস্ট, ওসমান হাদী)
     for offset in range(len(CARD_POOLS)):
         try_idx = (next_card_pool_idx + offset) % len(CARD_POOLS)
         pool = CARD_POOLS[try_idx]
@@ -983,7 +996,6 @@ async def main():
                 )
                 return
 
-    # গ্যারান্টিড ফটোকার্ড ফলব্যাক (যাতে কোনো শিডিউলই খালি না যায়)
     fallback_item = random.choice(OSMAN_HADI_BANK)
     full_hl = f"{fallback_item['quote']}: {fallback_item['speaker']}"
     create_diverse_photo_card(full_hl, "সমসাময়িক রাজনীতি ও দেশপ্রেম", next_layout_idx, next_palette_idx, "card.jpg")
