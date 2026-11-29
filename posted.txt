@@ -852,3 +852,12 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=5
 state:scene_idx=36
+https://news.google.com/rss/articles/CBMiYkFVX3lxTE52SHMwS3puNkh5WU5SekNzNkZwYlhHdlA2SGtsRFNlRWdKYjBkOEtac2VOa1NEM0VkY1J6ZGNoZXpBeTJTSXVZZDdsTEtLV1NHdVlHXzc2ak81bWpoLTlWUUxn?oc=5
+title:8a101c6dfcab0da40d17f8c3e3812a98
+hl_text:আলিয়া মাদ্রাসা আধুনিকায়নে খালেদা জিয়ার দূরদর্শী ভূমিকাকে সাধুবাদ ড. আহমাদুল্লাহর
+speaker:আহমাদুল্লাহ
+daily:2026-11-30:card
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=6
+state:scene_idx=37
