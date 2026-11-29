@@ -836,3 +836,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=3
 state:scene_idx=34
+life_ai_4635d215
+hl_text:মধ্যবিত্তের সংগ্রাম শুধু টিকে থাকার যুদ্ধ নয়, এটি মর্যাদাবান জীবন আর আত্মসম্মান গড়ার মূল ভিত্তি।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-29:reel
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=4
+state:scene_idx=35
