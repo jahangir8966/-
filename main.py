@@ -15,7 +15,7 @@ import requests
 import edge_tts
 from PIL import Image, ImageDraw, ImageFont
 
-# GitHub Secrets থেকে কী লোড করা
+# GitHub Secrets থেকে কী লোড করা (কখনোই সরাসরি কোডে কোনো কী বসাবেন না)
 FB_PAGE_ID = os.environ.get("FB_PAGE_ID", "").strip()
 FB_ACCESS_TOKEN = os.environ.get("FB_ACCESS_TOKEN", "").strip()
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -54,11 +54,12 @@ def is_stance_acceptable(text):
     return not any(bad in clean for bad in NEGATIVE_BLOCKLIST)
 
 def call_gemini_auto(prompt):
+    """পাবলিক রিপোতে নিরাপদ রাখতে URL-এর বদলে x-goog-api-key হেডার ব্যবহার করা হয়েছে"""
     if not GEMINI_API_KEY:
         return ""
+    headers = {"x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json"}
     try:
-        list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
-        r_list = requests.get(list_url, timeout=15)
+        r_list = requests.get("https://generativelanguage.googleapis.com/v1beta/models", headers=headers, timeout=15)
         active_models = []
         if r_list.status_code == 200:
             for m in r_list.json().get("models", []):
@@ -74,8 +75,8 @@ def call_gemini_auto(prompt):
             active_models.sort(key=lambda x: (0 if "flash" in x.lower() else 1))
 
         for model_path in active_models[:4]:
-            url = f"https://generativelanguage.googleapis.com/v1beta/{model_path}:generateContent?key={GEMINI_API_KEY}"
-            r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=25)
+            url = f"https://generativelanguage.googleapis.com/v1beta/{model_path}:generateContent"
+            r = requests.post(url, headers=headers, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=25)
             if r.status_code == 200:
                 candidates = r.json().get("candidates", [])
                 if candidates:
@@ -325,23 +326,35 @@ def load_font(size):
     return ImageFont.load_default()
 
 def get_valid_page_credentials(page_id, token):
+    """পেইজ টোকেন অটো-ফেচ এবং পাবলিক লগে মাস্কিং নিশ্চিত করা"""
     try:
-        r = requests.get("https://graph.facebook.com/v19.0/me/accounts", params={"access_token": token}, timeout=20).json()
+        r = requests.get(
+            "https://graph.facebook.com/v19.0/me/accounts",
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=20
+        ).json()
         if "data" in r and len(r["data"]) > 0:
+            selected_page = r["data"][0]
             for page in r["data"]:
                 if page["id"] == page_id:
-                    return page["id"], page["access_token"]
-            return r["data"][0]["id"], r["data"][0]["access_token"]
+                    selected_page = page
+                    break
+            derived_token = selected_page.get("access_token", token)
+            if derived_token:
+                # পাবলিক Actions লগে যেন এই টোকেন কখনোই না দেখায়
+                print(f"::add-mask::{derived_token}", flush=True)
+            return selected_page["id"], derived_token
     except Exception:
         pass
     return page_id, token
 
 def fetch_live_fb_history(page_id, token):
     texts = []
+    headers = {"Authorization": f"Bearer {token}"}
     for ep, fld in [("photos?type=uploaded", "name"), ("published_posts", "message")]:
         try:
             url = f"https://graph.facebook.com/v19.0/{page_id}/{ep}"
-            r = requests.get(url, params={"fields": fld, "limit": 15, "access_token": token}, timeout=20).json()
+            r = requests.get(url, headers=headers, params={"fields": fld, "limit": 15}, timeout=20).json()
             for item in r.get("data", []):
                 if fld in item and item[fld]:
                     texts.append(item[fld].splitlines()[0].strip())
@@ -744,14 +757,14 @@ def create_transparent_quote_overlay(quote_text, topic_badge, overlay_path="over
 async def create_female_voiceover(script_text, audio_path="voice.mp3"):
     clean_speech = script_text.replace("/", "")
     if GEMINI_API_KEY:
+        headers = {"x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json"}
         try:
-            list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_API_KEY}"
-            r_list = requests.get(list_url, timeout=15)
+            r_list = requests.get("https://generativelanguage.googleapis.com/v1beta/models", headers=headers, timeout=15)
             tts_models = [m["name"] for m in r_list.json().get("models", []) if "tts" in m.get("name", "").lower()] if r_list.status_code == 200 else []
             if not tts_models:
                 tts_models = ["models/gemini-2.5-flash-preview-tts", "models/gemini-2.0-flash-exp"]
             for tm in tts_models[:2]:
-                tts_url = f"https://generativelanguage.googleapis.com/v1beta/{tm}:generateContent?key={GEMINI_API_KEY}"
+                tts_url = f"https://generativelanguage.googleapis.com/v1beta/{tm}:generateContent"
                 payload = {
                     "contents": [{"parts": [{"text": f"স্পষ্ট ও স্বাভাবিক বাংলাদেশি তরুণীর কণ্ঠে বলো: {clean_speech}"}]}],
                     "generationConfig": {
@@ -759,7 +772,7 @@ async def create_female_voiceover(script_text, audio_path="voice.mp3"):
                         "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Aoede"}}}
                     }
                 }
-                r = requests.post(tts_url, json=payload, timeout=30)
+                r = requests.post(tts_url, headers=headers, json=payload, timeout=30)
                 if r.status_code == 200:
                     b64_audio = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
                     with open("raw_google_vids.pcm", "wb") as f:
@@ -839,8 +852,7 @@ def _run_modern_lipsync_worker(video_path, audio_path, synced_out):
                 shutil.copy(str(vid_res), synced_out)
                 print(f"সফলভাবে লিপ-সিঙ্ক সম্পন্ন হয়েছে ({sp})")
                 return synced_out
-        except Exception as e:
-            print(f"{sp} স্পেস ব্যস্ত বা অনুপলব্ধ: {e}")
+        except Exception:
             continue
     return None
 
@@ -850,7 +862,7 @@ def sync_lips_with_timeout(video_path, audio_path, synced_out="lipsynced_raw.mp4
             future = executor.submit(_run_modern_lipsync_worker, video_path, audio_path, synced_out)
             return future.result(timeout=max_seconds)
     except FuturesTimeoutError:
-        print("Lip-Sync সার্ভার ব্যস্ত থাকায় ৮৫ সেকেন্ড পর পরবর্তী ধাপে যাচ্ছে।")
+        print("Lip-Sync সার্ভার ব্যস্ত থাকায় পরবর্তী ধাপে যাচ্ছে।")
     except Exception:
         pass
     return None
@@ -863,7 +875,7 @@ def build_single_scene_lipsync_reel(quote_text, topic_badge, scene_idx, audio_pa
 
     if local_clips:
         chosen_clip = local_clips[scene_idx % len(local_clips)]
-        print(f"নির্বাচিত ভিডিও ক্লিপ: {chosen_clip}")
+        print(f"নির্বাচিত ভিডিও ক্লিপ: {os.path.basename(chosen_clip)}")
         clip_dur = max(4.0, get_media_duration(chosen_clip))
         target_dur = audio_dur + 0.4
         speed_factor = min(1.55, max(1.0, target_dur / clip_dur))
@@ -908,7 +920,7 @@ def post_text_to_fb(page_id, token, message):
     url = f"https://graph.facebook.com/v19.0/{page_id}/feed"
     r = requests.post(url, data={"message": apply_fb_safe_filter(message), "access_token": token, "published": "true"}, timeout=40)
     res = r.json()
-    print("Text Post Response:", res)
+    print("Text Post Status:", "OK" if "id" in res else res.get("error", {}).get("message", "Failed"))
     return "id" in res
 
 def post_photo_to_fb(page_id, token, image_path, caption):
@@ -916,7 +928,7 @@ def post_photo_to_fb(page_id, token, image_path, caption):
     with open(image_path, "rb") as img:
         r = requests.post(url, data={"caption": apply_fb_safe_filter(caption), "access_token": token, "published": "true"}, files={"source": img}, timeout=60)
         res = r.json()
-        print("Photo Post Response:", res)
+        print("Photo Post Status:", "OK" if "id" in res else res.get("error", {}).get("message", "Failed"))
         return "id" in res
 
 def post_video_to_fb(page_id, token, video_path, description):
@@ -924,10 +936,13 @@ def post_video_to_fb(page_id, token, video_path, description):
     with open(video_path, "rb") as vid:
         r = requests.post(url, data={"description": apply_fb_safe_filter(description), "access_token": token, "published": "true"}, files={"source": vid}, timeout=120)
         res = r.json()
-        print("Video Post Response:", res)
+        print("Video Post Status:", "OK" if "id" in res else res.get("error", {}).get("message", "Failed"))
         return "id" in res
 
 async def main():
+    if not FB_PAGE_ID or not FB_ACCESS_TOKEN:
+        raise RuntimeError("GitHub Secrets এ FB_PAGE_ID অথবা FB_ACCESS_TOKEN সেট করা হয়নি!")
+
     page_id, token = get_valid_page_credentials(FB_PAGE_ID, FB_ACCESS_TOKEN)
     posted_set, past_headlines, recent_speakers, state, daily_counts, bd_today = load_persistent_memory()
     live_fb_headlines = fetch_live_fb_history(page_id, token)
