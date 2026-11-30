@@ -878,3 +878,12 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=0
 state:scene_idx=39
+https://news.google.com/rss/articles/CBMibkFVX3lxTFBsZVRuc0xabXFtVzZMSmxXTl82VXo1Z29wTmVFVWpuTTU4OW9Tb2VXWXUzeGtxWGRma3drLXNaNExteTVVRjZ2aVBVcWxBZWtmQThQWVIxREVqek1GbWVoemRHMGM3dEtWQk5USm9R?oc=5
+title:9fe68264246f06852951204ac045bc24
+hl_text:আজহারীর মাহফিল: রাজনৈতিক সৌহার্দ্য, ঐক্য ও সহযোগিতার নতুন পথ
+speaker:আজহারী
+daily:2026-11-30:card
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=1
+state:scene_idx=40
