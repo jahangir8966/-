@@ -861,3 +861,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=6
 state:scene_idx=37
+life_ai_f6495a57
+hl_text:মা-বাবার নীরব স্বপ্নই মধ্যবিত্তের একমাত্র অনুপ্রেরণা, যা আত্মসম্মান নিয়ে সফল হওয়ার পথ দেখায়।
+speaker:জীবনবোধ_রিলস
+daily:2026-11-30:reel
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=7
+state:scene_idx=38
