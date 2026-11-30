@@ -895,3 +895,11 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=2
 state:scene_idx=41
+https://news.google.com/rss/articles/CBMiXkFVX3lxTFBuaHFDZDN6NlJqRFlWaVFoNGwtQUpHVnlXem50Ry16VXdEOTQzaDAwZXRsNHNCVFpqdHVkZjBCanR4WmJNck5pbzE1VGRIektxanZyRVRiVkROMVlydnc?oc=5
+title:88cbaa32656b4b89d34ff1d87513d1b6
+hl_text:ইসিসির সংলাপে এনসিপি মঙ্গলবার, জামায়াতের সূচি এখনো অনিশ্চিত
+daily:2026-12-01:card
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=3
+state:scene_idx=42
