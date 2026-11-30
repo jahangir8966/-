@@ -8,7 +8,7 @@ import hashlib
 import asyncio
 import subprocess
 import urllib.parse
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
+import multiprocessing
 from datetime import datetime, timezone, timedelta
 import feedparser
 import requests
@@ -341,7 +341,6 @@ def get_valid_page_credentials(page_id, token):
                     break
             derived_token = selected_page.get("access_token", token)
             if derived_token:
-                # পাবলিক Actions লগে যেন এই টোকেন কখনোই না দেখায়
                 print(f"::add-mask::{derived_token}", flush=True)
             return selected_page["id"], derived_token
     except Exception:
@@ -838,7 +837,7 @@ def _run_modern_lipsync_worker(video_path, audio_path, synced_out):
     ]
     for sp in modern_spaces:
         try:
-            print(f"Modern Lip-Sync চেষ্টা চলছে ({sp})...")
+            print(f"Modern Lip-Sync চেষ্টা চলছে ({sp})...", flush=True)
             client = _connect_gradio_space(sp)
             try:
                 res = client.predict(handle_file(video_path), handle_file(audio_path), api_name="/predict")
@@ -850,21 +849,36 @@ def _run_modern_lipsync_worker(video_path, audio_path, synced_out):
                 vid_res = vid_res["video"]
             if vid_res and os.path.exists(str(vid_res)) and os.path.getsize(str(vid_res)) > 30000:
                 shutil.copy(str(vid_res), synced_out)
-                print(f"সফলভাবে লিপ-সিঙ্ক সম্পন্ন হয়েছে ({sp})")
+                print(f"সফলভাবে লিপ-সিঙ্ক সম্পন্ন হয়েছে ({sp})", flush=True)
                 return synced_out
         except Exception:
             continue
     return None
 
-def sync_lips_with_timeout(video_path, audio_path, synced_out="lipsynced_raw.mp4", max_seconds=85):
-    try:
-        with ThreadPoolExecutor(max_workers=1) as executor:
-            future = executor.submit(_run_modern_lipsync_worker, video_path, audio_path, synced_out)
-            return future.result(timeout=max_seconds)
-    except FuturesTimeoutError:
-        print("Lip-Sync সার্ভার ব্যস্ত থাকায় পরবর্তী ধাপে যাচ্ছে।")
-    except Exception:
-        pass
+def sync_lips_with_timeout(video_path, audio_path, synced_out="lipsynced_raw.mp4", max_seconds=65):
+    """আলাদা প্রসেসে Lip-Sync চালাবে এবং সময় শেষ হলে সাথে সাথে প্রসেসটি বন্ধ করবে যাতে স্ক্রিপ্ট হ্যাং না হয়"""
+    if os.path.exists(synced_out):
+        os.remove(synced_out)
+
+    p = multiprocessing.Process(
+        target=_run_modern_lipsync_worker,
+        args=(video_path, audio_path, synced_out),
+        daemon=True
+    )
+    p.start()
+    p.join(timeout=max_seconds)
+
+    if p.is_alive():
+        print(f"Lip-Sync সার্ভার {max_seconds} সেকেন্ডে সাড়া না দেওয়ায় প্রসেসটি বন্ধ করে পরবর্তী ধাপে যাওয়া হচ্ছে।", flush=True)
+        p.terminate()
+        p.join(timeout=5)
+        if p.is_alive():
+            p.kill()
+            p.join(timeout=3)
+        return None
+
+    if os.path.exists(synced_out) and os.path.getsize(synced_out) > 30000:
+        return synced_out
     return None
 
 def build_single_scene_lipsync_reel(quote_text, topic_badge, scene_idx, audio_path="voice.mp3", output_video="reel.mp4"):
@@ -875,7 +889,7 @@ def build_single_scene_lipsync_reel(quote_text, topic_badge, scene_idx, audio_pa
 
     if local_clips:
         chosen_clip = local_clips[scene_idx % len(local_clips)]
-        print(f"নির্বাচিত ভিডিও ক্লিপ: {os.path.basename(chosen_clip)}")
+        print(f"নির্বাচিত ভিডিও ক্লিপ: {os.path.basename(chosen_clip)}", flush=True)
         clip_dur = max(4.0, get_media_duration(chosen_clip))
         target_dur = audio_dur + 0.4
         speed_factor = min(1.55, max(1.0, target_dur / clip_dur))
@@ -884,7 +898,7 @@ def build_single_scene_lipsync_reel(quote_text, topic_badge, scene_idx, audio_pa
             "ffmpeg", "-y", "-stream_loop", "-1", "-i", chosen_clip,
             "-t", str(target_dur),
             "-vf", f"setpts={speed_factor}*PTS,scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25",
-            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", base_video
+            "-an", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", base_video
         ], check=True)
     else:
         p = BD_SINGLE_AVATAR_PROMPTS[scene_idx % len(BD_SINGLE_AVATAR_PROMPTS)]
@@ -903,24 +917,24 @@ def build_single_scene_lipsync_reel(quote_text, topic_badge, scene_idx, audio_pa
         subprocess.run([
             "ffmpeg", "-y", "-loop", "1", "-i", ip, "-t", str(audio_dur + 0.4),
             "-vf", "scale=1080:1920,zoompan=z='min(zoom+0.0004,1.08)':d=750:x='iw/2-(iw/zoom/2)':y='ih/3-(ih/zoom/3)':s=1080x1920:fps=25",
-            "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p", base_video
+            "-an", "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", base_video
         ], check=True)
 
-    synced_vid = sync_lips_with_timeout(base_video, audio_path, "lipsynced_raw.mp4", max_seconds=85)
+    synced_vid = sync_lips_with_timeout(base_video, audio_path, "lipsynced_raw.mp4", max_seconds=65)
     final_visual = synced_vid if (synced_vid and os.path.exists(synced_vid)) else base_video
 
     subprocess.run([
         "ffmpeg", "-y", "-i", final_visual, "-i", "overlay.png", "-i", audio_path,
         "-filter_complex", "[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=25[bg];[bg][1:v]overlay=0:0[outv]",
         "-map", "[outv]", "-map", "2:a:0",
-        "-c:v", "libx264", "-c:a", "aac", "-b:a", "192k", "-pix_fmt", "yuv420p", "-shortest", output_video
+        "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac", "-b:a", "192k", "-pix_fmt", "yuv420p", "-shortest", output_video
     ], check=True)
 
 def post_text_to_fb(page_id, token, message):
     url = f"https://graph.facebook.com/v19.0/{page_id}/feed"
     r = requests.post(url, data={"message": apply_fb_safe_filter(message), "access_token": token, "published": "true"}, timeout=40)
     res = r.json()
-    print("Text Post Status:", "OK" if "id" in res else res.get("error", {}).get("message", "Failed"))
+    print("Text Post Status:", "OK" if "id" in res else res.get("error", {}).get("message", "Failed"), flush=True)
     return "id" in res
 
 def post_photo_to_fb(page_id, token, image_path, caption):
@@ -928,7 +942,7 @@ def post_photo_to_fb(page_id, token, image_path, caption):
     with open(image_path, "rb") as img:
         r = requests.post(url, data={"caption": apply_fb_safe_filter(caption), "access_token": token, "published": "true"}, files={"source": img}, timeout=60)
         res = r.json()
-        print("Photo Post Status:", "OK" if "id" in res else res.get("error", {}).get("message", "Failed"))
+        print("Photo Post Status:", "OK" if "id" in res else res.get("error", {}).get("message", "Failed"), flush=True)
         return "id" in res
 
 def post_video_to_fb(page_id, token, video_path, description):
@@ -936,7 +950,7 @@ def post_video_to_fb(page_id, token, video_path, description):
     with open(video_path, "rb") as vid:
         r = requests.post(url, data={"description": apply_fb_safe_filter(description), "access_token": token, "published": "true"}, files={"source": vid}, timeout=120)
         res = r.json()
-        print("Video Post Status:", "OK" if "id" in res else res.get("error", {}).get("message", "Failed"))
+        print("Video Post Status:", "OK" if "id" in res else res.get("error", {}).get("message", "Failed"), flush=True)
         return "id" in res
 
 async def main():
@@ -957,7 +971,7 @@ async def main():
     next_scene_idx = (state.get("scene_idx", -1) + 1) % 50
 
     post_type = decide_scheduled_post_type(daily_counts)
-    print(f"আজকের হিসাব ({bd_today}): {daily_counts} | এখন পোস্ট হবে: {post_type}")
+    print(f"আজকের হিসাব ({bd_today}): {daily_counts} | এখন পোস্ট হবে: {post_type}", flush=True)
 
     if post_type == "reel":
         chosen_quote = next(
