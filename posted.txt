@@ -869,3 +869,12 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=7
 state:scene_idx=38
+https://news.google.com/rss/articles/CBMiV0FVX3lxTE9GRU0yUVZ6cUY4YVBSdm5GVlJyUlRKMkp6QktwV1RBcUJGR0VXaDVpWWY0d3NGaGlhTTNrZmkxeUdGLWVNUDFfeWg0NXRHSVB1cDI0dlo0RQ?oc=5
+title:96268400724593c74937dc1ed723966c
+hl_text:বিএনপির নেতৃত্বে আর কোনো লড়াই হবে না, বললেন নাহিদ ইসলাম
+speaker:নাহিদ ইসলাম
+daily:2026-11-30:card
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=0
+state:scene_idx=39
