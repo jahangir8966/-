@@ -1,5 +1,5 @@
 feedparser
 requests
-Pillow
 edge-tts
-google-generativeai
+Pillow
+gradio_client
