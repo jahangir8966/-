@@ -887,3 +887,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=1
 state:scene_idx=40
+https://news.google.com/rss/articles/CBMiVkFVX3lxTE10Y1ZNLXotcUhLNVlWZWdRYWY0TnJqZXRZQkFwRTZWclZyTFR1RUJxMUhqa0dPOWcyd2I0ajliZnpJeGtGZEg3OHotV3ozREt3UTBfYkhR?oc=5
+title:07cfbcb32b28e92c392eae707167ef7c
+hl_text:নেতাকর্মীদের ফেলে পলায়ন: হাসিনার স্বাধীনতার দাবিতে প্রশ্ন।
+daily:2026-12-01:card
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=2
+state:scene_idx=41
