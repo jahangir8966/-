@@ -928,3 +928,12 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=6
 state:scene_idx=45
+https://news.google.com/rss/articles/CBMiUEFVX3lxTE0tV19hUjF3Q3VtTC1wRXpvbkgyV0RCTUtvQ3VPTkxWVVo5ZWR3b2R1bkVsWFZNaVVDWlBMdUtzRl85ajM5b3pBemxKS1NvMF9o?oc=5
+title:83f29e95941d4d3afb0473409d814977
+hl_text:মাহফুজ আলমের বাড়িতে আগুন, বাবা-মা ভেতরে আটকে ছিলেন!
+speaker:মাহফুজ আলম
+daily:2026-12-02:card
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=7
+state:scene_idx=46
