@@ -912,3 +912,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=4
 state:scene_idx=43
+life_ai_f88e948d
+hl_text:বাবার ভালোবাসা অনেক সময় কথায় নয়, সংসারের দায়িত্ব কাঁধে নেওয়ায় প্রকাশ পায়।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-01:reel
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=5
+state:scene_idx=44
