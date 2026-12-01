@@ -920,3 +920,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=5
 state:scene_idx=44
+life_ai_620f407e
+hl_text:বাবা-মায়ের না বলা স্বপ্নগুলোই আমাদের জীবনে সবচেয়ে বড় অদৃশ্য শক্তি।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-01:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=6
+state:scene_idx=45
