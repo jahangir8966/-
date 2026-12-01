@@ -937,3 +937,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=7
 state:scene_idx=46
+https://news.google.com/rss/articles/CBMibkFVX3lxTE1NTVVZZTk4MXhmdS00SU5sYTRDR21fV3E2eXhGb3lBUjY5VFZLNVI3bk1ISVJZbVQxTTRsSWVUSl9heER2aHRkcVQtOG02cHFEck5xVTZvTUV2Vk5tdkUwQnVUQ1AtdnU5VDUxZVRB?oc=5
+title:6983a66a59c28259c86d797fff7b8a86
+hl_text:ভারতীয় আধিপত্যবাদ রুখতে জাতীয় ঐক্য সম্ভব: নাসীরুদ্দীন পাটওয়ারী
+daily:2026-12-02:card
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=0
+state:scene_idx=47
