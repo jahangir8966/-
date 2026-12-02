@@ -962,3 +962,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=2
 state:scene_idx=49
+life_ai_f13ff7ed
+hl_text:বাবার পুরনো ঘামঝরা শার্টটাই আমাদের পরিবারের সবচেয়ে দামি ও অদৃশ্য ক্ষমতার পোশাক।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-02:reel
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=3
+state:scene_idx=0
