@@ -953,3 +953,12 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=1
 state:scene_idx=48
+https://news.google.com/rss/articles/CBMiZkFVX3lxTE1GQThwbGZROFhLOURxLXpIdnJNWnl6dTFmemVIRmZJdndYTElrbEU2aWFHbTdSQ09Hd25ESC01TnV0NG02eXhSbkJHVlM4cFc3WE10Q2RPU1hfOGRlZzNJQU5iSEtWd9IBc0FVX3lxTE9sY2oxZkFrNjZKOHVQem5MQkxEd2VIUnhHdGtkNkpiTVkxcVVOZ3FkX0sxS2hyRW9BbXJMbUtpTTV3Rkp5UVBoNTRTRUwxTFpWa3U3SUpIbW96R2s2M0N4STAtQUxLVWFUSjBFYm1KeGg3Qms?oc=5
+title:2ca17cc799a62811392ee6098d0f1f3a
+hl_text:আমরা তেল রপ্তানি করতে না পারলে, কেউই পারবে না: ইরানের স্পিকার
+speaker:ইরান
+daily:2026-12-02:text
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=2
+state:scene_idx=49
