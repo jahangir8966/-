@@ -945,3 +945,11 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=0
 state:scene_idx=47
+life_ai_18a017b2
+hl_text:বাবার হাতের পুরোনো ঘড়িটা টিক টিক করে, আর বুঝিয়ে দেয় আমাদের জন্য তাঁর কতটা সময় কেটেছে নিঃশব্দে।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-02:reel
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=1
+state:scene_idx=48
