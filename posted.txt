@@ -979,3 +979,11 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=4
 state:scene_idx=1
+life_ai_56eccd5b
+hl_text:মায়ের পুরনো শাড়ির সুতোয় বোনা আছে আমাদের আজকের সব সচ্ছলতা ও সাফল্যের আসল গল্প।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-02:reel
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=5
+state:scene_idx=2
