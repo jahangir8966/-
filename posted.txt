@@ -1020,3 +1020,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=1
 state:scene_idx=6
+life_ai_eca5cb41
+hl_text:মধ্যবিত্তের আলমারিতে যত না নতুন জামা থাকে, তার চেয়ে বেশি থাকে ফেলে দেওয়া বিলের কাগজ।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-03:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=2
+state:scene_idx=7
