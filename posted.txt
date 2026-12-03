@@ -1028,3 +1028,12 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=2
 state:scene_idx=7
+https://news.google.com/rss/articles/CBMiX0FVX3lxTE1sRUZDUGhzd2pIeHFqSlBVU21BcnRlVjNjeHZzQXFMdVBVV21ZOXBrUTVsUHZraFhPTEdTbndqYXVBemswYUcwV3BGVkNVVWRiVC0ySXAwQ1oxX0lPNGNN?oc=5
+title:36692dd3c9a4530d02ee9e469a3344f5
+hl_text:দেশবাসীকে আশ্বস্ত করে আসিফ নজরুল বললেন, বাংলাদেশের ভয় নাই
+speaker:আসিফ নজরুল
+daily:2026-12-03:card
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=3
+state:scene_idx=8
