@@ -987,3 +987,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=5
 state:scene_idx=2
+https://news.google.com/rss/articles/CBMiX0FVX3lxTE5DWnRDSG0zTGRwOFc2ZEptOEFNcUdVbVJ0Rndfak41Z2w5VDJuQmVRWlNZVEVtQVQyMWdmWlJIUGRQcFpTdGlyTktUTHFZSmVCZWhPcGdwWmJERW02SEZj?oc=5
+title:aa2293196e3b3bdbd6905810cc3682fd
+hl_text:ভারতের বিরোধিতার কারণে পাকিস্তানের দিকে ঝুঁকে পড়ার কোনো সুযোগ নেই।
+daily:2026-12-03:card
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=6
+state:scene_idx=3
