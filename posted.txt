@@ -1011,3 +1011,12 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=0
 state:scene_idx=5
+https://news.google.com/rss/articles/CBMiX0FVX3lxTE9TeUNPcE91U2gtNmJmWlh6UGsyRnlyOFV1RHlldHdGVEoxeUlxeTFJd0NxM3dRdy1aX2x6U1lwSVAyTVhjVnh2d2dDUjcyRHZleE9tNUNteXE4bjh3NE5F?oc=5
+title:04c5d6e7aad0dfcbc2b7e497332deaf2
+hl_text:শহীদ ওসমান হাদির প্রথম শাহাদাতবার্ষিকীতে ইনকিলাব মঞ্চের মাসব্যাপী স্মরণ কর্মসূচি শুরু।
+speaker:ওসমান হাদী
+daily:2026-12-03:card
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=1
+state:scene_idx=6
