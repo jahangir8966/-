@@ -1003,3 +1003,11 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=7
 state:scene_idx=4
+life_ai_422bfb65
+hl_text:অন্যের খুশিতে নিজেকে ছোট করা বন্ধ করুন, আপনার আত্মসম্মানই আপনার সবচেয়ে বড় মূলধন।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-03:reel
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=0
+state:scene_idx=5
