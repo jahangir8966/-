@@ -1037,3 +1037,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=3
 state:scene_idx=8
+https://news.google.com/rss/articles/CBMiWkFVX3lxTE03elBrTXBiNDJzWGFMSnJRSWI0ZW9UTm9sVlBMVUJtbk1tdVN6aW5MMEpFb2sxbE5weHVCeE1BZmpUMzlXcmZYUGpkSm1Cb1RnQVpEWXUzN2JkQQ?oc=5
+title:2269d93aab1fd56d9e07157bf24495a2
+hl_text:ভারতের বিরোধিতা করতে গিয়ে দেশের স্বার্থ বিকিয়ে দেওয়া ঠিক নয়
+daily:2026-12-04:card
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=4
+state:scene_idx=9
