@@ -1095,3 +1095,11 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=2
 state:scene_idx=15
+life_ai_8ab380c0
+hl_text:বাবার ক্লান্ত মুখের আড়ালে লুকিয়ে থাকে পরিবারের নিশ্চিন্ত আগামী গড়ার স্বপ্ন
+speaker:জীবনবোধ_রিলস
+daily:2026-12-05:reel
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=3
+state:scene_idx=16
