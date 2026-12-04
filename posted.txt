@@ -1054,3 +1054,11 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=5
 state:scene_idx=10
+life_ai_5c6df0e0
+hl_text:ছেঁড়া শার্ট পরে যে বাবা তোমাকে মানুষ করেছে, আজ তার গায়ে একটা ভালো শার্ট তুলে দেওয়ার নামই প্রকৃত সফলতা।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-04:reel
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=6
+state:scene_idx=11
