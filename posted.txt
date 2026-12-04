@@ -1078,3 +1078,12 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=0
 state:scene_idx=13
+https://news.google.com/rss/articles/CBMiUEFVX3lxTE51aFloYjRCbFlrZzZEQm14Y3VMS2ZxeHduaUQ3TzlBRXpUeW9oOUJqOENVNE1vZm1BZFhodnpocF9TNXloRmgzcVBIVEMwQXBT?oc=5
+title:84baf59780562088d0579c8d921dd6e4
+hl_text:বাংলাদেশকে ‘সুপারপাওয়ারদের খেলার মাঠ’ বললেন মাহফুজ আলম
+speaker:মাহফুজ আলম
+daily:2026-12-05:card
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=1
+state:scene_idx=14
