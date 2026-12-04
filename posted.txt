@@ -1045,3 +1045,12 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=4
 state:scene_idx=9
+https://news.google.com/rss/articles/CBMihAFBVV95cUxQaEVqbkE2c0REb001X0hWNm9qZWUtV1dueEgtWGg2UlhnTk05YnV6SVN6MDRRNl8tRHRxaW9ONXlqQ2pQa3NTTVZFclYxek5fS3Z2bHh1Vl9SQ2ZhbHc2M2pIazJUdWpmSjdXbUZIR1BCUW1hRTB2UFVHOWdaYk9zZ2RsWEI?oc=5
+title:9a4c82331a35095481ba03c570b6e935
+hl_text:শেখ হাসিনা আর কখনো দেশের মাটিতে ফিরতে পারবেন না: হাসনাত আব্দুল্লাহ
+speaker:হাসনাত আব্দুল্লাহ
+daily:2026-12-04:card
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=5
+state:scene_idx=10
