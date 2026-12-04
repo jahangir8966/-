@@ -1087,3 +1087,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=1
 state:scene_idx=14
+https://news.google.com/rss/articles/CBMiWEFVX3lxTE9ucXNlYlh2WjRzc3pOUTZpdEJSd3VyaUFKXy12Q2c3S0QyeUJiUVcyaFpNSjdxd0o2U2dab0tQVE9zM0FJR0NIcW9WNkxYdnFMeDJTQnNuaU8?oc=5
+title:4b76cdaa144b65311d042be4e6dfbcca
+hl_text:ফজরের জাগরণের পর এবার তাহাজ্জুদের ডাক দিল ইনকিলাব মঞ্চ
+daily:2026-12-05:card
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=2
+state:scene_idx=15
