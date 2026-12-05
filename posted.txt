@@ -1119,3 +1119,12 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=5
 state:scene_idx=18
+https://news.google.com/rss/articles/CBMiV0FVX3lxTFBoNElCRXdVYzJ1OTZJekNoeksxOGwybWVkNWYyQU9EX0M1R0xMMmhPSXdEbk85R1lUenFuSTFWZ0EtSzdsQ2VGUm9mWWVURVh1ZUtqWk9WTQ?oc=5
+title:1d107aebedd0a402559610c9d924d65d
+hl_text:ইরান যুদ্ধে ৬৯ সামরিক ড্রোন হারিয়েছে যুক্তরাষ্ট্র: এনওয়াইটি
+speaker:ইরান
+daily:2026-12-05:text
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=6
+state:scene_idx=19
