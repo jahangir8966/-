@@ -1103,3 +1103,11 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=3
 state:scene_idx=16
+life_ai_37c4b34c
+hl_text:অভাবের দিনেও বাবার সোজা হয়ে দাঁড়ানো দেখেই শিখেছি, মাথা নত না করাই জীবনের আসল জয়।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-05:reel
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=4
+state:scene_idx=17
