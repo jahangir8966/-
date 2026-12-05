@@ -1137,3 +1137,12 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=7
 state:scene_idx=20
+https://news.google.com/rss/articles/CBMiUEFVX3lxTE1GYmY3bkdLdDJkU2JSU0Q2TURSVGZ6azE5Y3E0NXZkVENmYVduMVRTTkJjVEZOa1drTlJfcTRVcE54RDJjMGNxclJZLWVPMnE4?oc=5
+title:6388f66456ed1ef9fe22499499f905e3
+hl_text:প্রয়োজনে ঘাস খেয়ে হলেও সীমান্ত রক্ষায় দেশের অস্ত্র নিজেদের বানাতে হবে: ওসমান হাদি
+speaker:ওসমান হাদী
+daily:2026-12-06:card
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=0
+state:scene_idx=21
