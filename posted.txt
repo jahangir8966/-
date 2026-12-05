@@ -1111,3 +1111,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=4
 state:scene_idx=17
+life_ai_4ae18ecb
+hl_text:মা-বাবার ছোট ছোট ত্যাগগুলো বুঝতে পারাই বড় হয়ে ওঠার প্রথম পাঠ।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-05:reel
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=5
+state:scene_idx=18
