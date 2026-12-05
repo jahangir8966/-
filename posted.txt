@@ -1146,3 +1146,12 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=0
 state:scene_idx=21
+https://news.google.com/rss/articles/CBMiW0FVX3lxTE8wZVhqdWZxMVk2RmFtUTZUTXVSMkY5SWlYN2dzNDFnVWxlZFZZODBscC14NmhaOTVtOWRZVjJJWVdZWHpoazR4U1UyclZqLVRLdHh2blJ2MDI2bnc?oc=5
+title:a3c1b668a3469eacd6f4396eabbff8a9
+hl_text:তরুণ প্রজন্মের সামরিক প্রশিক্ষণ নেওয়া উচিত, বললেন হাসনাত আব্দুল্লাহ
+speaker:হাসনাত আব্দুল্লাহ
+daily:2026-12-06:card
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=1
+state:scene_idx=22
