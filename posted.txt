@@ -1155,3 +1155,11 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=1
 state:scene_idx=22
+life_ai_8c82728f
+hl_text:পকেটে টাকা না থাকলেও মধ্যবিত্ত কখনো মাথা নত করে না, তাদের সবচেয়ে বড় সম্পদ আত্মসম্মান।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-06:reel
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=2
+state:scene_idx=23
