@@ -1179,3 +1179,12 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=4
 state:scene_idx=25
+https://news.google.com/rss/articles/CBMiVEFVX3lxTE9hQjdoXzgtc0VubUdYQnZ0d1pyQXNIc0I3eGNSM3BMamUwb0lrTGdCdXVfOEFIeXd5RE1NYW9wWm95UUgyajJKdEdaZ3E5N1YzTnlwbw?oc=5
+title:78d76d3f3e7fba34a97453eedaf25b70
+hl_text:একদিকে জাতীয় ঐক্যের ডাক অন্যদিকে বিভক্তির আওয়াজ হতে পারে না : ডা. শফিকুর রহমান
+speaker:শফিকুর রহমান
+daily:2026-12-06:text
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=5
+state:scene_idx=26
