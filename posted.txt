@@ -1213,3 +1213,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=0
 state:scene_idx=29
+life_ai_18031efa
+hl_text:সংসারে টানাটানি থাকলেও, ছোট ছোট চেষ্টা একদিন বড় স্বপ্নের পথ খুলে দেয়।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-07:reel
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=1
+state:scene_idx=30
