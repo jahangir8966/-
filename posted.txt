@@ -1163,3 +1163,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=2
 state:scene_idx=23
+life_ai_e8c15dd7
+hl_text:ছেঁড়া জুতো আর মলিন শার্ট লুকিয়ে রেখে যে বাবা হাসিমুখে বাড়ি ফেরেন, তাঁর ঘামঝরা প্রতিটি মুদ্রাই তো একেকটা রূপকথা।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-06:reel
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=3
+state:scene_idx=24
