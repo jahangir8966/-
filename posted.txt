@@ -1205,3 +1205,11 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=7
 state:scene_idx=28
+https://news.google.com/rss/articles/CBMiYkFVX3lxTE1qcW1tZHZyNWJ4ZnpWUHh0bGFLOExYcVJHOER5TXR2SlZySjZ2QU5YNzNSWS1hNHhKcmpheE9OQmxEMXBZazkzRHdBR21JVThEck5xbV9ac2F3eUtkUnNBblZR0gFvQVVfeXFMTTNVNFRZYjN0Y0lwU1c1MEJIV0NCVC1xV0J2UHhyaUdHRTB2YmJ6S056TnhHVDJYTGNDZ25qYXV2R0xoNTQ2WllkNEdLX2YzOGRaUlJTMEt0X29nRlo0dk5LTXc5YlMxNWF4a2xhVDRr?oc=5
+title:c67409f282ff6e86f71fb29be190e4b3
+hl_text:গঙ্গার পানিবণ্টন বিরোধে জাতিসংঘে ফেরার দাবি কেন জোরালো হচ্ছে
+daily:2026-12-07:card
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=0
+state:scene_idx=29
