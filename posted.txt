@@ -1196,3 +1196,12 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=6
 state:scene_idx=27
+https://news.google.com/rss/articles/CBMiVkFVX3lxTFBnYkU3MVJ1aEtFV0NjX3NtRTR1S01kTW5Qbmt1S3R6b3I3Y01fRFlqN19rMGFJVkVFckJoWm4yOW1rV0RnRWh2S3dqYXM4UExQNVN2dTd3?oc=5
+title:0fd7109ed6781f384c84031788c5a409
+hl_text:আপার ভয়ে ট্রাক্টর নিয়ে পালাচ্ছেন সারজিস, দাবি আসিফ মাহমুদের
+speaker:সারজিস আলম
+daily:2026-12-07:card
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=7
+state:scene_idx=28
