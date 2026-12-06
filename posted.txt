@@ -1171,3 +1171,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=3
 state:scene_idx=24
+life_ai_19110408
+hl_text:যে পরিবারে প্রতিদিনের হিসাব মেলানোই যুদ্ধ, সেখানে বেঁচে থাকার লড়াইটাই পৃথিবীর সবচেয়ে বড় শিল্প।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-06:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=4
+state:scene_idx=25
