@@ -1246,3 +1246,11 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=4
 state:scene_idx=33
+https://news.google.com/rss/articles/CBMibkFVX3lxTE05MXRyVVRtS3JTeHhZaUNJd1FNNi1VcEF0Vk51UXU2VnJkZmN1elpwQXdZZkd2UmNva1lCOXBuQVY2MVhMNUFMblRLYWhNcTVGT3BFZUZXUi1FY1dXak53ZXlkZm9EaGh3MGEwcUN3?oc=5
+title:3dda5ffa08c9cecfa5572e1d6e5d71b4
+hl_text:মব তৈরি করে এনসিপি নেতাকে গ্রেপ্তারের ঘটনায় নিরপেক্ষ তদন্তের দাবি
+daily:2026-12-08:card
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=5
+state:scene_idx=34
