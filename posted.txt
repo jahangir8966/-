@@ -1237,3 +1237,12 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=3
 state:scene_idx=32
+https://news.google.com/rss/articles/CBMiWEFVX3lxTE9iWFpqNHVCS3hFNllwRUs2eUYwOFFPLS1SZFBvVGZ6czRiT293a2syUndnRWd5bU43cU5JNFFWaDA4MDVRdk8xbDZodkRlRExiUlc1NHQ4bVY?oc=5
+title:9e198a4f331bdba60840e2fbf9d0e342
+hl_text:শহীদ ওসমান হাদি হত্যা মামলার পুনঃতদন্ত প্রতিবেদন জমা দেওয়া আবার পেছাল
+speaker:ওসমান হাদী
+daily:2026-12-08:card
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=4
+state:scene_idx=33
