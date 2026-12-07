@@ -1221,3 +1221,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=1
 state:scene_idx=30
+life_ai_3926eaf4
+hl_text:ছেঁড়া শার্ট আর হাসিমুখের মাঝে লুকিয়ে থাকে মধ্যবিত্তের হাজারো না বলা গল্প।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-07:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=2
+state:scene_idx=31
