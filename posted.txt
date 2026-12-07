@@ -1229,3 +1229,11 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=2
 state:scene_idx=31
+life_ai_dafa22ed
+hl_text:মধ্যবিত্তের পকেটে টাকা না থাকলেও বুকভরা অভিমান আর মুখে এক চিলতে হাসি থাকে।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-07:reel
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=3
+state:scene_idx=32
