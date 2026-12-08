@@ -1271,3 +1271,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=7
 state:scene_idx=36
+life_ai_11f920b2
+hl_text:ছেঁড়া শার্ট পরে যে বাবা নিজে হাসতেন, আজ তার মুখে হাসি ফোটানোই আমার সবচেয়ে বড় জেদ।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-08:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=0
+state:scene_idx=37
