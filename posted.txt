@@ -1254,3 +1254,12 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=5
 state:scene_idx=34
+https://news.google.com/rss/articles/CBMiYEFVX3lxTE1aUW9MdVRzUE53ZFVkX1dsWG43Z2VQMDBIMERwdVFRSllFZUQyRjloNFp3bTM5bk9JRDd2NGE2aTRQZ0ZsRnotc2trMm0zbWlwdmk3T0ZCT0tmLUgxZlZSMg?oc=5
+title:3050754c0e152c44a022922a7d2abf20
+hl_text:প্রকাশিত হলো জনপ্রিয় ইসলামি বক্তা ড. আজহারীর নতুন সিরাত গ্রন্থ
+speaker:আজহারী
+daily:2026-12-08:card
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=6
+state:scene_idx=35
