@@ -1263,3 +1263,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=6
 state:scene_idx=35
+life_ai_ab0b4358
+hl_text:পকেটে টান পড়তে পারে, কিন্তু মধ্যবিত্তের মেরুদণ্ড কখনো বাঁকে না।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-08:reel
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=7
+state:scene_idx=36
