@@ -1305,3 +1305,12 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=3
 state:scene_idx=40
+https://news.google.com/rss/articles/CBMiX0FVX3lxTE5KX2VOcVNiUVZFQXNpaklRNWhYM1NHY3oyZjZ0eUFtckYwMlY3dVVfRzVNUEFjcEpTRzAtWXJlaFFFbjhvd2F4VVdfR1l4d2NtQU9kbzVFRmctYWhCblpJ?oc=5
+title:78442eceb3875f8d7d9cf7068ce1b309
+hl_text:বাংলাদেশের পাশাপাশি ভারতেরও স্বার্থে গঙ্গা চুক্তি: আসিফ নজরুল
+speaker:আসিফ নজরুল
+daily:2026-12-09:card
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=4
+state:scene_idx=41
