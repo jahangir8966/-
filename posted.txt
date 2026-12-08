@@ -1296,3 +1296,12 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=2
 state:scene_idx=39
+https://news.google.com/rss/articles/CBMiWkFVX3lxTFBqd3RLTWx3S2JyZU1TYWR5ald3QjkyQjNVamltOVE3S0NhUVBxcGVqVU9JblZpcXJkOTJnWmEwdXY5XzRKUU51eVh3RWxrN3lUSXRfTmUyYVVQZ9IBZ0FVX3lxTE5zd0VNSy0wNWJ3UE9zVk43SE9EVWF4WUV2SklBUEJPMnpVSmFrZHljNWZMNFBWaFowXy1lN3ZQZzZTaE9fVkhyeVFmRWxnbnR2UURSU1ZJU1dERUFIeE5xbEhjWWhBSU0?oc=5
+title:36b7f8e7000097ac2653c546e893c203
+hl_text:সন্ত্রাসবাদের কেন্দ্র বাংলাদেশ নয়, শুভেন্দু অধিকারীকে পাল্টা জবাব নাহিদের
+speaker:নাহিদ ইসলাম
+daily:2026-12-09:card
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=3
+state:scene_idx=40
