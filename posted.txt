@@ -1314,3 +1314,12 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=4
 state:scene_idx=41
+https://news.google.com/rss/articles/CBMihgFBVV95cUxOQXRoem9SYWJnZkFGS24ta0ZTZWxYSEk3VUV5TjN0cFlXRUlIRHh2OTJrY3ZtYmtadFprSkNXQXVtY1lnVjBIWTR0WXlzZHZEbllacjVqd3Jjb3BMYVZ0NkZBdFpoc2taRGJHOVRER2pNQ2JjZXBSdVprRDdwTGZiQUVHZG1pdw?oc=5
+title:5625bd4cbcacae8faf96b34544c874ce
+hl_text:ওসমান হাদি হত্যা মামলার অধিকতর তদন্ত প্রতিবেদন জমার দিন ধার্য ১১ জানুয়ারি
+speaker:ওসমান হাদী
+daily:2026-12-09:card
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=5
+state:scene_idx=42
