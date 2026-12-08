@@ -1279,3 +1279,11 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=0
 state:scene_idx=37
+life_ai_c7b259c8
+hl_text:মাসের শেষে শখ থামে, কিন্তু পরিবারের প্রয়োজন মেটানোর দায়িত্ব থামে না।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-08:reel
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=1
+state:scene_idx=38
