@@ -1323,3 +1323,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=5
 state:scene_idx=42
+life_ai_5dbd63c3
+hl_text:মা-বাবা সব সময় টাকা চান না, কখনো শুধু একটু সময় আর মনোযোগ চান।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-09:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=6
+state:scene_idx=43
