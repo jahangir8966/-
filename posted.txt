@@ -1331,3 +1331,11 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=6
 state:scene_idx=43
+life_ai_41ab8c1b
+hl_text:বাবা নিজের ক্লান্তি লুকিয়ে রাখেন, যেন সন্তানের স্বপ্নে কোনো ছায়া না পড়ে।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-09:reel
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=7
+state:scene_idx=44
