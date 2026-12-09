@@ -1356,3 +1356,12 @@ state:card_pool_idx=0
 state:layout_idx=5
 state:palette_idx=1
 state:scene_idx=46
+https://news.google.com/rss/articles/CBMiYEFVX3lxTE5ERVhWdVBlUGs5U2ZNOUNoWTJaS0EwV29XYzE0dm1wdzVLa0dPRG1OWkZMY3k2bHh0YVRKQ1ppVkhZVGJ6cWprUkFZbC1Na21WWVJTb2t4NFdQZWFfelh0RA?oc=5
+title:018df15cae758c16fa69d542d1035566
+hl_text:নতুন বই নকলের অভিযোগে মুখ খুললেন আজহারী
+speaker:আজহারী
+daily:2026-12-10:card
+state:card_pool_idx=1
+state:layout_idx=0
+state:palette_idx=2
+state:scene_idx=47
