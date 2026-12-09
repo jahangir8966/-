@@ -1339,3 +1339,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=7
 state:scene_idx=44
+life_ai_2c920554
+hl_text:যে মানুষটি নিজের কষ্ট লুকিয়ে পরিবারের পাশে থাকে, তার যত্ন নেওয়াও দায়িত্ব।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-09:reel
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=0
+state:scene_idx=45
