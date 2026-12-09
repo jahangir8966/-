@@ -1347,3 +1347,12 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=0
 state:scene_idx=45
+https://news.google.com/rss/articles/CBMiaEFVX3lxTFB1TFV5UzhDTnVXbnA3YkpCYjB0TkF5TW5TU1hZUjN0Zm5EbkNEZVVCY0RzVS1ud2E1V1R3ZnhsTklyemc0SXAwa1paT3hLMWxxeHRfTzRoTGxEOWFVLVpKMnhGWS0wN1NI0gF2QVVfeXFMUGVsYUlvb29EZ3ZDV3VUR1kzZk1MVEU1X0xlbFJueW9VcnItNkZ2RF9fUmdtaXNXNlRlRnV1NUg5ZVlFdmxYTVZjX1Fmc2poNV90UGF3NEk0MkNJNkpESHE0M1BrVFltQ2JuLUFZQmthTkJJWUNLQQ?oc=5
+title:044fe9dd6723d79c54006d55d8600239
+hl_text:সার্বভৌমত্ব ও সীমান্তের নিরাপত্তায় জনগণকে ঐক্যবদ্ধ হওয়ার আহ্বান নাহিদের
+speaker:নাহিদ ইসলাম
+daily:2026-12-10:card
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=1
+state:scene_idx=46
