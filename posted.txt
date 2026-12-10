@@ -1381,3 +1381,11 @@ state:card_pool_idx=0
 state:layout_idx=2
 state:palette_idx=4
 state:scene_idx=49
+life_ai_0eeed67a
+hl_text:সবাইকে খুশি রাখতে গিয়ে নিজের সম্মানটুকু হারিয়ে ফেলবেন না
+speaker:জীবনবোধ_রিলস
+daily:2026-12-10:reel
+state:card_pool_idx=1
+state:layout_idx=3
+state:palette_idx=5
+state:scene_idx=0
