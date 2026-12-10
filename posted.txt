@@ -1373,3 +1373,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=3
 state:scene_idx=48
+life_ai_d3066c8c
+hl_text:বাবাদের কোনো সাপ্তাহিক ছুটি থাকে না, পরিবারের হাসিমুখ বজায় রাখতে তারা নিজের সব ইচ্ছে বিসর্জন দেন।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-10:reel
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=4
+state:scene_idx=49
