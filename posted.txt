@@ -1397,3 +1397,12 @@ state:card_pool_idx=2
 state:layout_idx=4
 state:palette_idx=6
 state:scene_idx=1
+https://news.google.com/rss/articles/CBMiWkFVX3lxTFBlVzNULU9jb2hGcVZwU01GVl9NOWhxMjY0QktmOTZUdnNJbVBlQnVyLWVBb29xa181SVVOekRvVlEyT19PSkk4Q2l4ZUxpYjN2NERHN2x0OWZLZw?oc=5
+title:fc6d51d3b29ee3d68d178304f6e86510
+hl_text:ইরানের সঙ্গে যুদ্ধ থেকে সরে আসার সুযোগ নেই: ট্রাম্প
+speaker:ইরান
+daily:2026-12-10:text
+state:card_pool_idx=0
+state:layout_idx=5
+state:palette_idx=7
+state:scene_idx=2
