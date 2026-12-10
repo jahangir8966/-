@@ -1389,3 +1389,11 @@ state:card_pool_idx=1
 state:layout_idx=3
 state:palette_idx=5
 state:scene_idx=0
+life_ai_d46c2be1
+hl_text:শত কষ্টের মাঝেও যারা নিজের আত্মসম্মান বিক্রি করে না, তাদের লড়াইটাই সবচেয়ে বেশি দামি।
+speaker:জীবনবোধ_রিলস
+daily:2026-12-10:reel
+state:card_pool_idx=2
+state:layout_idx=4
+state:palette_idx=6
+state:scene_idx=1
