@@ -1365,3 +1365,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=2
 state:scene_idx=47
+https://news.google.com/rss/articles/CBMiTEFVX3lxTE5nVUk2QS10TUtmaGNERXRrTUc4VlZ0TTVtaXhmeGl2VHZqMVUtN3BzeThfNXFoWlBkb3FZNjQtNGFjQ3pEVVFYa05MWEM?oc=5
+title:6417b82e19f40c7b59c9159a21fc5041
+hl_text:ঢাবির রাজু ভাস্কর্যের পাদদেশ থেকেই পাহাড়ের সন্ত্রাসের শুরু: জাবের
+daily:2026-12-10:card
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=3
+state:scene_idx=48
