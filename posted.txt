@@ -1414,3 +1414,11 @@ state:card_pool_idx=1
 state:layout_idx=0
 state:palette_idx=0
 state:scene_idx=3
+https://news.google.com/rss/articles/CBMiZkFVX3lxTE43OFJWcERTSU9WbEQ3MTY0NU1QV1FYTHIyaUtxY3AwSGFaTXB0Ni0tbHRxQ3RTeVVSYTYtdXhaS2YxSWZDRFplSTNncEpHY2Qyc3ExNXpTS0FxVER0LUE4VmF4Wm0tQQ?oc=5
+title:cbb6f86ac83453892e41b30a88df9425
+hl_text:ভারতীয় আগ্রাসনের প্রতিবাদে পাবিপ্রবিতে ইনকিলাব মঞ্চের মানববন্ধন
+daily:2026-12-11:card
+state:card_pool_idx=2
+state:layout_idx=1
+state:palette_idx=1
+state:scene_idx=4
