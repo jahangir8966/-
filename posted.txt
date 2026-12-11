@@ -1422,3 +1422,11 @@ state:card_pool_idx=2
 state:layout_idx=1
 state:palette_idx=1
 state:scene_idx=4
+https://news.google.com/rss/articles/CBMiaEFVX3lxTE5jQzFIeXRMN29LQldNbW5RTUJMeXFySGxyVmVtVXJBWVBLLVJxUE1LQlpOWDR2WlZGSnI2QnNEZGx1Y0hLVGhGMjVhRGdXU3hieTRERFVDR0dnYU15SHFnaVFZX0ZKU2Qy0gF2QVVfeXFMT1U2YWR5ZjRIRUFmY2F4YVZTMC1wdVFqblRZbHV0OW1TVElESEo5ZDBWV3N5djVfMjlwUGNrblhmWXpQSFVKTzQwc1JxaEljSmg1NFdLenlMTGZXX0ZjcXRvcFlEeXFuVzNfNGxyMEE1aFVMcWJxUQ?oc=5
+title:2ffe258a065b72acaff4069f6badf6eb
+hl_text:সীমান্তের ওপারে উঁকি, তাই আমরাও সীমান্তে এসেছি: নাহিদ
+daily:2026-12-11:card
+state:card_pool_idx=0
+state:layout_idx=2
+state:palette_idx=2
+state:scene_idx=5
